@@ -9,20 +9,20 @@ import {
     Tooltip,
 } from "@mui/material";
 import {
-    Visibility,
     Edit,
     Delete,
 } from "@mui/icons-material";
-import { Site } from '../types/locationType';
+import { SiteLocationResponse } from '../types/locationType';
 import { DeleteConfirmationModal } from '../../../../components/Modals';
+import { formatDateTime } from '../../../../utils/utils';
 
 interface LocationTableRowProps {
-    site: Site;
+    site: SiteLocationResponse;
     index: number;
     page: number;
     rowsPerPage: number;
-    onEditSite: (site: Site) => void;
-    onDelete: (id: string) => void;
+    onEditSite: (site: SiteLocationResponse) => void;
+    onDelete: (id: number) => void;
 }
 
 
@@ -45,7 +45,7 @@ const SiteTableRow: React.FC<LocationTableRowProps> = ({
     const handleConfirmDelete = async () => {
         setIsDeleting(true);
         try {
-            await onDelete(site.id);
+            await onDelete(site.site.site_id);
         } finally {
             setIsDeleting(false);
             setDeleteModalOpen(false);
@@ -67,11 +67,11 @@ const SiteTableRow: React.FC<LocationTableRowProps> = ({
                 onConfirm={handleConfirmDelete}
                 title="Delete Site"
                 message="Are you sure you want to delete this site?"
-                itemName={`${site.id}`}
+                itemName={`${site?.site?.site_name}`}
                 loading={isDeleting}
             />
             <TableRow
-                key={site.id}
+                key={site?.site?.site_id}
                 hover
                 sx={{
                     '&:hover': {
@@ -82,10 +82,11 @@ const SiteTableRow: React.FC<LocationTableRowProps> = ({
                     {page * rowsPerPage + index + 1}
                 </TableCell>
                 <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                    {site.id}
+                    {site?.site?.site_id}
                 </TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{site.name}</TableCell>
-                {/* <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{camera.lastActive}</TableCell> */}
+                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{site?.site?.site_name}</TableCell>
+                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{site?.location?.location_name}</TableCell>
+                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{formatDateTime(site?.created_at)}</TableCell>
                 <TableCell align="center" sx={{ whiteSpace: "nowrap", p: 1.5 }}>
                     <Stack direction="row" spacing={0.5} justifyContent="center">
                         <Tooltip title="Edit Site">

@@ -61,7 +61,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import PersonIcon from "@mui/icons-material/Person";
 import SecurityIcon from "@mui/icons-material/Security";
 import { AddEditHotlistVehicleModalProps, CreateHotlistPayload, HotlistVehicleDetailsModalProps } from "../../pages/System Settings/Hotlist Management/Types/hotlist";
-import { AddEditLocationModalProps, AddEditSiteModalProps, CreateLocationPayload, CreateSitePayload, LocationFiltersModalProps, LocationFilterState, SiteFiltersModalProps, SiteFilterState } from "../../pages/System Settings/Location & Site Management/types/locationType";
+import { AddEditLocationModalProps, AddEditSiteModalProps, CreateLocationPayload, CreateSitePayload, LocationFiltersModalProps, LocationFilterState, LocationResponse, projects, SiteFiltersModalProps, SiteFilterState } from "../../pages/System Settings/Location & Site Management/types/locationType";
 
 
 interface FiltersModalProps {
@@ -1952,21 +1952,21 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }
     });
 
     const [loading, setLoading] = useState(false);
-    const [Data, setCameraData] = useState<Camera[]>([]);
-
+    const [projectData, setProjectData] = useState<projects[]>([]);
 
     const isFormValid =
         Boolean(formData.name.trim()) &&
+        Boolean(formData.project_id);
 
 
-        useEffect(() => {
-            if (open) {
-                setFormData({
-                    name: location?.location.location_name ?? "",
-                    project_id: location?.project_id ?? null,
-                });
-            }
-        }, [open, location]);
+    useEffect(() => {
+        if (open) {
+            setFormData({
+                name: location?.location.location_name ?? "",
+                project_id: location?.project_id ?? null,
+            });
+        }
+    }, [open, location]);
 
 
     const resetForm = () => {
@@ -2006,6 +2006,23 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }
         onClose();
     };
 
+
+    const FetchProjects = async () => {
+        await getApi<{ data: projects[]; }>(endPoints.getallProjectData, {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Projects!",
+            additionalFunctions: [
+                (res) => {
+                    setProjectData(res.data);
+                },
+            ],
+        });
+    };
+
+    useEffect(() => {
+        FetchProjects();
+    }, []);
 
     return (
         <Dialog
@@ -2050,7 +2067,41 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }
                             }}
                         />
                     </Grid>
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <FormControl fullWidth size="small" sx={{ mb: 1 }}>
+                            <InputLabel>Select Project</InputLabel>
+                            <Select
+                                value={formData.project_id ?? null}
+                                label="Select Project"
+                                disabled={loading}
+                                onChange={(e) =>
+                                    handleChange("project_id", Number(e.target.value))
+                                }
+                                sx={{ height: 45, borderRadius: "5px" }}
+                            >
+                                {loading ? (
+                                    <MenuItem value="" disabled>
+                                        Loading projects...
+                                    </MenuItem>
+                                ) : (
+                                    <MenuItem value="" disabled>
+                                        Select Project
+                                    </MenuItem>
+                                )}
+
+
+                                {projectData.map(projectItem => (
+                                    <MenuItem key={projectItem.id} value={projectItem.id}>
+                                        {projectItem.name}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+
+
+                        </FormControl>
+                    </Grid>
                 </Grid>
+
             </DialogContent>
 
             <DialogActions sx={{ p: 3, pt: 0 }}>
@@ -2079,27 +2130,32 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }
 export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEditSiteModalProps) => {
 
     const [formData, setFormData] = useState<CreateSitePayload>({
-        name: site?.name ?? "",
+        name: site?.site.site_name ?? "",
+        location_id: site?.location.location_id ?? null,
     });
 
-    // const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
 
     const isFormValid =
         Boolean(formData.name.trim()) &&
+        Boolean(formData.location_id)
 
 
-        useEffect(() => {
-            if (open) {
-                setFormData({
-                    name: site?.name ?? "",
-                });
-            }
-        }, [open, site]);
+    useEffect(() => {
+        if (open) {
+            setFormData({
+                name: site?.site.site_name ?? "",
+                location_id: site?.location.location_id ?? null,
+            });
+        }
+    }, [open, site]);
 
 
     const resetForm = () => {
         setFormData({
-            name: site?.name ?? ""
+            name: site?.site.site_name ?? "",
+            location_id: site?.location.location_id ?? null,
         });
     };
 
@@ -2113,12 +2169,13 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEdi
 
 
     const handleSubmit = () => {
-        if (!formData.name) {
+        if (!formData.name && !formData.location_id) {
             return;
         }
 
         const payload: CreateSitePayload | Partial<CreateSitePayload> = {
             name: formData.name,
+            location_id: formData.location_id,
         };
 
         onSave(payload);
@@ -2131,6 +2188,23 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEdi
         resetForm();
         onClose();
     };
+
+    const FetchLocations = async () => {
+        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch locations!",
+            additionalFunctions: [
+                (res) => {
+                    setLocationData(res.data);
+                },
+            ],
+        });
+    };
+
+    useEffect(() => {
+        FetchLocations();
+    }, []);
 
 
     return (
@@ -2175,6 +2249,38 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEdi
                                 },
                             }}
                         />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <FormControl fullWidth size="small" sx={{ mb: 1 }}>
+                            <InputLabel>Select Location</InputLabel>
+                            <Select
+                                value={formData.location_id ?? null}
+                                label="Select Location"
+                                disabled={loading}
+                                onChange={(e) =>
+                                    handleChange("location_id", Number(e.target.value))
+                                }
+                                sx={{ height: 45, borderRadius: "5px" }}
+                            >
+                                {loading ? (
+                                    <MenuItem value="" disabled>
+                                        Loading locations...
+                                    </MenuItem>
+                                ) : (
+                                    <MenuItem value="" disabled>
+                                        Select Location
+                                    </MenuItem>
+                                )}
+
+                                {locationData.map(location => (
+                                    <MenuItem key={location.location.location_id} value={location.location.location_id}>
+                                        {location.location.location_name}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+
+
+                        </FormControl>
                     </Grid>
                 </Grid>
             </DialogContent>
@@ -3897,13 +4003,20 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
 }) => {
     const [filters, setFilters] = useState<LocationFilterState>(initialFilters);
 
-    const handleFilterChange = (key: keyof LocationFilterState, value: string) => {
+    const handleFilterChange = <K extends keyof LocationFilterState>(
+        key: K,
+        value: LocationFilterState[K]
+    ) => {
         setFilters(prev => ({ ...prev, [key]: value }));
     };
+
+    const [loading, setLoading] = useState(false);
+    const [projectData, setProjectData] = useState<projects[]>([]);
 
     const handleReset = () => {
         setFilters({
             searchTerm: "",
+            projectId: null,
         });
     };
 
@@ -3917,6 +4030,23 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
         if (filters.searchTerm) count++;
         return count;
     };
+
+    const FetchProjects = async () => {
+        await getApi<{ data: projects[]; }>(endPoints.getallProjectData, {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Projects!",
+            additionalFunctions: [
+                (res) => {
+                    setProjectData(res.data);
+                },
+            ],
+        });
+    };
+
+    useEffect(() => {
+        FetchProjects();
+    }, []);
 
     return (
         <Modal
@@ -3988,6 +4118,40 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
                                     },
                                 }}
                             />
+                        </Grid>
+                        <Grid size={{ xs: 12, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{ mb: 1 }}>
+                                <InputLabel>Search By Project</InputLabel>
+                                <Select
+                                    value={filters.projectId ?? null}
+                                    label="Search By Project"
+                                    disabled={loading}
+                                    onChange={(e) =>
+                                        handleFilterChange(
+                                            "projectId",
+                                            e.target.value === "" ? null : Number(e.target.value)
+                                        )
+                                    }
+                                    sx={{ height: 45, borderRadius: "5px" }}
+                                >
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading projects...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="">All Projects</MenuItem>
+                                    )}
+
+
+                                    {projectData.map(projectItem => (
+                                        <MenuItem key={projectItem.id} value={projectItem.id}>
+                                            {projectItem.name}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+
+
+                            </FormControl>
                         </Grid>
                     </Grid>
 

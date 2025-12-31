@@ -18,14 +18,14 @@ import {
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Add } from "@mui/icons-material";
-import { useCallback, useState } from "react";
-import { CreateSitePayload, Site, SiteFilterState } from "./types/locationType";
-import { INITIAL_SITE_FILTERS, SAMPLE_SITE_DATA } from "./data/locationData";
+import { useCallback, useEffect, useState } from "react";
+import { CreateSitePayload, SiteFilterState, SiteLocationResponse } from "./types/locationType";
+import { INITIAL_SITE_FILTERS } from "./data/locationData";
 import { useSiteFilters } from "./hooks/useLocationFilters";
 import { AddEditSiteModal, SiteFiltersModal } from "../../../components/Modals";
 import TableHeaderSite from "./components/TableHeaderSite";
 import SiteTableRow from "./components/SiteTableRow";
-import { deleteApi, postApi, putApi } from "../../../Repository/Api";
+import { deleteApi, getApi, postApi, putApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
 
 
@@ -33,70 +33,45 @@ const SiteManagement = () => {
     const navigate = useNavigate()
     const [page, setPage] = useState<number>(0);
     const [rowsPerPage, setRowsPerPage] = useState<number>(10);
-    const [selectedSite, setSelectedSite] = useState<Site | null>(null);
+    const [total, setTotal] = useState<number>(0);
+    const [selectedSite, setSelectedSite] = useState<SiteLocationResponse | null>(null);
     const [addEditModalOpen, setAddEditModalOpen] = useState<boolean>(false);
     const [isEditing, setIsEditing] = useState<boolean>(false);
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<SiteFilterState>(INITIAL_SITE_FILTERS);
-    const [siteData, setSiteData] = useState<Site[]>(SAMPLE_SITE_DATA);
+    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
 
 
     const [loading, setLoading] = useState(false);
 
+    const FetchSites = async () => {
+        await getApi<{
+            data: SiteLocationResponse[]; meta: {
+                total: number;
+            };
+        }>(endPoints.getallSitesData(page + 1, rowsPerPage), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Site!",
+            additionalFunctions: [
+                (res) => {
+                    setSiteData(res.data);
+                    setTotal(res.meta.total);
+                },
+            ],
+        });
+    };
 
-    const siteRecords: Site[] = siteData;
+    useEffect(() => {
+        FetchSites();
+    }, [page, rowsPerPage]);
+
+
+    const siteRecords: SiteLocationResponse[] = siteData;
 
 
     // Custom hooks for optimized calculations
     const filteredSite = useSiteFilters(siteRecords, appliedFilters);
-
-
-    const handleAddUserRole = useCallback(() => {
-        setSelectedSite(null);
-        setIsEditing(false);
-        setAddEditModalOpen(true);
-    }, []);
-
-
-    const handleExport = useCallback(() => {
-        alert("Export functionality would be implemented here");
-    }, []);
-
-
-    const handleOpenFilters = useCallback(() => {
-        setFiltersModalOpen(true);
-    }, []);
-
-
-
-
-    const handleEditSite = useCallback((site: Site) => {
-        setSelectedSite(site);
-        setIsEditing(true);
-        setAddEditModalOpen(true);
-    }, []);
-
-
-
-    const handleDelete = useCallback(
-        async (id: string) => {
-            const res = await deleteApi(
-                endPoints.deleteUserRole(id),
-                {
-                    setLoading,
-                    useAuth: true,
-                    successMsg: "User Role deleted successfully",
-                    errorMsg: "Failed to delete user role",
-                }
-            );
-
-            if (res !== null) {
-                return
-            }
-        },
-        []
-    );
-
 
 
     const handleChangePage = useCallback(
@@ -111,45 +86,91 @@ const SiteManagement = () => {
         setPage(0);
     }, []);
 
+    const handleOpenFilters = useCallback(() => {
+        setFiltersModalOpen(true);
+    }, []);
+
+    const handleApplyFilters = useCallback((newFilters: SiteFilterState) => {
+        setAppliedFilters(newFilters);
+        setPage(0);
+    }, []);
+
+
+    const handleAddSite = useCallback(() => {
+        setSelectedSite(null);
+        setIsEditing(false);
+        setAddEditModalOpen(true);
+    }, []);
+
+    const handleEditSite = useCallback((site: SiteLocationResponse) => {
+        setSelectedSite(site);
+        setIsEditing(true);
+        setAddEditModalOpen(true);
+    }, []);
+
+    const handleExport = useCallback(() => {
+        alert("Export functionality would be implemented here");
+    }, []);
+
+
+    const handleDelete = useCallback(
+        async (id: number) => {
+            const res = await deleteApi(
+                endPoints.deleteSite(id),
+                {
+                    setLoading,
+                    useAuth: true,
+                    successMsg: "Site deleted successfully",
+                    errorMsg: "Failed to delete site",
+                }
+            );
+
+            if (res !== null) {
+                FetchSites();
+            }
+        },
+        []
+    );
 
 
 
     const handleSaveUserRole = useCallback(
         async (payload: Partial<CreateSitePayload>) => {
             if (isEditing && selectedSite) {
-                // 🔵 EDIT USER
-                const updatedUserRole = await putApi<Site>(
-                    `${endPoints.editUserRole(selectedSite.id)}`,
+                const updatedSite = await putApi<SiteLocationResponse>(
+                    `${endPoints.editSite(selectedSite.site.site_id)}`,
                     payload,
                     {
                         setLoading,
                         useAuth: true,
-                        errorMsg: "Failed to update user role",
+                        successMsg: "Site created successfully",
+                        errorMsg: "Failed to update site",
                     }
                 );
 
-                if (updatedUserRole) {
+                if (updatedSite) {
                     setSiteData(prev =>
-                        prev.map(userrole =>
-                            userrole.id === selectedSite.id ? updatedUserRole : userrole
+                        prev.map(site =>
+                            site.site.site_id === selectedSite.site.site_id ? updatedSite : site
                         )
                     );
+                    FetchSites();
                 }
             } else {
-                // 🟢 ADD USER
-                const newUser = await postApi<Site>(
-                    endPoints.createUserRole,
+                const newSite = await postApi<SiteLocationResponse>(
+                    endPoints.createSite,
                     payload,
                     {
                         setLoading,
                         useAuth: true,
-                        successMsg: "User Role created successfully",
-                        errorMsg: "Failed to create user role",
+                        successMsg: "Site created successfully",
+                        errorMsg: "Failed to create site",
                     }
                 );
 
-                if (newUser) {
-                    setSiteData(prev => [...prev, newUser]);
+                if (newSite) {
+                    setSiteData(prev => [...prev, newSite]);
+                     FetchSites();
                 }
             }
 
@@ -159,10 +180,10 @@ const SiteManagement = () => {
     );
 
 
-    const handleApplyFilters = useCallback((newFilters: SiteFilterState) => {
-        setAppliedFilters(newFilters);
-        setPage(0);
-    }, []);
+
+    const start = page * rowsPerPage + 1;
+    const end = Math.min(start + filteredSite.length - 1, total);
+
 
     return (
         <DashboardLayout>
@@ -192,7 +213,7 @@ const SiteManagement = () => {
                         variant="contained"
                         color="primary"
                         startIcon={<Add />}
-                        onClick={handleAddUserRole}
+                        onClick={handleAddSite}
                         sx={{ borderRadius: '5px' }}
                     >
                         Add New site
@@ -237,6 +258,8 @@ const SiteManagement = () => {
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site ID</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site Name</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location Name</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Create at</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
                                 </TableRow>
                             </TableHead>
@@ -256,19 +279,17 @@ const SiteManagement = () => {
                                     </TableRow>
                                 ) :
                                     filteredSite.length > 0 ? (
-                                        filteredSite
-                                            .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                                            .map((site, index) => (
-                                                <SiteTableRow
-                                                    key={site.id}
-                                                    index={index}
-                                                    page={page}
-                                                    rowsPerPage={rowsPerPage}
-                                                    site={site}
-                                                    onEditSite={handleEditSite}
-                                                    onDelete={handleDelete}
-                                                />
-                                            ))
+                                        filteredSite.map((site, index) => (
+                                            <SiteTableRow
+                                                key={site?.site?.site_id}
+                                                index={index}
+                                                page={page}
+                                                rowsPerPage={rowsPerPage}
+                                                site={site}
+                                                onEditSite={handleEditSite}
+                                                onDelete={handleDelete}
+                                            />
+                                        ))
                                     ) : (
                                         <TableRow>
                                             <TableCell
@@ -324,7 +345,7 @@ const SiteManagement = () => {
                         alignItems: "center"
                     }}>
                         <Typography variant="caption" color="text.secondary">
-                            Showing {Math.min(rowsPerPage, filteredSite.length - page * rowsPerPage)} of {filteredSite.length} users roles
+                            Showing {filteredSite.length === 0 ? 0 : start}–{end} of {total} sites
                         </Typography>
                     </Box>
                 </Card>
@@ -336,7 +357,7 @@ const SiteManagement = () => {
                 open={addEditModalOpen}
                 onClose={() => setAddEditModalOpen(false)}
                 onSave={handleSaveUserRole}
-                site={setSelectedSite}
+                site={selectedSite}
                 isEdit={isEditing}
             />
 
