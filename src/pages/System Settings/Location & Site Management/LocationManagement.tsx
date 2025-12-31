@@ -36,7 +36,6 @@ const LocationManagement = () => {
     const [total, setTotal] = useState<number>(0);
     const [selectedLocation, setSelectedLocation] = useState<LocationResponse | null>(null);
     const [addEditModalOpen, setAddEditModalOpen] = useState<boolean>(false);
-    // const [locationDetailsOpen, setLocationDetailsOpen] = useState<boolean>(false);
     const [isEditing, setIsEditing] = useState<boolean>(false);
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<LocationFilterState>(INITIAL_LOCATION_FILTERS);
@@ -45,14 +44,18 @@ const LocationManagement = () => {
     const [loading, setLoading] = useState(false);
 
     const FetchLocations = async () => {
-        await getApi<{ data: LocationResponse[]; total: number; }>(endPoints.getallLocationsData(page + 1, rowsPerPage), {
+        await getApi<{
+            data: LocationResponse[]; meta: {
+                total: number;
+            };
+        }>(endPoints.getallLocationsData(page + 1, rowsPerPage), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Location!",
             additionalFunctions: [
                 (res) => {
                     setLocationData(res.data);
-                    setTotal(res.total);
+                    setTotal(res.meta.total);
                 },
             ],
         });
@@ -98,10 +101,6 @@ const LocationManagement = () => {
         setAddEditModalOpen(true);
     }, []);
 
-    const handleViewDetails = useCallback((location: LocationResponse) => {
-        setSelectedLocation(location);
-        // setLocationDetailsOpen(true);
-    }, []);
 
     const handleEditCamera = useCallback((location: LocationResponse) => {
         setSelectedLocation(location);
@@ -118,17 +117,17 @@ const LocationManagement = () => {
     const handleDelete = useCallback(
         async (id: number) => {
             const res = await deleteApi(
-                endPoints.deleteUser(id),
+                endPoints.deleteLocation(id),
                 {
                     setLoading,
                     useAuth: true,
-                    successMsg: "User deleted successfully",
-                    errorMsg: "Failed to delete user",
+                    successMsg: "Location deleted successfully",
+                    errorMsg: "Failed to delete location",
                 }
             );
 
             if (res !== null) {
-                return;
+                FetchLocations();
             }
         },
         []
@@ -138,7 +137,6 @@ const LocationManagement = () => {
     const handleSaveLocation = useCallback(
         async (payload: Partial<CreateLocationPayload>) => {
             if (isEditing && selectedLocation) {
-                // 🔵 EDIT USER
                 const updatedLocation = await putApi<LocationResponse>(
                     `${endPoints.editLocation(selectedLocation.location.location_id)}`,
                     payload,
@@ -156,9 +154,9 @@ const LocationManagement = () => {
                             location.location.location_id === selectedLocation.location.location_id ? updatedLocation : location
                         )
                     );
+                    FetchLocations();
                 }
             } else {
-                // 🟢 ADD USER
                 const newLocation = await postApi<LocationResponse>(
                     endPoints.createLocation,
                     payload,
@@ -172,6 +170,7 @@ const LocationManagement = () => {
 
                 if (newLocation) {
                     setLocationData(prev => [...prev, newLocation]);
+                     FetchLocations();
                 }
             }
 
@@ -269,6 +268,8 @@ const LocationManagement = () => {
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location ID</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location Name</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Project Name</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Create at</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
                                 </TableRow>
                             </TableHead>
@@ -288,20 +289,17 @@ const LocationManagement = () => {
                                     </TableRow>
                                 ) :
                                     filteredLocation.length > 0 ? (
-                                        filteredLocation
-                                            .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                                            .map((location, index) => (
-                                                <LocationTableRow
-                                                    key={location.location_id}
-                                                    index={index}
-                                                    page={page}
-                                                    rowsPerPage={rowsPerPage}
-                                                    location={location}
-                                                    onViewDetails={handleViewDetails}
-                                                    onEditLocation={handleEditCamera}
-                                                    onDelete={handleDelete}
-                                                />
-                                            ))
+                                        filteredLocation.map((location, index) => (
+                                            <LocationTableRow
+                                                key={location.location.location_id}
+                                                index={index}
+                                                page={page}
+                                                rowsPerPage={rowsPerPage}
+                                                location={location}
+                                                onEditLocation={handleEditCamera}
+                                                onDelete={handleDelete}
+                                            />
+                                        ))
                                     ) : (
                                         <TableRow>
                                             <TableCell
@@ -371,12 +369,6 @@ const LocationManagement = () => {
                 location={selectedLocation}
                 isEdit={isEditing}
             />
-
-            {/* <UserDetailsModal
-                open={locationDetailsOpen}
-                onClose={() => setLocationDetailsOpen(false)}
-                location={selectedLocation}
-            /> */}
 
             <LocationFiltersModal
                 open={filtersModalOpen}

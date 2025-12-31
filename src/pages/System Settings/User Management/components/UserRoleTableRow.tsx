@@ -86,7 +86,7 @@ const UserRoleTableRow: React.FC<UserTableRowProps> = ({
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{userRole.name}</TableCell>
                 <TableCell sx={{ p: 1.5 }}>
                     <ul style={{ margin: 0, paddingLeft: 16 }}>
-                        {userRole.permissions.map((permission) => (
+                        {userRole.permissions?.map((permission) => (
                             <li key={permission}>{permission}</li>
                         ))}
                     </ul>

@@ -143,32 +143,28 @@ const UserRoleManagement = () => {
     const handleSaveUserRole = useCallback(
         async (payload: Partial<CreateUserRolePayload>) => {
             if (isEditing && selectedUserRole) {
-                // 🔵 EDIT USER
+                // 🔵 EDIT USER ROLE
                 const updatedUserRole = await putApi<UserRole>(
                     `${endPoints.editUserRole(selectedUserRole.id)}`,
                     payload,
                     {
                         setLoading,
                         useAuth: true,
+                        successMsg: "User Role updated successfully",
                         errorMsg: "Failed to update user role",
                     }
                 );
 
                 if (updatedUserRole) {
                     setUserRoleData(prev =>
-                        prev.map(userrole =>
-                            userrole.id === selectedUserRole.id ? updatedUserRole : userrole
+                        prev.map(role  =>
+                            role .id === selectedUserRole.id ? updatedUserRole : role
                         )
                     );
-
-                    setNotification({
-                        open: true,
-                        message: "User Role updated successfully",
-                        severity: "success",
-                    });
+                    FetchUsersRoles();
                 }
             } else {
-                // 🟢 ADD USER
+                // 🟢 ADD USER ROLE
                 const newUser = await postApi<UserRole>(
                     endPoints.createUserRole,
                     payload,

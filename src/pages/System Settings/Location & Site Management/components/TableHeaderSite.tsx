@@ -11,12 +11,12 @@ import {
 } from "@mui/material";
 import { Download } from "@mui/icons-material";
 import { FilterList } from "@mui/icons-material";
-import { LocationFilterState } from '../types/locationType';
+import { SiteFilterState } from '../types/locationType';
 
 interface TableHeaderProps {
     onExport: () => void;
     onOpenFilters: () => void;
-    appliedFilters: LocationFilterState;
+    appliedFilters: SiteFilterState;
     filteredCount: number;
     totalCount: number;
 }

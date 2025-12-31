@@ -9,12 +9,12 @@ import {
     Tooltip,
 } from "@mui/material";
 import {
-    Visibility,
     Edit,
     Delete,
 } from "@mui/icons-material";
 import { LocationResponse } from '../types/locationType';
 import { DeleteConfirmationModal } from '../../../../components/Modals';
+import { formatDateTime } from '../../../../utils/utils';
 
 interface LocationTableRowProps {
     location: LocationResponse;
@@ -22,7 +22,6 @@ interface LocationTableRowProps {
     page: number;
     rowsPerPage: number;
     onEditLocation: (location: LocationResponse) => void;
-    onViewDetails: (location: LocationResponse) => void;
     onDelete: (id: number) => void;
 }
 
@@ -33,7 +32,6 @@ const LocationTableRow: React.FC<LocationTableRowProps> = ({
     page,
     rowsPerPage,
     onEditLocation,
-    onViewDetails,
     onDelete
 }) => {
 
@@ -69,7 +67,7 @@ const LocationTableRow: React.FC<LocationTableRowProps> = ({
                 onConfirm={handleConfirmDelete}
                 title="Delete Location"
                 message="Are you sure you want to delete this location?"
-                itemName={`${location.location.location_id}`}
+                itemName={`${location.location.location_name}`}
                 loading={isDeleting}
             />
             <TableRow
@@ -87,18 +85,10 @@ const LocationTableRow: React.FC<LocationTableRowProps> = ({
                     {location.location.location_id}
                 </TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{location.location.location_name}</TableCell>
-                {/* <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{camera.lastActive}</TableCell> */}
+                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{location.project_name}</TableCell>
+                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{formatDateTime(location.created_at)}</TableCell>
                 <TableCell align="center" sx={{ whiteSpace: "nowrap", p: 1.5 }}>
                     <Stack direction="row" spacing={0.5} justifyContent="center">
-                        <Tooltip title="View Details">
-                            <IconButton
-                                size="small"
-                                color="info"
-                                onClick={() => onViewDetails(location)}
-                            >
-                                <Visibility fontSize="small" />
-                            </IconButton>
-                        </Tooltip>
                         <Tooltip title="Edit Location">
                             <IconButton
                                 size="small"
