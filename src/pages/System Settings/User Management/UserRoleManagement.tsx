@@ -1,0 +1,402 @@
+/** @format */
+
+import { useNavigate } from "react-router-dom";
+import DashboardLayout from "../../../components/layout/DashboardLayout";
+import {
+    Box,
+    Typography,
+    Card,
+    Button,
+    TableContainer,
+    Table,
+    TableHead,
+    TableBody,
+    TableRow,
+    TableCell,
+    TablePagination,
+    IconButton,
+    Snackbar,
+    Alert,
+} from "@mui/material";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { Add } from "@mui/icons-material";
+import { useCallback, useEffect, useState } from "react";
+import { CreateUserRolePayload, NotificationState, UserRole, UserRoleFilterState } from "./Types/user";
+import { INITIAL_USER_ROLE_FILTERS } from "./data/userData";
+import { useFilteredUsersRole } from "./hooks/useUserFilters";
+import { AddEditUserRoleModal, UserRoleFiltersModal } from "../../../components/Modals";
+import TableHeaderRole from "./components/TableHeaderRole";
+import UserRoleTableRow from "./components/UserRoleTableRow";
+import { deleteApi, getApi, postApi, putApi } from "../../../Repository/Api";
+import endPoints from "../../../Repository/apiConfig";
+
+
+const UserRoleManagement = () => {
+    const navigate = useNavigate()
+    const [page, setPage] = useState<number>(0);
+    const [rowsPerPage, setRowsPerPage] = useState<number>(10);
+    const [selectedUserRole, setSelectedUserRole] = useState<UserRole | null>(null);
+    const [addEditModalOpen, setAddEditModalOpen] = useState<boolean>(false);
+    const [isEditing, setIsEditing] = useState<boolean>(false);
+    const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
+    const [appliedFilters, setAppliedFilters] = useState<UserRoleFilterState>(INITIAL_USER_ROLE_FILTERS);
+    const [userroleData, setUserRoleData] = useState<UserRole[]>([]);
+    const [notification, setNotification] = useState<NotificationState>({
+        open: false,
+        message: '',
+        severity: 'success'
+    });
+
+    const [loading, setLoading] = useState(false);
+
+
+    const FetchUsersRoles = async () => {
+        await getApi<{ data: UserRole[] }>(endPoints.getallUserRoleData, {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Users Role!",
+            additionalFunctions: [
+                (res) => {
+                    setUserRoleData(res.data);
+                },
+            ],
+        });
+    };
+
+    useEffect(() => {
+        FetchUsersRoles();
+    }, []);
+
+    const userRoleRecords: UserRole[] = userroleData;
+
+
+    // Custom hooks for optimized calculations
+    const filteredUserRole = useFilteredUsersRole(userRoleRecords, appliedFilters);
+
+
+    const handleAddUserRole = useCallback(() => {
+        setSelectedUserRole(null);
+        setIsEditing(false);
+        setAddEditModalOpen(true);
+    }, []);
+
+
+    const handleExport = useCallback(() => {
+        alert("Export functionality would be implemented here");
+    }, []);
+
+
+    const handleOpenFilters = useCallback(() => {
+        setFiltersModalOpen(true);
+    }, []);
+
+
+
+
+    const handleEditCamera = useCallback((userole: UserRole) => {
+        setSelectedUserRole(userole);
+        setIsEditing(true);
+        setAddEditModalOpen(true);
+    }, []);
+
+
+
+    const handleDelete = useCallback(
+        async (id: number) => {
+            const res = await deleteApi(
+                endPoints.deleteUserRole(id),
+                {
+                    setLoading,
+                    useAuth: true,
+                    successMsg: "User Role deleted successfully",
+                    errorMsg: "Failed to delete user role",
+                }
+            );
+
+            if (res !== null) {
+                FetchUsersRoles();
+            }
+        },
+        []
+    );
+
+
+
+    const handleChangePage = useCallback(
+        (_: unknown, newPage: number) => {
+            setPage(newPage);
+        },
+        []
+    );
+
+    const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+        setRowsPerPage(parseInt(event.target.value, 10));
+        setPage(0);
+    }, []);
+
+    const handleCloseNotification = useCallback(() => {
+        setNotification(prev => ({ ...prev, open: false }));
+    }, []);
+
+
+
+    const handleSaveUserRole = useCallback(
+        async (payload: Partial<CreateUserRolePayload>) => {
+            if (isEditing && selectedUserRole) {
+                // 🔵 EDIT USER
+                const updatedUserRole = await putApi<UserRole>(
+                    `${endPoints.editUserRole(selectedUserRole.id)}`,
+                    payload,
+                    {
+                        setLoading,
+                        useAuth: true,
+                        errorMsg: "Failed to update user role",
+                    }
+                );
+
+                if (updatedUserRole) {
+                    setUserRoleData(prev =>
+                        prev.map(userrole =>
+                            userrole.id === selectedUserRole.id ? updatedUserRole : userrole
+                        )
+                    );
+
+                    setNotification({
+                        open: true,
+                        message: "User Role updated successfully",
+                        severity: "success",
+                    });
+                }
+            } else {
+                // 🟢 ADD USER
+                const newUser = await postApi<UserRole>(
+                    endPoints.createUserRole,
+                    payload,
+                    {
+                        setLoading,
+                        useAuth: true,
+                        successMsg: "User Role created successfully",
+                        errorMsg: "Failed to create user role",
+                    }
+                );
+
+                if (newUser) {
+                    setUserRoleData(prev => [...prev, newUser]);
+                }
+            }
+
+            setAddEditModalOpen(false);
+        },
+        [isEditing, selectedUserRole]
+    );
+
+
+    const handleApplyFilters = useCallback((newFilters: UserRoleFilterState) => {
+        setAppliedFilters(newFilters);
+        setPage(0);
+    }, []);
+
+    return (
+        <DashboardLayout>
+            <Box>
+                {/* Page Header */}
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <IconButton
+                            onClick={() => navigate(-1)}
+                            sx={{
+                                background: "rgba(0, 119, 255, 0.1)",
+                                "&:hover": {
+                                    background: "rgba(0, 119, 255, 0.2)",
+                                },
+                            }}
+                        >
+                            <ArrowBackIcon />
+                        </IconButton>
+
+                        <Box>
+                            <Typography variant="h5" fontWeight={700}>
+                                User Role Management
+                            </Typography>
+                        </Box>
+                    </Box>
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        startIcon={<Add />}
+                        onClick={handleAddUserRole}
+                        sx={{ borderRadius: '5px' }}
+                    >
+                        Add New Role
+                    </Button>
+                </Box>
+
+
+                {/* Main Table */}
+                <Card sx={{
+                    borderRadius: 1,
+                    border: "1px solid rgba(0, 119, 255, 0.1)",
+                    boxShadow: "0 4px 12px rgba(0, 119, 255, 0.05)",
+                    overflow: "hidden"
+                }}>
+                    {/* Table Header */}
+                    <TableHeaderRole
+                        onExport={handleExport}
+                        onOpenFilters={handleOpenFilters}
+                        appliedFilters={appliedFilters}
+                        filteredCount={filteredUserRole.length}
+                        totalCount={userRoleRecords.length}
+                    />
+
+                    {/* Table */}
+                    <TableContainer sx={{
+                        border: '1px solid rgba(0, 119, 255, 0.2)',
+                        '& .MuiTable-root': {
+                            borderCollapse: 'collapse',
+                        }
+                    }}>
+                        <Table sx={{ minWidth: 650 }} size="small">
+                            <TableHead sx={{
+                                background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
+                                '& .MuiTableCell-root': {
+                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                    '&:last-child': {
+                                        borderRight: 'none',
+                                    }
+                                }
+                            }}>
+                                <TableRow>
+                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Role ID</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Role Name</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Permissions</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody sx={{
+                                '& .MuiTableCell-root': {
+                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                    '&:last-child': {
+                                        borderRight: 'none',
+                                    }
+                                }
+                            }}>
+                                {loading ? (
+                                    <TableRow>
+                                        <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
+                                            <Typography variant="body1">Loading users roles...</Typography>
+                                        </TableCell>
+                                    </TableRow>
+                                ) :
+                                    filteredUserRole.length > 0 ? (
+                                        filteredUserRole
+                                            .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                                            .map((userrole, index) => (
+                                                <UserRoleTableRow
+                                                    key={userrole.id}
+                                                    index={index}
+                                                    page={page}
+                                                    rowsPerPage={rowsPerPage}
+                                                    userRole={userrole}
+                                                    onEditUser={handleEditCamera}
+                                                    onDelete={handleDelete}
+                                                />
+                                            ))
+                                    ) : (
+                                        <TableRow>
+                                            <TableCell
+                                                colSpan={9}
+                                                align="center"
+                                                sx={{
+                                                    py: 6,
+                                                    borderRight: "none",
+                                                }}
+                                            >
+                                                <Box
+                                                    sx={{
+                                                        display: "flex",
+                                                        flexDirection: "column",
+                                                        alignItems: "center",
+                                                        gap: 1,
+                                                        color: "text.secondary",
+                                                    }}
+                                                >
+                                                    <Typography variant="h6" fontWeight={600}>
+                                                        No records found
+                                                    </Typography>
+                                                    <Typography variant="body2">
+                                                        Try adjusting your filters or search keywords.
+                                                    </Typography>
+                                                </Box>
+                                            </TableCell>
+                                        </TableRow>
+                                    )
+                                }
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+
+                    {/* Pagination */}
+                    <TablePagination
+                        rowsPerPageOptions={[10, 15, 20]}
+                        component="div"
+                        count={filteredUserRole.length}
+                        rowsPerPage={rowsPerPage}
+                        page={page}
+                        onPageChange={handleChangePage}
+                        onRowsPerPageChange={handleChangeRowsPerPage}
+                        sx={{ border: 0 }}
+                    />
+
+                    {/* Summary */}
+                    <Box sx={{
+                        mt: 1,
+                        p: 1,
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center"
+                    }}>
+                        <Typography variant="caption" color="text.secondary">
+                            Showing {Math.min(rowsPerPage, filteredUserRole.length - page * rowsPerPage)} of {filteredUserRole.length} users roles
+                        </Typography>
+                    </Box>
+                </Card>
+            </Box>
+
+
+            {/* Modals */}
+            <AddEditUserRoleModal
+                open={addEditModalOpen}
+                onClose={() => setAddEditModalOpen(false)}
+                onSave={handleSaveUserRole}
+                userrole={selectedUserRole}
+                isEdit={isEditing}
+            />
+
+            <UserRoleFiltersModal
+                open={filtersModalOpen}
+                onClose={() => setFiltersModalOpen(false)}
+                onApplyFilters={handleApplyFilters}
+                initialFilters={appliedFilters}
+            />
+
+            {/* Notification Snackbar */}
+            <Snackbar
+                open={notification.open}
+                autoHideDuration={4000}
+                onClose={handleCloseNotification}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            >
+                <Alert
+                    onClose={handleCloseNotification}
+                    severity={notification.severity}
+                    sx={{ width: '100%' }}
+                >
+                    {notification.message}
+                </Alert>
+            </Snackbar>
+        </DashboardLayout>
+    );
+};
+
+export default UserRoleManagement; 

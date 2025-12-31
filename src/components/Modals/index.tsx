@@ -1,0 +1,4206 @@
+import { useEffect, useState } from "react";
+import {
+    Box,
+    Typography,
+    IconButton,
+    Modal,
+    Button,
+    Paper,
+    Chip,
+    Stack,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    Grid,
+    TextField,
+    FormControl,
+    InputLabel,
+    Select,
+    MenuItem,
+    Divider,
+    DialogActions,
+    InputAdornment,
+} from "@mui/material";
+import {
+    Videocam,
+    Wifi,
+    WifiOff,
+    PlayArrow,
+    Refresh,
+    Close,
+    Edit,
+    Add,
+    Cancel,
+    Save,
+    Wifi as WifiIcon,
+    FilterList,
+    Search,
+    CalendarToday,
+    DirectionsCar,
+    LocationOn,
+    CameraAlt,
+} from "@mui/icons-material";
+import { VideoFeedModalProps } from "../../pages/Dashboard/components/CameraListTable";
+
+import { useTheme, useMediaQuery } from "@mui/material";
+import { AddEditCameraModalProps, Camera, CameraFilterState, CameraFormData } from "../../pages/System Settings/Camera Management/types/camera";
+import { FilterState } from "../../pages/Query Records/types/queryRecords";
+import { VEHICLE_TYPES } from "../../pages/Query Records/constants/queryRecords";
+import { Delete, Warning, } from '@mui/icons-material';
+import { CAMERA_STATUS_OPTIONS } from "../../pages/System Settings/Camera Management/constants/camera";
+import { formatDateTime, getStatusColor } from "../../utils/utils";
+import { VehicleFilterState } from "../../pages/Vehicle Details/types/vehicleDetailsType";
+
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import { FileFilterState } from "../../pages/Reports/types";
+import AttachFileIcon from '@mui/icons-material/AttachFile';
+import { AddEditUserModalProps, AddEditUserRoleModalProps, CreateUserPayload, CreateUserRolePayload, Permissions, User, UserFilterState, UserFormData, UserRole, UserRoleFilterState } from '../../pages/System Settings/User Management/Types/user';
+import { getApi } from "../../Repository/Api";
+import endPoints from "../../Repository/apiConfig";
+import CloseIcon from "@mui/icons-material/Close";
+import PersonIcon from "@mui/icons-material/Person";
+import SecurityIcon from "@mui/icons-material/Security";
+import { AddEditHotlistVehicleModalProps, CreateHotlistPayload, HotlistVehicleDetailsModalProps } from "../../pages/System Settings/Hotlist Management/Types/hotlist";
+import { AddEditLocationModalProps, AddEditSiteModalProps, CreateLocationPayload, CreateSitePayload, LocationFiltersModalProps, LocationFilterState, SiteFiltersModalProps, SiteFilterState } from "../../pages/System Settings/Location & Site Management/types/locationType";
+
+
+interface FiltersModalProps {
+    open: boolean;
+    onClose: () => void;
+    onApplyFilters: (filters: FilterState) => void;
+    initialFilters: FilterState;
+    uniqueSites: string[];
+    uniqueLocations: string[];
+}
+
+interface CameraFiltersModalProps {
+    open: boolean;
+    onClose: () => void;
+    onApplyFilters: (filters: CameraFilterState) => void;
+    initialFilters: CameraFilterState;
+    uniqueSites: string[];
+    uniqueLocation: string[];
+}
+
+interface VehicleFiltersModalProps {
+    open: boolean;
+    onClose: () => void;
+    onApplyFilters: (filters: VehicleFilterState) => void;
+    initialFilters: VehicleFilterState;
+    uniqueSites: string[];
+    uniqueLocations: string[];
+}
+
+interface DownloadFiltersModalProps {
+    open: boolean;
+    onClose: () => void;
+    onApplyFilters: (filters: FileFilterState) => void;
+    initialFilters: FileFilterState;
+}
+
+interface UserFiltersModalProps {
+    open: boolean;
+    onClose: () => void;
+    onApplyFilters: (filters: UserFilterState) => void;
+    initialFilters: UserFilterState;
+}
+
+interface UserRoleFiltersModalProps {
+    open: boolean;
+    onClose: () => void;
+    onApplyFilters: (filters: UserRoleFilterState) => void;
+    initialFilters: UserRoleFilterState;
+}
+
+interface DeleteConfirmationModalProps {
+    open: boolean;
+    onClose: () => void;
+    onConfirm: () => void;
+    title?: string;
+    message?: string;
+    itemName?: string;
+    loading?: boolean;
+}
+
+interface UserDetailsModalProps {
+    open: boolean;
+    onClose: () => void;
+    user: User | null;
+}
+
+
+interface CameraDetailsModalProps {
+    open: boolean;
+    onClose: () => void;
+    camera: Camera | null;
+    handleViewVideo: (camera: Camera) => void;
+}
+
+
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+    <Box>
+        <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+            {title}
+        </Typography>
+        <Paper variant="outlined" sx={{ p: 2, borderRadius: "5px" }}>
+            <Stack spacing={1}>{children}</Stack>
+        </Paper>
+    </Box>
+);
+
+const Detail = ({
+    label,
+    value,
+}: {
+    label: string;
+    value: React.ReactNode;
+}) => (
+    <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
+        <Typography variant="body2" color="text.secondary">
+            {label}
+        </Typography>
+        <Typography variant="body2" fontWeight={500} textAlign="right">
+            {value}
+        </Typography>
+    </Box>
+);
+
+
+
+// Camera Details Modal Component
+export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: CameraDetailsModalProps) => {
+    if (!camera) return null;
+
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: { xs: 1, sm: 2 }
+            }}
+        >
+            <Box sx={{
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 500,
+                    lg: 550
+                },
+                maxWidth: 550,
+                maxHeight: {
+                    xs: '50vh', // Limit height on mobile
+                    sm: '85vh',
+                    md: '100vh'
+                },
+                bgcolor: 'background.paper',
+                borderRadius: '5px',
+                boxShadow: 24,
+                p: { xs: 1.5, sm: 2, md: 2 },
+                overflow: 'auto', // Add scroll if content is too long
+                display: 'flex',
+                flexDirection: 'column',
+            }}>
+                {/* Header */}
+                <Box sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    mb: { xs: 2, sm: 1 },
+                    position: 'sticky',
+                    top: 0,
+                    bgcolor: 'background.paper',
+                    zIndex: 1,
+                    pb: 1,
+                }}>
+                    <Typography variant="h6" fontWeight={600} sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
+                        <Videocam sx={{ mr: 1, verticalAlign: 'middle', fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
+                        Camera {camera.camera_id}
+                    </Typography>
+                    <IconButton
+                        onClick={onClose}
+                        size="small"
+                        sx={{ ml: 1 }}
+                    >
+                        <Close sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
+                    </IconButton>
+                </Box>
+
+                {/* Scrollable Content */}
+                <Box sx={{
+                    overflowY: 'auto',
+                    flex: 1,
+                    pr: { xs: 0.5, sm: 0 } // Small padding for scrollbar
+                }}>
+                    <Stack spacing={{ xs: 1.5, sm: 1 }}>
+                        {/* Camera Information */}
+                        <Box>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom sx={{ fontSize: { xs: '0.875rem', sm: '0.9rem' } }}>
+                                Camera Information
+                            </Typography>
+                            <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2, borderRadius: '5px', } }}>
+                                <Stack spacing={1.5}>
+                                    {[
+                                        { label: "Camera ID:", value: camera.camera_id },
+                                        { label: "Site:", value: camera.site },
+                                        { label: "Location:", value: camera.location }
+                                    ].map((item, index) => (
+                                        <Box key={index} sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', gap: { xs: 0.5, sm: 0 } }}>
+                                            <Typography variant="body2" sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
+                                                {item.label}
+                                            </Typography>
+                                            <Typography variant="body2" fontWeight={500} sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' }, textAlign: { xs: 'right', sm: 'left' } }}>
+                                                {item.value}
+                                            </Typography>
+                                        </Box>
+                                    ))}
+                                </Stack>
+                            </Paper>
+                        </Box>
+
+                        {/* Technical Specifications */}
+                        <Box>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom sx={{ fontSize: { xs: '0.875rem', sm: '0.9rem' } }}>
+                                Technical Specifications
+                            </Typography>
+                            <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2, borderRadius: '5px', } }}>
+                                <Stack spacing={1.5}>
+                                    {[
+                                        { label: "FPS:", value: camera.fps },
+                                        { label: "Model:", value: `${camera.model}` }
+                                    ].map((item, index) => (
+                                        <Box key={index} sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', gap: { xs: 0.5, sm: 0 } }}>
+                                            <Typography variant="body2" sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
+                                                {item.label}
+                                            </Typography>
+                                            <Box sx={{
+                                                width: { xs: '100%', sm: '60%' },
+                                                textAlign: { xs: 'right', sm: 'right' }
+
+                                            }}>
+                                                <Typography variant="body2" fontWeight={500} sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
+                                                    {item.value}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                    ))}
+                                </Stack>
+                            </Paper>
+                        </Box>
+
+                        {/* Connection Status */}
+                        <Box>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom sx={{ fontSize: { xs: '0.875rem', sm: '0.9rem', } }}>
+                                Connection Status
+                            </Typography>
+                            <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2, borderRadius: '5px', } }}>
+                                <Stack spacing={1.5}>
+                                    {[
+                                        {
+                                            label: "Status:",
+                                            value: camera.status,
+                                            isChip: true
+                                        },
+                                        { label: "IP Address:", value: `${camera.ip_address}` },
+                                        { label: "Port:", value: `${camera.port}` },
+                                        { label: "UserName:", value: `${camera.username}` },
+                                        { label: "Protocol:", value: `${camera.protocol}` },
+                                        { label: "Stream Url:", value: `${camera.stream_url}` },
+
+                                    ].map((item, index) => (
+                                        <Box key={index} sx={{
+                                            display: 'flex',
+                                            flexDirection: { xs: 'column', sm: 'row' },
+                                            justifyContent: 'space-between',
+                                            alignItems: { xs: 'flex-start', sm: 'center' },
+                                            gap: { xs: 0.5, sm: 0 }
+                                        }}>
+                                            <Typography variant="body2" sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
+                                                {item.label}
+                                            </Typography>
+                                            <Box sx={{
+                                                textAlign: { xs: 'right', sm: 'left' },
+                                                mt: { xs: item.isChip ? 0 : 0, sm: 0 }
+                                            }}>
+                                                {item.isChip ? (
+                                                    <Chip
+                                                        label={camera.health_status}
+                                                        size="small"
+                                                        sx={{
+                                                            bgcolor: getStatusColor(camera.health_status),
+                                                            color: "#fff",
+                                                            fontWeight: 500,
+
+                                                            "& .MuiChip-icon": {
+                                                                color: "#fff",
+                                                            },
+                                                            fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                                                            height: { xs: 24, sm: 28 }
+                                                        }}
+                                                        icon={camera.health_status === "online" ? <Wifi /> : <WifiOff />}
+                                                    />
+
+                                                ) : (
+                                                    <Typography variant="body2" fontWeight={500} sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
+                                                        {item.value}
+                                                    </Typography>
+                                                )}
+                                            </Box>
+                                        </Box>
+                                    ))}
+                                </Stack>
+                            </Paper>
+                        </Box>
+                    </Stack>
+                </Box>
+
+                {/* Footer Buttons */}
+                <Box sx={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    gap: { xs: 1, sm: 1.5 },
+                    mt: { xs: 2, sm: 3 },
+                    pt: 2,
+                    position: 'sticky',
+                    bottom: 0,
+                    bgcolor: 'background.paper',
+                    zIndex: 1,
+                    borderTop: '1px solid',
+                    borderColor: 'divider'
+                }}>
+
+                    <Button
+                        variant="contained"
+                        startIcon={<PlayArrow sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }} />}
+                        onClick={() => camera && handleViewVideo(camera)}
+                        disabled={!camera || camera.health_status !== "online"}
+                        size={isMobile ? "small" : "medium"}
+                        sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem', borderRadius: '5px', } }}
+                    >
+                        Live View
+                    </Button>
+                </Box>
+            </Box>
+        </Modal>
+    );
+};
+
+// Video Feed Modal Component
+export const VideoFeedModal = ({ open, onClose, camera }: VideoFeedModalProps) => {
+    if (!camera) return null;
+
+
+    return (
+        <Modal open={open} onClose={onClose}>
+            <Box sx={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 800,
+                    lg: 800
+                },
+                maxWidth: 800,
+                // maxHeight: {
+                //   xs: '100vh', 
+                //   sm: '85vh',
+                //   md: '100vh'
+                // },
+                bgcolor: 'background.paper',
+                borderRadius: '5px',
+                boxShadow: 24,
+                overflow: 'hidden',
+            }}>
+                <Box sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    bgcolor: '#1a1a2e',
+                    p: 1,
+                    borderBottom: '1px solid rgba(255,255,255,0.1)'
+                }}>
+                    <Typography variant="h6" fontWeight={600} color="white">
+                        <PlayArrow sx={{ mr: 1.5, verticalAlign: 'middle' }} />
+                        Live Feed
+                    </Typography>
+                    <IconButton onClick={onClose} sx={{ color: 'white' }}>
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                {/* Video Feed Placeholder */}
+                <Box sx={{
+                    height: 450,
+                    bgcolor: '#000',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    position: 'relative'
+                }}>
+                    <Typography variant="h6" color="white">
+                        Live Camera Feed - {camera.camera_id}
+                    </Typography>
+                    <Box sx={{
+                        position: 'absolute',
+                        bottom: 20,
+                        right: 20,
+                        bgcolor: 'rgba(0, 255, 136, 0.2)',
+                        border: '1px solid rgba(0, 255, 136, 0.5)',
+                        borderRadius: 0,
+                        p: 1,
+                        backdropFilter: 'blur(10px)',
+                    }}>
+                        <Typography variant="caption" fontWeight={600} color="#00ff88">
+                            📹 LIVE
+                        </Typography>
+                        <Typography variant="caption" color="rgba(255, 255, 255, 0.8)" sx={{ display: 'block' }}>
+                            {camera.fps} FPS
+                        </Typography>
+                    </Box>
+                </Box>
+
+                {/* Controls */}
+                <Box sx={{
+                    p: 2,
+                    bgcolor: '#f5f5f5',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                }}>
+                    <Typography variant="body2" color="text.secondary">
+                        Status: <Chip label={camera.health_status} size="small" color={camera.health_status === "online" ? "success" : "error"} />
+                    </Typography>
+                    <Stack direction="row" spacing={1}>
+                        <Button variant="outlined" size="small" sx={{ borderRadius: '5px' }} startIcon={<Refresh />}>
+                            Refresh
+                        </Button>
+                        {/* <Button variant="outlined" size="small" startIcon={<Storage />}>
+                            Record
+                        </Button>
+                        <Button variant="contained" size="small" startIcon={<Settings />}>
+                            Controls
+                        </Button> */}
+                    </Stack>
+                </Box>
+            </Box>
+        </Modal>
+    );
+};
+
+
+export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: AddEditCameraModalProps) => {
+
+    const [formData, setFormData] = useState<CameraFormData>({
+        camera_id: camera?.camera_id ?? "",
+        site: camera?.site ?? "",
+        location: camera?.location ?? "",
+        ip_address: camera?.ip_address ?? "",
+        port: camera?.port ?? null,
+        channel: camera?.channel ?? null,
+        subtype: camera?.subtype ?? null,
+        protocol: camera?.protocol ?? "",
+        username: camera?.username ?? "",
+        password: camera?.password ?? "",
+        stream_url: camera?.stream_url ?? "",
+        fps: camera?.fps ?? null,
+        model: camera?.model ?? "",
+    });
+
+    useEffect(() => {
+        if (open) {
+            setFormData({
+                camera_id: camera?.camera_id ?? "",
+                site: camera?.site ?? "",
+                location: camera?.location ?? "",
+                ip_address: camera?.ip_address ?? "",
+                port: camera?.port ?? null,
+                channel: camera?.channel ?? null,
+                subtype: camera?.subtype ?? null,
+                protocol: camera?.protocol ?? "",
+                username: camera?.username ?? "",
+                password: camera?.password ?? "",
+                stream_url: camera?.stream_url ?? "",
+                fps: camera?.fps ?? null,
+                model: camera?.model ?? "",
+            });
+        }
+    }, [open, camera]);
+
+
+    const resetForm = () => {
+        setFormData({
+            camera_id: camera?.camera_id ?? "",
+            site: camera?.site ?? "",
+            location: camera?.location ?? "",
+            ip_address: camera?.ip_address ?? "",
+            port: camera?.port ?? null,
+            channel: camera?.channel ?? null,
+            subtype: camera?.subtype ?? null,
+            protocol: camera?.protocol ?? "",
+            username: camera?.username ?? "",
+            password: camera?.password ?? "",
+            stream_url: camera?.stream_url ?? "",
+            fps: camera?.fps ?? null,
+            model: camera?.model ?? "",
+        });
+    };
+
+
+    const handleChange = <K extends keyof CameraFormData>(
+        field: K,
+        value: CameraFormData[K]
+    ) => {
+        setFormData(prev => ({ ...prev, [field]: value }));
+    };
+
+    const handleSubmit = () => {
+        // if (!formData.username
+        //     || !formData.site
+        //     || !formData.location
+        //     || !formData.ip_address
+        //     || !formData.port
+        //     || !formData.channel
+        //     || !formData.subtype
+        //     || !formData.protocol
+        //     || !formData.password
+        //     || !formData.fps
+        //     || !formData.model
+        // ) {
+        //     return;
+        // }
+
+        const payload: CameraFormData | Partial<CameraFormData> = {
+            camera_id: formData.camera_id,
+            site: formData.site,
+            location: formData.location,
+            ip_address: formData.ip_address,
+            // port: formData.port,
+            channel: formData.channel,
+            subtype: formData.subtype,
+            // protocol: formData.protocol,
+            username: formData.username,
+            password: formData.password,
+            // stream_url: formData.stream_url,
+            fps: formData.fps,
+            model: formData.model
+        };
+        onSave(payload);
+        resetForm();
+        onClose();
+    };
+
+    const handleClose = () => {
+        resetForm();
+        onClose();
+    };
+
+    return (
+        <Dialog
+            open={open}
+            onClose={handleClose}
+            maxWidth="sm"
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: '5px',
+                    background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)"
+                }
+            }}
+        >
+            <DialogTitle sx={{
+                background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+                color: "white",
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                p: 2
+            }}>
+                {isEdit ? <Edit /> : <Add />}
+                {isEdit ? "Edit Camera" : "Add New Camera"}
+            </DialogTitle>
+
+            <DialogContent sx={{ p: 1, mt: 1 }}>
+                <Grid container spacing={2}>
+                    {/* Basic Information */}
+                    <Grid size={{ xs: 12 }}>
+                        <Typography variant="subtitle1" fontWeight={600} color="#0077ff" >
+                            Basic Information
+                        </Typography>
+                    </Grid>
+
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Camera ID"
+                            value={formData.camera_id}
+                            onChange={(e) => handleChange("camera_id", e.target.value)}
+                            size="small"
+                            required
+                            disabled={isEdit}
+                            sx={{ mb: 1 }}
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Location"
+                            value={formData.location}
+                            onChange={(e) => handleChange("location", e.target.value)}
+                            size="small"
+                            required
+                            sx={{ mb: 1 }}
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <FormControl fullWidth size="small" sx={{ mb: 1 }} >
+                            <InputLabel>Site</InputLabel>
+                            <Select
+                                value={formData.site}
+                                label="Site"
+                                onChange={(e) => handleChange("site", e.target.value)}
+                                sx={{
+                                    height: 45,
+                                    borderRadius: '5px',
+                                }}
+                            >
+                                <MenuItem value="HQ-001">HQ-001 (Main Building)</MenuItem>
+                                <MenuItem value="BLD-B">BLD-B (Building B)</MenuItem>
+                                <MenuItem value="DC-001">DC-001 (Data Center)</MenuItem>
+                                <MenuItem value="WH-001">WH-001 (Warehouse)</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Grid>
+
+                    {/* Network Configuration */}
+                    <Grid size={{ xs: 12 }}>
+                        <Divider sx={{ my: 1 }} />
+                        <Typography variant="subtitle1" fontWeight={600} color="#0077ff" gutterBottom>
+                            <WifiIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
+                            Network Configuration
+                        </Typography>
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="IP Address"
+                            value={formData.ip_address}
+                            onChange={(e) => handleChange("ip_address", e.target.value)}
+                            size="small"
+                            required
+                            sx={{ mb: 1 }}
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Port"
+                            type="number"
+                            value={formData.port}
+                            onChange={(e) => handleChange("port", parseInt(e.target.value))}
+                            size="small"
+                            sx={{ mb: 1 }}
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Channel"
+                            type="number"
+                            value={formData.channel}
+                            onChange={(e) => handleChange("channel", parseInt(e.target.value))}
+                            size="small"
+                            sx={{ mb: 1 }}
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Subtype"
+                            type="number"
+                            value={formData.subtype}
+                            onChange={(e) => handleChange("subtype", parseInt(e.target.value))}
+                            size="small"
+                            sx={{ mb: 1 }}
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Username"
+                            value={formData.username}
+                            onChange={(e) => handleChange("username", e.target.value)}
+                            size="small"
+                            sx={{ mb: 1 }}
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Password"
+                            type="password"
+                            value={formData.password}
+                            onChange={(e) => handleChange("password", e.target.value)}
+                            size="small"
+                            sx={{ mb: 1 }}
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <FormControl fullWidth size="small" sx={{ mb: 1 }}>
+                            <InputLabel>Protocol</InputLabel>
+                            <Select
+                                value={formData.protocol}
+                                label="Protocol"
+                                onChange={(e) => handleChange("protocol", e.target.value)}
+                                sx={{
+                                    height: 45,
+                                    borderRadius: '5px',
+                                }}
+                            >
+                                <MenuItem value="RTSP">RTSP</MenuItem>
+                                <MenuItem value="HTTP">HTTP</MenuItem>
+                                <MenuItem value="HTTPS">HTTPS</MenuItem>
+                                <MenuItem value="RTMP">RTMP</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Stream URL"
+                            value={formData.stream_url}
+                            onChange={(e) => handleChange("stream_url", e.target.value)}
+                            size="small"
+                            sx={{ mb: 1 }}
+                            placeholder="rtsp://192.168.1.100:554/stream"
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    {/* Camera Specifications */}
+                    <Grid size={{ xs: 12 }}>
+                        <Divider sx={{ my: 2 }} />
+                        <Typography variant="subtitle1" fontWeight={600} color="#0077ff" gutterBottom>
+                            <CameraAlt sx={{ mr: 1, verticalAlign: 'middle' }} />
+                            Camera Specifications
+                        </Typography>
+                    </Grid>
+
+
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ mb: 2 }}>
+                        <TextField
+                            fullWidth
+                            label="FPS (Frames Per Second)"
+                            type="number"
+                            value={formData.fps}
+                            onChange={(e) => handleChange("fps", parseInt(e.target.value))}
+                            size="small"
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Model"
+                            value={formData.model}
+                            onChange={(e) => handleChange("model", e.target.value)}
+                            size="small"
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+                </Grid>
+            </DialogContent>
+
+            <DialogActions sx={{ p: 3, pt: 0 }}>
+                <Button
+                    onClick={handleClose}
+                    startIcon={<Cancel />}
+                    sx={{ borderRadius: '5px', }}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    onClick={handleSubmit}
+                    variant="contained"
+                    color="primary"
+                    startIcon={<Save />}
+                    sx={{ borderRadius: '5px', }}
+                >
+                    {isEdit ? "Update Camera" : "Add Camera"}
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
+
+export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit }: AddEditUserModalProps) => {
+
+    const [formData, setFormData] = useState<UserFormData>({
+        username: user?.username ?? "",
+        password: "",
+        role_id: user?.id ?? null,
+    });
+
+
+
+    const [userRoleData, setUserRoleData] = useState<UserRole[]>([]);
+    const [loading, setLoading] = useState(false);
+
+    const isFormValid =
+        Boolean(formData.username.trim()) &&
+        Boolean(formData.role_id) &&
+        (isEdit || Boolean(formData.password.trim()));
+
+
+    const resetForm = () => {
+        setFormData({
+            username: user?.username ?? "",
+            password: "",
+            role_id: user?.role?.id ?? null,
+        });
+    };
+
+    useEffect(() => {
+        if (open) {
+            setFormData({
+                username: user?.username ?? "",
+                password: "",
+                role_id: user?.role?.id ?? null,
+            });
+        }
+    }, [open, user]);
+
+
+
+
+    const handleChange = <K extends keyof UserFormData>(
+        field: K,
+        value: UserFormData[K]
+    ) => {
+        setFormData(prev => ({ ...prev, [field]: value }));
+    };
+
+
+    const handleSubmit = () => {
+        if (!formData.username || !formData.role_id) {
+            return;
+        }
+
+        const payload: CreateUserPayload | Partial<CreateUserPayload> = {
+            username: formData.username,
+            role_id: formData.role_id,
+        };
+
+        // ✅ Only include password if user typed it
+        if (!isEdit || formData.password.trim()) {
+            payload.password = formData.password;
+        }
+
+        onSave(payload);
+        resetForm();
+        onClose();
+    };
+
+
+    const handleClose = () => {
+        resetForm();
+        onClose();
+    };
+
+    const FetchRoles = async () => {
+        await getApi<{ data: UserRole[] }>(endPoints.getallUserRoleData, {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch roles!",
+            additionalFunctions: [
+                (res) => {
+                    const filteredRole = res.data.filter(
+                        roles => roles.name != 'superadmin'
+                    );
+                    setUserRoleData(filteredRole);
+                },
+            ],
+        });
+    };
+
+    useEffect(() => {
+        FetchRoles();
+    }, []);
+
+
+    const userRoleRecords: UserRole[] = userRoleData;
+
+    return (
+        <Dialog
+            open={open}
+            onClose={handleClose}
+            maxWidth="sm"
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: '5px',
+                    background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)"
+                }
+            }}
+        >
+            <DialogTitle sx={{
+                background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+                color: "white",
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                p: 2,
+            }}>
+                {isEdit ? <Edit /> : <Add />}
+                {isEdit ? "Edit User" : "Add New User"}
+            </DialogTitle>
+
+            <DialogContent sx={{ p: 2, pt: "6px !important", mt: 1 }}>
+                <Grid container spacing={2}>
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <TextField
+                            fullWidth
+                            label="username"
+                            value={formData.username}
+                            onChange={(e) => handleChange("username", e.target.value)}
+                            size="small"
+                            required
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <TextField
+                            fullWidth
+                            label="password"
+                            value={formData.password}
+                            size="small"
+                            required={!isEdit}
+                            helperText={isEdit ? "Leave blank to keep current password" : ""}
+                            onChange={(e) => handleChange("password", e.target.value)}
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <FormControl fullWidth size="small" sx={{ mb: 1 }}>
+                            <InputLabel>Select Role</InputLabel>
+                            <Select
+                                value={formData.role_id ?? null}
+                                label="Select Role"
+                                disabled={loading}
+                                onChange={(e) =>
+                                    handleChange("role_id", Number(e.target.value))
+                                }
+                                sx={{ height: 45, borderRadius: "5px" }}
+                            >
+                                {loading ? (
+                                    <MenuItem value="" disabled>
+                                        Loading roles...
+                                    </MenuItem>
+                                ) : (
+                                    <MenuItem value="" disabled>
+                                        Select Role
+                                    </MenuItem>
+                                )}
+
+
+                                {userRoleRecords.map(roleItem => (
+                                    <MenuItem key={roleItem.id} value={roleItem.id}>
+                                        {roleItem.name}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+
+
+                        </FormControl>
+                    </Grid>
+
+                </Grid>
+            </DialogContent>
+
+            <DialogActions sx={{ p: 3, pt: 0 }}>
+                <Button
+                    onClick={handleClose}
+                    startIcon={<Cancel />}
+                    sx={{ borderRadius: '5px' }}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    onClick={handleSubmit}
+                    variant="contained"
+                    color="primary"
+                    startIcon={<Save />}
+                    sx={{ borderRadius: '5px' }}
+                    disabled={!isFormValid}
+                >
+                    {isEdit ? "Update User" : "Add User"}
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
+
+
+export const UserDetailsModal = ({ open, onClose, user, }: UserDetailsModalProps) => {
+    if (!user) return null;
+
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                p: { xs: 1, sm: 2 },
+            }}
+        >
+            <Box
+                sx={{
+                    width: {
+                        xs: "95vw",
+                        sm: "90vw",
+                        md: 520,
+                        lg: 580,
+                    },
+                    maxHeight: "85vh",
+                    bgcolor: "background.paper",
+                    borderRadius: "5px",
+                    boxShadow: 24,
+                    p: { xs: 1.5, sm: 2 },
+                    display: "flex",
+                    flexDirection: "column",
+                    overflow: "hidden",
+                }}
+            >
+                {/* 🔹 Header */}
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        position: "sticky",
+                        top: 0,
+                        bgcolor: "background.paper",
+                        zIndex: 1,
+                        pb: 1,
+                    }}
+                >
+                    <Typography variant="h6" fontWeight={600}>
+                        <PersonIcon sx={{ mr: 1, verticalAlign: "middle" }} />
+                        User Details
+                    </Typography>
+
+                    <IconButton onClick={onClose} size="small">
+                        <CloseIcon />
+                    </IconButton>
+                </Box>
+
+                {/* 🔹 Scrollable Content */}
+                <Box sx={{ overflowY: "auto", flex: 1, pr: 0.5 }}>
+                    <Stack spacing={2}>
+                        {/* 🧑 User Information */}
+                        <Box>
+                            <Typography
+                                variant="subtitle2"
+                                color="text.secondary"
+                                gutterBottom
+                            >
+                                User Information
+                            </Typography>
+
+                            <Paper variant="outlined" sx={{ p: 2, borderRadius: "5px" }}>
+                                <Stack spacing={1.2}>
+                                    {[
+                                        { label: "User ID", value: user.id },
+                                        { label: "Username", value: user.username },
+                                        {
+                                            label: "Created At",
+                                            value: formatDateTime(user.created_at),
+                                        },
+                                    ].map((item, index) => (
+                                        <Box
+                                            key={index}
+                                            sx={{
+                                                display: "flex",
+                                                justifyContent: "space-between",
+                                                gap: 1,
+                                            }}
+                                        >
+                                            <Typography variant="body2">
+                                                {item.label}
+                                            </Typography>
+                                            <Typography variant="body2" fontWeight={500}>
+                                                {item.value}
+                                            </Typography>
+                                        </Box>
+                                    ))}
+                                </Stack>
+                            </Paper>
+                        </Box>
+
+                        {/* 🔐 Role Information */}
+                        <Box>
+                            <Typography
+                                variant="subtitle2"
+                                color="text.secondary"
+                                gutterBottom
+                            >
+                                Role Information
+                            </Typography>
+
+                            <Paper variant="outlined" sx={{ p: 2, borderRadius: "5px" }}>
+                                <Stack spacing={1.2}>
+                                    <Box
+                                        sx={{
+                                            display: "flex",
+                                            justifyContent: "space-between",
+                                        }}
+                                    >
+                                        <Typography variant="body2">Role Name</Typography>
+                                        <Chip
+                                            icon={<SecurityIcon />}
+                                            label={user.role.name}
+                                            size="small"
+                                            color="primary"
+                                        />
+                                    </Box>
+                                </Stack>
+                            </Paper>
+                        </Box>
+
+                        {/* 🛡 Permissions */}
+                        <Box>
+                            <Typography
+                                variant="subtitle2"
+                                color="text.secondary"
+                                gutterBottom
+                            >
+                                Permissions
+                            </Typography>
+
+                            <Paper
+                                variant="outlined"
+                                sx={{
+                                    p: 2,
+                                    borderRadius: "5px",
+                                    maxHeight: 220,
+                                    overflowY: "auto",
+                                }}
+                            >
+                                <Box component="ul" sx={{ m: 0, pl: 0, listStyle: "none" }}>
+                                    {user.role.permissions.map((permission) => (
+                                        <Box
+                                            component="li"
+                                            key={permission}
+                                            sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                gap: 1,
+                                                py: 0.5,
+                                                fontSize: "1rem",
+                                                fontWeight: '600'
+                                            }}
+                                        >
+                                            <SecurityIcon fontSize="small" color="primary" />
+                                            {permission}
+                                        </Box>
+                                    ))}
+                                </Box>
+                            </Paper>
+
+
+                        </Box>
+                    </Stack>
+                </Box>
+
+                {/* 🔹 Footer */}
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        mt: 2,
+                        pt: 2,
+                        borderTop: "1px solid",
+                        borderColor: "divider",
+                    }}
+                >
+                    <Button
+                        onClick={onClose}
+                        variant="contained"
+                        size={isMobile ? "small" : "medium"}
+                        sx={{ borderRadius: "5px" }}
+                    >
+                        Close
+                    </Button>
+                </Box>
+            </Box>
+        </Modal>
+    );
+};
+
+
+export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit }: AddEditUserRoleModalProps) => {
+    const [formData, setFormData] = useState<CreateUserRolePayload>({
+        name: userrole?.name ?? "",
+        permissions: userrole?.permissions ?? [],
+    });
+
+
+
+    const isFormValid =
+        Boolean(formData.name.trim()) &&
+        formData.permissions.length > 0;
+
+
+
+    const resetForm = () => {
+        setFormData({
+            name: userrole?.name ?? "",
+            permissions: userrole?.permissions ?? [],
+        });
+    };
+    useEffect(() => {
+        if (open) {
+            setFormData({
+                name: userrole?.name ?? "",
+                permissions: userrole?.permissions ?? [],
+            });
+        }
+    }, [open, userrole]);
+    const handleChange = <K extends keyof CreateUserRolePayload>(
+        field: K,
+        value: CreateUserRolePayload[K]
+    ) => {
+        setFormData(prev => ({ ...prev, [field]: value }));
+    };
+
+
+    const handleSubmit = () => {
+        if (!formData.name || formData.permissions.length === 0) {
+            return;
+        }
+
+        const payload: CreateUserRolePayload = {
+            name: formData.name,
+            permissions: formData.permissions,
+        };
+
+        onSave(payload);
+        resetForm();
+        onClose();
+    };
+
+
+    const handleClose = () => {
+        resetForm();
+        onClose();
+    };
+
+    const permissions = [
+        "dashboard:read",
+        "livemontoring:read",
+        "vehicleclassification:read",
+        "queryrecords:read",
+        "report:read",
+        "report:write",
+        "report:export",
+        "users:read",
+        "users:write",
+        "roles:read",
+        "roles:write",
+        "cameras:read",
+        "cameras:write",
+        "location:read",
+        "location:write",
+        "site:read",
+        "site:write",
+        "hotlists:read",
+        "hotlists:write",
+        "map:read",
+        "map:write",
+        "server:read",
+    ]
+
+
+    return (
+        <Dialog
+            open={open}
+            onClose={handleClose}
+            maxWidth="sm"
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: '5px',
+                    background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)"
+                }
+            }}
+        >
+            <DialogTitle sx={{
+                background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+                color: "white",
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                p: 2,
+            }}>
+                {isEdit ? <Edit /> : <Add />}
+                {isEdit ? "Edit Role" : "Add New Role"}
+            </DialogTitle>
+
+            <DialogContent sx={{ p: 2, pt: "6px !important", mt: 1 }}>
+                <Grid container spacing={2}>
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <TextField
+                            fullWidth
+                            label="Role Name"
+                            value={formData.name}
+                            onChange={(e) => handleChange("name", e.target.value)}
+                            size="small"
+                            required
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <FormControl fullWidth size="small" sx={{ mb: 1 }} >
+                            <InputLabel>Select Permissions</InputLabel>
+                            <Select
+                                multiple
+                                value={formData.permissions}
+                                label="Select Permissions"
+                                onChange={(e) =>
+                                    handleChange("permissions", e.target.value as string[])
+                                }
+                                sx={{ height: "auto", borderRadius: "5px" }}
+                                renderValue={(selected) => (
+                                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                                        {(selected as string[]).map((permission) => (
+                                            <Chip
+                                                key={permission}
+                                                label={permission}
+                                                size="small"
+                                            />
+                                        ))}
+                                    </Box>
+                                )}
+                            >
+
+                                <MenuItem value="" disabled>
+                                    Select Permissions
+                                </MenuItem>
+                                {permissions.map(permission => (
+                                    <MenuItem key={permission} value={permission}>
+                                        {permission}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    </Grid>
+                </Grid>
+            </DialogContent>
+
+            <DialogActions sx={{ p: 3, pt: 0 }}>
+                <Button
+                    onClick={handleClose}
+                    startIcon={<Cancel />}
+                    sx={{ borderRadius: '5px', }}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    onClick={handleSubmit}
+                    variant="contained"
+                    color="primary"
+                    startIcon={<Save />}
+                    sx={{ borderRadius: '5px', }}
+                    disabled={!isFormValid}
+                >
+                    {isEdit ? "Update Role" : "Add Role"}
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
+
+
+export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isEdit }: AddEditHotlistVehicleModalProps) => {
+
+    const [formData, setFormData] = useState<CreateHotlistPayload>({
+        license_plate: vehicle?.license_plate ?? "",
+        vehicle_make: vehicle?.vehicle_make ?? "",
+        vehicle_model: vehicle?.vehicle_model ?? "",
+        vehicle_color: vehicle?.vehicle_color ?? "",
+        vehicle_type: vehicle?.vehicle_type ?? "CAR",
+        reason: vehicle?.reason ?? "",
+        is_alert_enabled: vehicle?.is_alert_enabled ?? false,
+        image_url: vehicle?.image_url ?? null,
+        notes: vehicle?.notes ?? "",
+    });
+
+    // const [loading, setLoading] = useState(false);
+
+    const isFormValid =
+        Boolean(formData.license_plate.trim()) &&
+        Boolean(formData.vehicle_make) &&
+
+
+        // const resetForm = () => {
+        //     setFormData({
+        //         license_plate: vehicle?.license_plate ?? "",
+        //         vehicle_make: vehicle?.vehicle_make ?? "",
+        //         vehicle_model: vehicle?.vehicle_model ?? "",
+        //         vehicle_color: vehicle?.vehicle_color ?? "",
+        //         vehicle_type: vehicle?.vehicle_type ?? "CAR",
+        //         reason: vehicle?.reason ?? "",
+        //         is_alert_enabled: vehicle?.is_alert_enabled ?? false,
+        //         image_file: vehicle?.image_file ?? null,
+        //         notes: vehicle?.notes ?? "",
+        //     });
+        // };
+
+        useEffect(() => {
+            if (open) {
+                setFormData({
+                    license_plate: vehicle?.license_plate ?? "",
+                    vehicle_make: vehicle?.vehicle_make ?? "",
+                    vehicle_model: vehicle?.vehicle_model ?? "",
+                    vehicle_color: vehicle?.vehicle_color ?? "",
+                    vehicle_type: vehicle?.vehicle_type ?? "CAR",
+                    reason: vehicle?.reason ?? "",
+                    is_alert_enabled: vehicle?.is_alert_enabled ?? false,
+                    image_url: vehicle?.image_url ?? null,
+                    notes: vehicle?.notes ?? "",
+                });
+            }
+        }, [open, vehicle]);
+
+
+
+
+    const handleChange = <K extends keyof CreateHotlistPayload>(
+        field: K,
+        value: CreateHotlistPayload[K]
+    ) => {
+        setFormData(prev => ({ ...prev, [field]: value }));
+    };
+
+
+    const handleSubmit = () => {
+        if (!formData.license_plate || !formData.vehicle_make) {
+            return;
+        }
+
+        const payload: CreateHotlistPayload | Partial<CreateHotlistPayload> = {
+            license_plate: formData.license_plate,
+            vehicle_make: formData.license_plate,
+        };
+
+        onSave(payload);
+        // resetForm();
+        onClose();
+    };
+
+
+    const handleClose = () => {
+        // resetForm();
+        onClose();
+    };
+
+
+
+
+    return (
+        <Dialog
+            open={open}
+            onClose={handleClose}
+            maxWidth="sm"
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: '5px',
+                    background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)"
+                }
+            }}
+        >
+            <DialogTitle sx={{
+                background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+                color: "white",
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                p: 2,
+            }}>
+                {isEdit ? <Edit /> : <Add />}
+                {isEdit ? "Edit Hotlist Vehicle" : "Add New Hotlist Vehcile"}
+            </DialogTitle>
+
+            <DialogContent sx={{ p: 2, pt: "6px !important", mt: 1 }}>
+                <Grid container spacing={2}>
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <TextField
+                            fullWidth
+                            label="License plate"
+                            value={formData.license_plate}
+                            onChange={(e) => handleChange("license_plate", e.target.value)}
+                            size="small"
+                            required
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <TextField
+                            fullWidth
+                            label="Vehicle Make"
+                            value={formData.vehicle_make}
+                            onChange={(e) => handleChange("vehicle_make", e.target.value)}
+                            size="small"
+                            required
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <TextField
+                            fullWidth
+                            label="Vehicle Model"
+                            value={formData.vehicle_model}
+                            onChange={(e) => handleChange("vehicle_model", e.target.value)}
+                            size="small"
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <TextField
+                            fullWidth
+                            label="Vehicle Color"
+                            value={formData.vehicle_color}
+                            onChange={(e) => handleChange("vehicle_color", e.target.value)}
+                            size="small"
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <FormControl fullWidth size="small">
+                            <InputLabel>Vehicle Type</InputLabel>
+                            <Select
+                                value={formData.vehicle_type}
+                                label="Vehicle Type"
+                                onChange={(e) =>
+                                    handleChange("vehicle_type", e.target.value as CreateHotlistPayload["vehicle_type"])
+                                }
+                                sx={{ height: 45, borderRadius: "5px" }}
+                            >
+                                <MenuItem value="CAR">Car</MenuItem>
+                                <MenuItem value="BIKE">Bike</MenuItem>
+                                <MenuItem value="TRUCK">Truck</MenuItem>
+                                <MenuItem value="BUS">Bus</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Grid>
+
+                    <Grid size={{ xs: 12 }}>
+                        <TextField
+                            fullWidth
+                            label="Reason"
+                            value={formData.reason}
+                            onChange={(e) => handleChange("reason", e.target.value)}
+                            size="small"
+                            multiline
+                            rows={3}
+                            InputProps={{
+                                sx: {
+                                    // height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
+                        <TextField
+                            fullWidth
+                            label="Notes"
+                            value={formData.notes}
+                            onChange={(e) => handleChange("notes", e.target.value)}
+                            size="small"
+                            multiline
+                            rows={3}
+                            InputProps={{
+                                sx: {
+                                    // height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12 }}>
+                        <Button
+                            component="label"
+                            variant="outlined"
+                            fullWidth
+                            sx={{ height: 45, borderRadius: "5px" }}
+                        >
+                            Upload Vehicle Image
+                            <input
+                                type="file"
+                                hidden
+                                accept="image/*"
+                                onChange={(e) =>
+                                    handleChange("image_url", e.target.files?.[0] ?? null)
+                                }
+                            />
+
+                        </Button>
+                    </Grid>
+                </Grid>
+            </DialogContent>
+
+            <DialogActions sx={{ p: 3, pt: 0 }}>
+                <Button
+                    onClick={handleClose}
+                    startIcon={<Cancel />}
+                    sx={{ borderRadius: '5px' }}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    onClick={handleSubmit}
+                    variant="contained"
+                    color="primary"
+                    startIcon={<Save />}
+                    sx={{ borderRadius: '5px' }}
+                    disabled={!isFormValid}
+                >
+                    {isEdit ? "Update Vehicle" : "Add Vehicle"}
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
+
+export const HotlistDetailsModal = ({
+    open,
+    onClose,
+    vehicle,
+}: HotlistVehicleDetailsModalProps) => {
+    if (!vehicle) return null;
+
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
+    const formatDate = (date?: string | null) =>
+        date ? new Date(date).toLocaleString() : "-";
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{ display: "flex", alignItems: "center", justifyContent: "center", p: 1 }}
+        >
+            <Box
+                sx={{
+                    width: { xs: "95vw", sm: 480, md: 520 },
+                    maxHeight: "85vh",
+                    bgcolor: "background.paper",
+                    borderRadius: "5px",
+                    boxShadow: 24,
+                    p: 2,
+                    overflowY: "auto",
+                }}
+            >
+                {/* Header */}
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        mb: 2,
+                    }}
+                >
+                    <Typography variant="h6" fontWeight={600}>
+                        🚨 Hotlist Vehicle Details
+                    </Typography>
+                    <IconButton onClick={onClose}>
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                <Stack spacing={2}>
+                    {/* Vehicle Image */}
+                    {vehicle.image_url && (
+                        <Box
+                            component="img"
+                            src={vehicle.image_url}
+                            alt={vehicle.license_plate}
+                            sx={{
+                                width: "100%",
+                                maxHeight: 200,
+                                objectFit: "contain",
+                                borderRadius: "5px",
+                                border: "1px solid",
+                                borderColor: "divider",
+                            }}
+                        />
+                    )}
+
+                    {/* Vehicle Information */}
+                    <Section title="Vehicle Information">
+                        <Detail label="License Plate" value={vehicle.license_plate} />
+                        <Detail label="Type" value={vehicle.vehicle_type} />
+                        <Detail label="Make" value={vehicle.vehicle_make} />
+                        <Detail label="Model" value={vehicle.vehicle_model} />
+                        <Detail label="Color" value={vehicle.vehicle_color} />
+                    </Section>
+
+                    {/* Hotlist Details */}
+                    <Section title="Hotlist Details">
+                        <Detail
+                            label="Status"
+                            value={
+                                <Chip
+                                    label={vehicle.status}
+                                    size="small"
+                                    color={
+                                        vehicle.status === "ACTIVE"
+                                            ? "error"
+                                            : vehicle.status === "EXPIRED"
+                                                ? "warning"
+                                                : "default"
+                                    }
+                                />
+                            }
+                        />
+                        <Detail
+                            label="Alert Enabled"
+                            value={
+                                <Chip
+                                    label={vehicle.is_alert_enabled ? "Yes" : "No"}
+                                    size="small"
+                                    color={vehicle.is_alert_enabled ? "error" : "default"}
+                                />
+                            }
+                        />
+                        <Detail label="Reason" value={vehicle.reason || "-"} />
+                        <Detail label="Notes" value={vehicle.notes || "-"} />
+                    </Section>
+
+                    {/* Detection Info */}
+                    <Section title="Detection Information">
+                        <Detail label="Detection Count" value={vehicle.detection_count} />
+                        <Detail label="Last Seen" value={formatDate(vehicle.last_seen)} />
+                        <Detail
+                            label="Last Seen Location"
+                            value={vehicle.last_seen_location || "-"}
+                        />
+                        <Detail label="Added Date" value={formatDate(vehicle.added_date)} />
+                    </Section>
+                </Stack>
+
+                {/* Footer */}
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        mt: 3,
+                        pt: 2,
+                        borderTop: "1px solid",
+                        borderColor: "divider",
+                    }}
+                >
+                    <Button
+                        onClick={onClose}
+                        size={isMobile ? "small" : "medium"}
+                        variant="outlined"
+                    >
+                        Close
+                    </Button>
+                </Box>
+            </Box>
+        </Modal>
+    );
+};
+
+export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }: AddEditLocationModalProps) => {
+
+    const [formData, setFormData] = useState<CreateLocationPayload>({
+        name: location?.location.location_name ?? "",
+        project_id: location?.project_id ?? null,
+    });
+
+    const [loading, setLoading] = useState(false);
+    const [Data, setCameraData] = useState<Camera[]>([]);
+
+
+    const isFormValid =
+        Boolean(formData.name.trim()) &&
+
+
+        useEffect(() => {
+            if (open) {
+                setFormData({
+                    name: location?.location.location_name ?? "",
+                    project_id: location?.project_id ?? null,
+                });
+            }
+        }, [open, location]);
+
+
+    const resetForm = () => {
+        setFormData({
+            name: location?.location.location_name ?? "",
+            project_id: location?.project_id ?? null,
+        });
+    };
+
+
+    const handleChange = <K extends keyof CreateLocationPayload>(
+        field: K,
+        value: CreateLocationPayload[K]
+    ) => {
+        setFormData(prev => ({ ...prev, [field]: value }));
+    };
+
+
+    const handleSubmit = () => {
+        if (!formData.name && !formData.project_id) {
+            return;
+        }
+
+        const payload: CreateLocationPayload | Partial<CreateLocationPayload> = {
+            name: formData.name,
+            project_id: formData.project_id,
+        };
+
+        onSave(payload);
+        resetForm();
+        onClose();
+    };
+
+
+    const handleClose = () => {
+        resetForm();
+        onClose();
+    };
+
+
+    return (
+        <Dialog
+            open={open}
+            onClose={handleClose}
+            maxWidth="sm"
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: '5px',
+                    background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)"
+                }
+            }}
+        >
+            <DialogTitle sx={{
+                background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+                color: "white",
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                p: 2,
+            }}>
+                {isEdit ? <Edit /> : <Add />}
+                {isEdit ? "Edit Location" : "Add New Location"}
+            </DialogTitle>
+
+            <DialogContent sx={{ p: 2, pt: "6px !important", mt: 1 }}>
+                <Grid container spacing={2}>
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <TextField
+                            fullWidth
+                            label="Location Name"
+                            value={formData.name}
+                            onChange={(e) => handleChange("name", e.target.value)}
+                            size="small"
+                            required
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+                </Grid>
+            </DialogContent>
+
+            <DialogActions sx={{ p: 3, pt: 0 }}>
+                <Button
+                    onClick={handleClose}
+                    startIcon={<Cancel />}
+                    sx={{ borderRadius: '5px' }}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    onClick={handleSubmit}
+                    variant="contained"
+                    color="primary"
+                    startIcon={<Save />}
+                    sx={{ borderRadius: '5px' }}
+                    disabled={!isFormValid}
+                >
+                    {isEdit ? "Update Location" : "Add Location"}
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
+
+export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEditSiteModalProps) => {
+
+    const [formData, setFormData] = useState<CreateSitePayload>({
+        name: site?.name ?? "",
+    });
+
+    // const [loading, setLoading] = useState(false);
+
+    const isFormValid =
+        Boolean(formData.name.trim()) &&
+
+
+        useEffect(() => {
+            if (open) {
+                setFormData({
+                    name: site?.name ?? "",
+                });
+            }
+        }, [open, site]);
+
+
+    const resetForm = () => {
+        setFormData({
+            name: site?.name ?? ""
+        });
+    };
+
+
+    const handleChange = <K extends keyof CreateSitePayload>(
+        field: K,
+        value: CreateSitePayload[K]
+    ) => {
+        setFormData(prev => ({ ...prev, [field]: value }));
+    };
+
+
+    const handleSubmit = () => {
+        if (!formData.name) {
+            return;
+        }
+
+        const payload: CreateSitePayload | Partial<CreateSitePayload> = {
+            name: formData.name,
+        };
+
+        onSave(payload);
+        resetForm();
+        onClose();
+    };
+
+
+    const handleClose = () => {
+        resetForm();
+        onClose();
+    };
+
+
+    return (
+        <Dialog
+            open={open}
+            onClose={handleClose}
+            maxWidth="sm"
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: '5px',
+                    background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)"
+                }
+            }}
+        >
+            <DialogTitle sx={{
+                background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+                color: "white",
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                p: 2,
+            }}>
+                {isEdit ? <Edit /> : <Add />}
+                {isEdit ? "Edit Site" : "Add New Site"}
+            </DialogTitle>
+
+            <DialogContent sx={{ p: 2, pt: "6px !important", mt: 1 }}>
+                <Grid container spacing={2}>
+                    <Grid size={{ xs: 12, md: 12 }}>
+                        <TextField
+                            fullWidth
+                            label="Site Name"
+                            value={formData.name}
+                            onChange={(e) => handleChange("name", e.target.value)}
+                            size="small"
+                            required
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+                </Grid>
+            </DialogContent>
+
+            <DialogActions sx={{ p: 3, pt: 0 }}>
+                <Button
+                    onClick={handleClose}
+                    startIcon={<Cancel />}
+                    sx={{ borderRadius: '5px' }}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    onClick={handleSubmit}
+                    variant="contained"
+                    color="primary"
+                    startIcon={<Save />}
+                    sx={{ borderRadius: '5px' }}
+                    disabled={!isFormValid}
+                >
+                    {isEdit ? "Update Site" : "Add Site"}
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
+
+
+
+
+export const FiltersModal: React.FC<FiltersModalProps> = ({
+    open,
+    onClose,
+    onApplyFilters,
+    initialFilters,
+    uniqueSites,
+    uniqueLocations
+}) => {
+    const [filters, setFilters] = useState<FilterState>(initialFilters);
+
+    const handleFilterChange = (key: keyof FilterState, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleReset = () => {
+        setFilters({
+            searchTerm: "",
+            dateRange: "",
+            vehicleType: "all",
+            siteFilter: "all",
+            locationFilter: "all"
+        });
+    };
+
+    const handleApply = () => {
+        onApplyFilters(filters);
+        onClose();
+    };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (filters.searchTerm) count++;
+        if (filters.dateRange) count++;
+        if (filters.vehicleType !== "all") count++;
+        if (filters.siteFilter !== "all") count++;
+        if (filters.locationFilter !== "all") count++;
+        return count;
+    };
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: { xs: 1, sm: 2 }
+            }}
+        >
+            <Paper sx={{
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 500,
+                    lg: 650
+                },
+                maxHeight: '90vh',
+                overflow: 'auto',
+                borderRadius: '5px',
+                p: 2
+            }}>
+                {/* Modal Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, }}>
+                        <FilterList sx={{ color: '#0077ff' }} />
+                        <Typography variant="h6" fontWeight={600}>
+                            Filter Records
+                        </Typography>
+                        {getActiveFilterCount() > 0 && (
+                            <Chip
+                                label={`${getActiveFilterCount()} active`}
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                            />
+                        )}
+                    </Box>
+                    <IconButton onClick={onClose} size="small">
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                {/* Filters Content */}
+                <Box sx={{ mb: 3 }}>
+                    <Grid container spacing={4}>
+                        {/* Search Bar */}
+                        <Grid size={{ xs: 12 }}>
+                            <TextField
+                                fullWidth
+                                placeholder="Search by plate number or site..."
+                                label="Search Vehicle Number"
+                                value={filters.searchTerm}
+                                onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search sx={{ color: '#0077ff' }} />
+                                        </InputAdornment>
+                                    ),
+
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+
+                        {/* Date Range */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <TextField
+                                fullWidth
+                                type="datetime-local"
+                                label="Select Date & Time"
+                                value={filters.dateRange}
+                                onChange={(e) => handleFilterChange('dateRange', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <CalendarToday fontSize="small" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+
+                        {/* Vehicle Type Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Vehicle Type</InputLabel>
+                                <Select
+                                    value={filters.vehicleType}
+                                    label="Select Vehicle Type"
+                                    onChange={(e) => handleFilterChange('vehicleType', e.target.value)}
+                                    startAdornment={<DirectionsCar sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    {VEHICLE_TYPES.map(type => (
+                                        <MenuItem key={type.value} value={type.value}>
+                                            {type.label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        {/* Site Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Site</InputLabel>
+                                <Select
+                                    value={filters.siteFilter}
+                                    label="Select Site"
+                                    onChange={(e) => handleFilterChange('siteFilter', e.target.value)}
+                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all">All Sites</MenuItem>
+                                    {uniqueSites.map(site => (
+                                        <MenuItem key={site} value={site}>{site}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        {/* Location Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Location</InputLabel>
+                                <Select
+                                    value={filters.locationFilter}
+                                    label="Select Location"
+                                    onChange={(e) => handleFilterChange('locationFilter', e.target.value)}
+                                    startAdornment={<CameraAlt sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all">All Locations</MenuItem>
+                                    {uniqueLocations.map((loc, index) => (
+                                        <MenuItem key={index} value={loc}>
+                                            {loc}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+                    </Grid>
+
+                    {/* Active Filters Summary */}
+                    {getActiveFilterCount() > 0 && (
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                Active Filters:
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                {filters.searchTerm && (
+                                    <Chip
+                                        label={`Search: ${filters.searchTerm}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('searchTerm', '')}
+
+                                    />
+                                )}
+                                {filters.dateRange && (
+                                    <Chip
+                                        label={`Date: ${new Date(filters.dateRange).toLocaleDateString()}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('dateRange', '')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.vehicleType !== "all" && (
+                                    <Chip
+                                        label={`Type: ${filters.vehicleType}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('vehicleType', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.siteFilter !== "all" && (
+                                    <Chip
+                                        label={`Site: ${filters.siteFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('siteFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.locationFilter !== "all" && (
+                                    <Chip
+                                        label={`Location: ${filters.locationFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('locationFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Action Buttons */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                    <Button
+                        variant="outlined"
+                        onClick={handleReset}
+                        size="small"
+                        sx={{
+                            borderRadius: '5px',
+                        }}
+                    >
+                        Reset All
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button
+                            variant="outlined"
+                            onClick={onClose}
+                            size="small"
+                            sx={{
+                                borderRadius: '5px',
+                            }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="contained"
+                            onClick={handleApply}
+                            size="small"
+                            startIcon={<FilterList />}
+                            sx={{
+                                borderRadius: '5px',
+                            }}
+                        >
+                            Apply Filters
+                        </Button>
+                    </Stack>
+                </Box>
+            </Paper>
+        </Modal>
+    );
+};
+
+export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
+    open,
+    onClose,
+    onApplyFilters,
+    initialFilters,
+    uniqueSites,
+    uniqueLocation
+}) => {
+    const [filters, setFilters] = useState<CameraFilterState>(initialFilters);
+
+    const handleFilterChange = (key: keyof CameraFilterState, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleReset = () => {
+        setFilters({
+            searchTerm: "",
+            statusFilter: "all",
+            siteFilter: "all",
+            locationFilter: "all"
+        });
+    };
+
+    const handleApply = () => {
+        onApplyFilters(filters);
+        onClose();
+    };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (filters.searchTerm) count++;
+        if (filters.statusFilter !== "all") count++;
+        if (filters.siteFilter !== "all") count++;
+        if (filters.locationFilter !== "all") count++;
+        return count;
+    };
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: { xs: 1, sm: 2 }
+            }}
+        >
+            <Paper sx={{
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 500,
+                    lg: 650
+                },
+                maxHeight: '90vh',
+                overflow: 'auto',
+                borderRadius: '5px',
+                p: 2
+            }}>
+                {/* Modal Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, }}>
+                        <FilterList sx={{ color: '#0077ff' }} />
+                        <Typography variant="h6" fontWeight={600}>
+                            Filter Records
+                        </Typography>
+                        {getActiveFilterCount() > 0 && (
+                            <Chip
+                                label={`${getActiveFilterCount()} active`}
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                            />
+                        )}
+                    </Box>
+                    <IconButton onClick={onClose} size="small">
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                {/* Filters Content */}
+                <Box sx={{ mb: 3 }}>
+                    <Grid container spacing={4}>
+                        {/* Search Bar */}
+                        <Grid size={{ xs: 12 }}>
+                            <TextField
+                                fullWidth
+                                placeholder="Search by camera id, and ipaddress"
+                                label="Search Camera"
+                                value={filters.searchTerm}
+                                onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search sx={{ color: '#0077ff' }} />
+                                        </InputAdornment>
+                                    ),
+
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+
+                        <Grid size={{ xs: 6, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Status</InputLabel>
+                                <Select
+                                    value={filters.statusFilter}
+                                    label="Status"
+                                    onChange={(e) => handleFilterChange('statusFilter', e.target.value)}
+
+                                >
+                                    {CAMERA_STATUS_OPTIONS.map(option => (
+                                        <MenuItem key={option.value} value={option.value}>
+                                            {option.label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        <Grid size={{ xs: 6, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Site</InputLabel>
+                                <Select
+                                    value={filters.siteFilter}
+                                    label="Site"
+                                    onChange={(e) => handleFilterChange('siteFilter', e.target.value)}
+                                >
+                                    <MenuItem value="all">All Sites</MenuItem>
+                                    {uniqueSites.map(site => (
+                                        <MenuItem key={site} value={site}>{site}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        <Grid size={{ xs: 6, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Location</InputLabel>
+                                <Select
+                                    value={filters.locationFilter}
+                                    label="Resolution"
+                                    onChange={(e) => handleFilterChange('locationFilter', e.target.value)}
+                                >
+                                    <MenuItem value="all">All Locations</MenuItem>
+                                    {uniqueLocation.map(res => (
+                                        <MenuItem key={res} value={res}>{res}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+                    </Grid>
+
+                    {/* Active Filters Summary */}
+                    {getActiveFilterCount() > 0 && (
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                Active Filters:
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                {filters.searchTerm && (
+                                    <Chip
+                                        label={`Search: ${filters.searchTerm}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('searchTerm', '')}
+
+                                    />
+                                )}
+                                {filters.statusFilter !== "all" && (
+                                    <Chip
+                                        label={`Location: ${filters.statusFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('statusFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.siteFilter !== "all" && (
+                                    <Chip
+                                        label={`Type: ${filters.siteFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('siteFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.locationFilter !== "all" && (
+                                    <Chip
+                                        label={`Site: ${filters.locationFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('locationFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Action Buttons */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                    <Button
+                        variant="outlined"
+                        onClick={handleReset}
+                        size="small"
+                        sx={{
+                            borderRadius: '5px',
+                        }}
+                    >
+                        Reset All
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button
+                            variant="outlined"
+                            onClick={onClose}
+                            size="small"
+                            sx={{
+                                borderRadius: '5px',
+                            }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="contained"
+                            onClick={handleApply}
+                            size="small"
+                            startIcon={<FilterList />}
+                            sx={{
+                                borderRadius: '5px',
+                            }}
+                        >
+                            Apply Filters
+                        </Button>
+                    </Stack>
+                </Box>
+            </Paper>
+        </Modal>
+    );
+};
+
+export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
+    open,
+    onClose,
+    onApplyFilters,
+    initialFilters,
+    uniqueSites,
+    uniqueLocations
+}) => {
+    const [filters, setFilters] = useState<VehicleFilterState>(initialFilters);
+
+    const handleFilterChange = (key: keyof VehicleFilterState, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleReset = () => {
+        setFilters({
+            searchTerm: "",
+            dateRange: "",
+            siteFilter: "all",
+            locationFilter: "all",
+            durationFilter: "all"
+        });
+    };
+
+    const handleApply = () => {
+        onApplyFilters(filters);
+        onClose();
+    };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (filters.searchTerm) count++;
+        if (filters.dateRange) count++;
+        if (filters.siteFilter !== "all") count++;
+        if (filters.locationFilter !== "all") count++;
+        if (filters.durationFilter !== "all") count++;
+        return count;
+    };
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: { xs: 1, sm: 2 }
+            }}
+        >
+            <Paper sx={{
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 500,
+                    lg: 650
+                },
+                maxHeight: '90vh',
+                overflow: 'auto',
+                borderRadius: '5px',
+                p: 2
+            }}>
+                {/* Modal Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, }}>
+                        <FilterList sx={{ color: '#0077ff' }} />
+                        <Typography variant="h6" fontWeight={600}>
+                            Filter Records
+                        </Typography>
+                        {getActiveFilterCount() > 0 && (
+                            <Chip
+                                label={`${getActiveFilterCount()} active`}
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                            />
+                        )}
+                    </Box>
+                    <IconButton onClick={onClose} size="small">
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                {/* Filters Content */}
+                <Box sx={{ mb: 3 }}>
+                    <Grid container spacing={4}>
+                        {/* Search Bar */}
+                        <Grid size={{ xs: 12 }}>
+                            <TextField
+                                fullWidth
+                                placeholder="Search by location or site..."
+                                label="Search Vehicle Number"
+                                value={filters.searchTerm}
+                                onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search sx={{ color: '#0077ff' }} />
+                                        </InputAdornment>
+                                    ),
+
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl
+                                fullWidth
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45,
+                                    },
+                                }}
+                            >
+                                <InputLabel>Duration Period</InputLabel>
+
+                                <Select
+                                    value={filters.durationFilter}
+                                    label="Duration Period"
+                                    onChange={(e) =>
+                                        handleFilterChange("durationFilter", e.target.value)
+                                    }
+                                    startAdornment={<AccessTimeIcon sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all">All</MenuItem>
+                                    <MenuItem value="today">Today</MenuItem>
+                                    <MenuItem value="week">This Week</MenuItem>
+                                    <MenuItem value="month">This Month</MenuItem>
+                                    <MenuItem value="year">This Year</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+
+                        {/* Date Range */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <TextField
+                                fullWidth
+                                type="datetime-local"
+                                label="Select From Date & Time"
+                                value={filters.dateRange}
+                                onChange={(e) => handleFilterChange('dateRange', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <CalendarToday fontSize="small" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <TextField
+                                fullWidth
+                                type="datetime-local"
+                                label="Select To Date & Time"
+                                value={filters.dateRange}
+                                onChange={(e) => handleFilterChange('dateRange', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <CalendarToday fontSize="small" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+
+                        {/* Site Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Site</InputLabel>
+                                <Select
+                                    value={filters.siteFilter}
+                                    label="Select Site"
+                                    onChange={(e) => handleFilterChange('siteFilter', e.target.value)}
+                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all">All Sites</MenuItem>
+                                    {uniqueSites.map(site => (
+                                        <MenuItem key={site} value={site}>{site}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        {/* Location Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Location</InputLabel>
+                                <Select
+                                    value={filters.locationFilter}
+                                    label="Select Location"
+                                    onChange={(e) => handleFilterChange('locationFilter', e.target.value)}
+                                    startAdornment={<CameraAlt sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all">All Locations</MenuItem>
+                                    {uniqueLocations.map((loc, index) => (
+                                        <MenuItem key={index} value={loc}>
+                                            {loc}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+                    </Grid>
+
+                    {/* Active Filters Summary */}
+                    {getActiveFilterCount() > 0 && (
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                Active Filters:
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                {filters.searchTerm && (
+                                    <Chip
+                                        label={`Search: ${filters.searchTerm}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('searchTerm', '')}
+
+                                    />
+                                )}
+                                {filters.dateRange && (
+                                    <Chip
+                                        label={`Date: ${new Date(filters.dateRange).toLocaleDateString()}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('dateRange', '')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.durationFilter !== "all" && (
+                                    <Chip
+                                        label={`duration period: ${filters.durationFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('durationFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.siteFilter !== "all" && (
+                                    <Chip
+                                        label={`Site: ${filters.siteFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('siteFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.locationFilter !== "all" && (
+                                    <Chip
+                                        label={`Location: ${filters.locationFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('locationFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Action Buttons */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                    <Button
+                        variant="outlined"
+                        onClick={handleReset}
+                        size="small"
+                    >
+                        Reset All
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button
+                            variant="outlined"
+                            onClick={onClose}
+                            size="small"
+                            sx={{ borderRadius: '5px', }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="contained"
+                            onClick={handleApply}
+                            size="small"
+                            startIcon={<FilterList />}
+                            sx={{ borderRadius: '5px', }}
+                        >
+                            Apply Filters
+                        </Button>
+                    </Stack>
+                </Box>
+            </Paper>
+        </Modal>
+    );
+};
+
+export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
+    open,
+    onClose,
+    onApplyFilters,
+    initialFilters,
+}) => {
+    const [filters, setFilters] = useState<FileFilterState>(initialFilters);
+
+    const handleFilterChange = (key: keyof FileFilterState, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleReset = () => {
+        setFilters({
+            searchTerm: "",
+            startDate: "",
+            endDate: "",
+            fileType: "all",
+            status: "all"
+        });
+    };
+
+    const handleApply = () => {
+        onApplyFilters(filters);
+        onClose();
+    };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (filters.searchTerm) count++;
+        if (filters.startDate) count++;
+        if (filters.endDate) count++;
+        if (filters.fileType !== "all") count++;
+        if (filters.status !== "all") count++;
+        return count;
+    };
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: { xs: 1, sm: 2 }
+            }}
+        >
+            <Paper sx={{
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 500,
+                    lg: 650
+                },
+                maxHeight: '90vh',
+                overflow: 'auto',
+                borderRadius: '5px',
+                p: 2
+            }}>
+                {/* Modal Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, }}>
+                        <FilterList sx={{ color: '#0077ff' }} />
+                        <Typography variant="h6" fontWeight={600}>
+                            Filter Records
+                        </Typography>
+                        {getActiveFilterCount() > 0 && (
+                            <Chip
+                                label={`${getActiveFilterCount()} active`}
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                            />
+                        )}
+                    </Box>
+                    <IconButton onClick={onClose} size="small">
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                {/* Filters Content */}
+                <Box sx={{ mb: 3 }}>
+                    <Grid container spacing={4}>
+                        {/* Search Bar */}
+                        <Grid size={{ xs: 12 }}>
+                            <TextField
+                                fullWidth
+                                placeholder="Search by file name"
+                                label="Search file"
+                                value={filters.searchTerm}
+                                onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search sx={{ color: '#0077ff' }} />
+                                        </InputAdornment>
+                                    ),
+
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+
+
+                        {/* Date Range */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <TextField
+                                fullWidth
+                                type="datetime-local"
+                                label="Select From Date & Time"
+                                value={filters.startDate}
+                                onChange={(e) => handleFilterChange('startDate', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <CalendarToday fontSize="small" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <TextField
+                                fullWidth
+                                type="datetime-local"
+                                label="Select To Date & Time"
+                                value={filters.endDate}
+                                onChange={(e) => handleFilterChange('endDate', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <CalendarToday fontSize="small" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+
+                        {/* file type Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select File Type</InputLabel>
+                                <Select
+                                    value={filters.fileType}
+                                    label="Select File Type"
+                                    onChange={(e) => handleFilterChange('fileType', e.target.value)}
+                                    startAdornment={<AttachFileIcon sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all">All File Type</MenuItem>
+                                    <MenuItem value='Pdf'>PDF</MenuItem>
+                                    <MenuItem value='excel'>Excel</MenuItem>
+                                    <MenuItem value='csv'>CSV</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        {/* status Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Status</InputLabel>
+                                <Select
+                                    value={filters.status}
+                                    label="Select Status"
+                                    onChange={(e) => handleFilterChange('status', e.target.value)}
+                                // startAdornment={<CameraAlt sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all">All Status</MenuItem>
+                                    <MenuItem value="Completed">Completed</MenuItem>
+                                    <MenuItem value="Pending">Pending</MenuItem>
+                                    <MenuItem value="Processing">Processing</MenuItem>
+                                    <MenuItem value="Failed">Failed</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Grid>
+                    </Grid>
+
+                    {/* Active Filters Summary */}
+                    {getActiveFilterCount() > 0 && (
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                Active Filters:
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                {filters.searchTerm && (
+                                    <Chip
+                                        label={`Search: ${filters.searchTerm}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('searchTerm', '')}
+
+                                    />
+                                )}
+                                {filters.startDate && (
+                                    <Chip
+                                        label={`Start Date: ${new Date(filters.startDate).toLocaleDateString()}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('startDate', '')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.endDate && (
+                                    <Chip
+                                        label={`End Date: ${new Date(filters.endDate).toLocaleDateString()}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('endDate', '')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.fileType !== "all" && (
+                                    <Chip
+                                        label={`File Type: ${filters.fileType}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('fileType', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.status !== "all" && (
+                                    <Chip
+                                        label={`Status: ${filters.status}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('status', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Action Buttons */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                    <Button
+                        variant="outlined"
+                        onClick={handleReset}
+                        size="small"
+                        sx={{ borderRadius: '5px', }}
+                    >
+                        Reset All
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button
+                            variant="outlined"
+                            onClick={onClose}
+                            size="small"
+                            sx={{ borderRadius: '5px', }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="contained"
+                            onClick={handleApply}
+                            size="small"
+                            startIcon={<FilterList />}
+                            sx={{ borderRadius: '5px', }}
+                        >
+                            Apply Filters
+                        </Button>
+                    </Stack>
+                </Box>
+            </Paper>
+        </Modal>
+    );
+};
+
+export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
+    open,
+    onClose,
+    onApplyFilters,
+    initialFilters,
+}) => {
+    const [filters, setFilters] = useState<UserFilterState>(initialFilters);
+
+    const handleFilterChange = (key: keyof UserFilterState, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleReset = () => {
+        setFilters({
+            searchTerm: "",
+            role: "all",
+        });
+    };
+
+    const handleApply = () => {
+        onApplyFilters(filters);
+        onClose();
+    };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (filters.searchTerm) count++;
+        if (filters.role !== "all") count++;
+        return count;
+    };
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: { xs: 1, sm: 2 }
+            }}
+        >
+            <Paper sx={{
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 500,
+                    lg: 650
+                },
+                maxHeight: '90vh',
+                overflow: 'auto',
+                borderRadius: '5px',
+                p: 2
+            }}>
+                {/* Modal Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, }}>
+                        <FilterList sx={{ color: '#0077ff' }} />
+                        <Typography variant="h6" fontWeight={600}>
+                            Filter Records
+                        </Typography>
+                        {getActiveFilterCount() > 0 && (
+                            <Chip
+                                label={`${getActiveFilterCount()} active`}
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                            />
+                        )}
+                    </Box>
+                    <IconButton onClick={onClose} size="small">
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                {/* Filters Content */}
+                <Box sx={{ mb: 3 }}>
+                    <Grid container spacing={4}>
+                        {/* Search Bar */}
+                        <Grid size={{ xs: 12 }}>
+                            <TextField
+                                fullWidth
+                                placeholder="Search by username and role"
+                                label="Search Camera"
+                                value={filters.searchTerm}
+                                onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search sx={{ color: '#0077ff' }} />
+                                        </InputAdornment>
+                                    ),
+
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+
+                        <Grid size={{ xs: 6, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Role</InputLabel>
+                                <Select
+                                    value={filters.role}
+                                    label="Select Role"
+                                    onChange={(e) => handleFilterChange('role', e.target.value)}
+
+                                >
+                                    <MenuItem value="all">All</MenuItem>
+                                    <MenuItem value="Admin">Admin</MenuItem>
+                                    <MenuItem value="Manager">Manager</MenuItem>
+                                    <MenuItem value="User">User</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Grid>
+                    </Grid>
+
+                    {/* Active Filters Summary */}
+                    {getActiveFilterCount() > 0 && (
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                Active Filters:
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                {filters.searchTerm && (
+                                    <Chip
+                                        label={`Search: ${filters.searchTerm}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('searchTerm', '')}
+
+                                    />
+                                )}
+                                {filters.role !== "all" && (
+                                    <Chip
+                                        label={`Role: ${filters.role}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('role', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Action Buttons */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                    <Button
+                        variant="outlined"
+                        onClick={handleReset}
+                        size="small"
+                        sx={{ borderRadius: '5px', }}
+                    >
+                        Reset All
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button
+                            variant="outlined"
+                            onClick={onClose}
+                            size="small"
+                            sx={{ borderRadius: '5px', }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="contained"
+                            onClick={handleApply}
+                            size="small"
+                            startIcon={<FilterList />}
+                            sx={{ borderRadius: '5px', }}
+                        >
+                            Apply Filters
+                        </Button>
+                    </Stack>
+                </Box>
+            </Paper>
+        </Modal>
+    );
+};
+
+export const UserRoleFiltersModal: React.FC<UserRoleFiltersModalProps> = ({
+    open,
+    onClose,
+    onApplyFilters,
+    initialFilters,
+}) => {
+    const [filters, setFilters] = useState<UserRoleFilterState>(initialFilters);
+
+    const handleFilterChange = (key: keyof UserRoleFilterState, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleReset = () => {
+        setFilters({
+            searchTerm: "",
+        });
+    };
+
+    const handleApply = () => {
+        onApplyFilters(filters);
+        onClose();
+    };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (filters.searchTerm) count++;
+        return count;
+    };
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: { xs: 1, sm: 2 }
+            }}
+        >
+            <Paper sx={{
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 500,
+                    lg: 650
+                },
+                maxHeight: '90vh',
+                overflow: 'auto',
+                borderRadius: '5px',
+                p: 2
+            }}>
+                {/* Modal Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, }}>
+                        <FilterList sx={{ color: '#0077ff' }} />
+                        <Typography variant="h6" fontWeight={600}>
+                            Filter Records
+                        </Typography>
+                        {getActiveFilterCount() > 0 && (
+                            <Chip
+                                label={`${getActiveFilterCount()} active`}
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                            />
+                        )}
+                    </Box>
+                    <IconButton onClick={onClose} size="small">
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                {/* Filters Content */}
+                <Box sx={{ mb: 3 }}>
+                    <Grid container spacing={4}>
+                        {/* Search Bar */}
+                        <Grid size={{ xs: 12 }}>
+                            <TextField
+                                fullWidth
+                                placeholder="Search by role name"
+                                label="Search Role"
+                                value={filters.searchTerm}
+                                onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search sx={{ color: '#0077ff' }} />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+                    </Grid>
+
+                    {/* Active Filters Summary */}
+                    {getActiveFilterCount() > 0 && (
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                Active Filters:
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                {filters.searchTerm && (
+                                    <Chip
+                                        label={`Search: ${filters.searchTerm}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('searchTerm', '')}
+
+                                    />
+                                )}
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Action Buttons */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                    <Button
+                        variant="outlined"
+                        onClick={handleReset}
+                        size="small"
+                        sx={{ borderRadius: '5px', }}
+                    >
+                        Reset All
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button
+                            variant="outlined"
+                            onClick={onClose}
+                            size="small"
+                            sx={{ borderRadius: '5px', }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="contained"
+                            onClick={handleApply}
+                            size="small"
+                            startIcon={<FilterList />}
+                            sx={{ borderRadius: '5px', }}
+                        >
+                            Apply Filters
+                        </Button>
+                    </Stack>
+                </Box>
+            </Paper>
+        </Modal>
+    );
+};
+
+export const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = ({
+    open,
+    onClose,
+    onConfirm,
+    title = "Confirm Delete",
+    message = "Are you sure you want to delete this item? This action cannot be undone.",
+    itemName,
+    loading = false
+}) => {
+    return (
+        <Dialog
+            open={open}
+            onClose={onClose}
+            maxWidth="sm"
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: '5px',
+                    border: '1px solid rgba(255, 68, 68, 0.2)'
+                }
+            }}
+        >
+            <DialogTitle sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                bgcolor: 'rgba(255, 68, 68, 0.05)',
+                borderBottom: '1px solid rgba(255, 68, 68, 0.1)'
+            }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Warning sx={{ color: '#ff4444' }} />
+                    <Typography variant="h6" fontWeight={600}>
+                        {title}
+                    </Typography>
+                </Box>
+                <IconButton onClick={onClose} size="small">
+                    <Close />
+                </IconButton>
+            </DialogTitle>
+
+            <DialogContent sx={{ p: 3 }}>
+                <Box sx={{ textAlign: 'center', py: 2 }}>
+                    <Box sx={{
+                        width: 60,
+                        height: 60,
+                        borderRadius: '50%',
+                        bgcolor: 'rgba(255, 68, 68, 0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        mx: 'auto',
+                        mb: 2
+                    }}>
+                        <Delete sx={{ fontSize: 32, color: '#ff4444' }} />
+                    </Box>
+
+                    <Typography variant="body1" paragraph>
+                        {message}
+                    </Typography>
+
+                    {itemName && (
+                        <Box sx={{
+                            display: 'inline-flex',
+                            p: 1.5,
+                            bgcolor: 'rgba(0, 0, 0, 0.04)',
+                            borderRadius: 1,
+                            mb: 2
+                        }}>
+                            <Typography variant="body2" fontWeight={600} color="error">
+                                {itemName}
+                            </Typography>
+                        </Box>
+                    )}
+
+                    <Typography variant="body2" color="text.secondary">
+                        This action will permanently remove the item from your records.
+                    </Typography>
+                </Box>
+            </DialogContent>
+
+            <DialogActions sx={{ p: 3, pt: 0 }}>
+                <Button
+                    onClick={onClose}
+                    variant="outlined"
+                    disabled={loading}
+                    sx={{ borderRadius: '5px', }}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    onClick={onConfirm}
+                    variant="contained"
+                    color="error"
+                    startIcon={<Delete />}
+                    disabled={loading}
+                    sx={{ borderRadius: '5px', }}
+                >
+                    {loading ? 'Deleting...' : 'Delete'}
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
+
+export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
+    open,
+    onClose,
+    onApplyFilters,
+    initialFilters,
+}) => {
+    const [filters, setFilters] = useState<LocationFilterState>(initialFilters);
+
+    const handleFilterChange = (key: keyof LocationFilterState, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleReset = () => {
+        setFilters({
+            searchTerm: "",
+        });
+    };
+
+    const handleApply = () => {
+        onApplyFilters(filters);
+        onClose();
+    };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (filters.searchTerm) count++;
+        return count;
+    };
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: { xs: 1, sm: 2 }
+            }}
+        >
+            <Paper sx={{
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 500,
+                    lg: 650
+                },
+                maxHeight: '90vh',
+                overflow: 'auto',
+                borderRadius: '5px',
+                p: 2
+            }}>
+                {/* Modal Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, }}>
+                        <FilterList sx={{ color: '#0077ff' }} />
+                        <Typography variant="h6" fontWeight={600}>
+                            Filter Records
+                        </Typography>
+                        {getActiveFilterCount() > 0 && (
+                            <Chip
+                                label={`${getActiveFilterCount()} active`}
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                            />
+                        )}
+                    </Box>
+                    <IconButton onClick={onClose} size="small">
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                {/* Filters Content */}
+                <Box sx={{ mb: 3 }}>
+                    <Grid container spacing={4}>
+                        {/* Search Bar */}
+                        <Grid size={{ xs: 12 }}>
+                            <TextField
+                                fullWidth
+                                placeholder="Search by location name"
+                                label="Search location"
+                                value={filters.searchTerm}
+                                onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search sx={{ color: '#0077ff' }} />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+                    </Grid>
+
+                    {/* Active Filters Summary */}
+                    {getActiveFilterCount() > 0 && (
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                Active Filters:
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                {filters.searchTerm && (
+                                    <Chip
+                                        label={`Search: ${filters.searchTerm}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('searchTerm', '')}
+
+                                    />
+                                )}
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Action Buttons */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                    <Button
+                        variant="outlined"
+                        onClick={handleReset}
+                        size="small"
+                        sx={{ borderRadius: '5px', }}
+                    >
+                        Reset All
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button
+                            variant="outlined"
+                            onClick={onClose}
+                            size="small"
+                            sx={{ borderRadius: '5px', }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="contained"
+                            onClick={handleApply}
+                            size="small"
+                            startIcon={<FilterList />}
+                            sx={{ borderRadius: '5px', }}
+                        >
+                            Apply Filters
+                        </Button>
+                    </Stack>
+                </Box>
+            </Paper>
+        </Modal>
+    );
+};
+
+
+export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
+    open,
+    onClose,
+    onApplyFilters,
+    initialFilters,
+}) => {
+    const [filters, setFilters] = useState<SiteFilterState>(initialFilters);
+
+    const handleFilterChange = (key: keyof SiteFilterState, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleReset = () => {
+        setFilters({
+            searchTerm: "",
+        });
+    };
+
+    const handleApply = () => {
+        onApplyFilters(filters);
+        onClose();
+    };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (filters.searchTerm) count++;
+        return count;
+    };
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: { xs: 1, sm: 2 }
+            }}
+        >
+            <Paper sx={{
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 500,
+                    lg: 650
+                },
+                maxHeight: '90vh',
+                overflow: 'auto',
+                borderRadius: '5px',
+                p: 2
+            }}>
+                {/* Modal Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, }}>
+                        <FilterList sx={{ color: '#0077ff' }} />
+                        <Typography variant="h6" fontWeight={600}>
+                            Filter Records
+                        </Typography>
+                        {getActiveFilterCount() > 0 && (
+                            <Chip
+                                label={`${getActiveFilterCount()} active`}
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                            />
+                        )}
+                    </Box>
+                    <IconButton onClick={onClose} size="small">
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                {/* Filters Content */}
+                <Box sx={{ mb: 3 }}>
+                    <Grid container spacing={4}>
+                        {/* Search Bar */}
+                        <Grid size={{ xs: 12 }}>
+                            <TextField
+                                fullWidth
+                                placeholder="Search by site name"
+                                label="Search site"
+                                value={filters.searchTerm}
+                                onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search sx={{ color: '#0077ff' }} />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                                size="small"
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45
+                                    },
+                                }}
+                            />
+                        </Grid>
+                    </Grid>
+
+                    {/* Active Filters Summary */}
+                    {getActiveFilterCount() > 0 && (
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                Active Filters:
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                {filters.searchTerm && (
+                                    <Chip
+                                        label={`Search: ${filters.searchTerm}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('searchTerm', '')}
+
+                                    />
+                                )}
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Action Buttons */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                    <Button
+                        variant="outlined"
+                        onClick={handleReset}
+                        size="small"
+                        sx={{ borderRadius: '5px', }}
+                    >
+                        Reset All
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button
+                            variant="outlined"
+                            onClick={onClose}
+                            size="small"
+                            sx={{ borderRadius: '5px', }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="contained"
+                            onClick={handleApply}
+                            size="small"
+                            startIcon={<FilterList />}
+                            sx={{ borderRadius: '5px', }}
+                        >
+                            Apply Filters
+                        </Button>
+                    </Stack>
+                </Box>
+            </Paper>
+        </Modal>
+    );
+};
+

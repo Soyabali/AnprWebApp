@@ -1,0 +1,71 @@
+/** @format */
+
+import DashboardLayout from '../../components/layout/DashboardLayout';
+import { Box, Grid } from "@mui/material";
+import LiveMonitoringCount from "./components/LiveMonitoringCount";
+
+import LiveMonitoringCamera from "./components/LiveMonitoringCamera";
+import LiveMonitoringTable from "./components/LiveMonitoringTable";
+
+
+const monitoringStats = [
+    {
+        label: "Today",
+        value: "3,850",
+        gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+        description: "Detections today",
+    },
+    {
+        label: "This Week",
+        value: "12,450",
+        gradient: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
+        description: "Weekly total",
+    },
+    {
+        label: "This Month",
+        value: "48,920",
+        gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
+        description: "Monthly total",
+    },
+    {
+        label: "This Year",
+        value: "45,230",
+        gradient: "linear-gradient(135deg, #ff4081 0%, #ff6b6b 100%)",
+        description: "Yearly total",
+    },
+    {
+        label: "Total Records",
+        value: "1,10,450",
+        gradient: "linear-gradient(135deg, #009688 0%, #4db6ac 100%)",
+        description: "Total vehicle records captured",
+    },
+    {
+        label: "Total Cameras",
+        value: "30",
+        gradient: "linear-gradient(135deg, #9c27b0 0%, #e040fb 100%)",
+        description: "Online cameras",
+    },
+];
+
+
+const LiveMonitoringPage = () => {
+    return (
+        <DashboardLayout>
+            <Box sx={{ mb: 2 }}>
+                <LiveMonitoringCount data={monitoringStats} />
+            </Box>
+
+            <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }} >
+                <Grid size={{ xs: 12, lg: 6 }}  >
+                    <LiveMonitoringCamera />
+                </Grid>
+
+                <Grid size={{ xs: 12, lg: 6 }}>
+                    <LiveMonitoringTable />
+                </Grid>
+            </Grid>
+        </DashboardLayout>
+    );
+};
+
+export default LiveMonitoringPage;
