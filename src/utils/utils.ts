@@ -100,8 +100,8 @@ export const getStatusColor = (status: Camera["health_status"]) => {
   switch (status) {
     case "online": return "#2e7d32";
     case "offline": return "#d32f2f";
-    case "Warning": return "#ed6c02";
-    case "Maintenance": return "#9c27b0";
+    case "warning": return "#ed6c02";
+    case "maintenance": return "#9c27b0";
     default: return "#666";
   }
 };

@@ -78,8 +78,8 @@ const endPoints = {
 
     getallLocationsData: (page?: number, limit?: number): string =>
         `cameras/location/get?page=${page}&page_size=${limit}`,
-    getallSitesData: (page?: number, limit?: number): string =>
-        `cameras/site/get?page=${page}&page_size=${limit}`,
+    getallSitesData: (page?: number, limit?: number, location_id?: number | null): string =>
+        `cameras/site/get?page=${page}&page_size=${limit}&location_id=${location_id}`,
 
     getallCameraData: (page?: number, limit?: number): string =>
         `cameras/get_all/?page=${page}&page_size=${limit}`,
@@ -89,19 +89,19 @@ const endPoints = {
     createUserRole: "auth/roles",
     createLocation: "cameras/location/create",
     createSite: "cameras/site/create",
-    createcamera: "cameras/add_camera",
+    createcamera: "cameras/create",
 
     editUser: (id: ID): string => `auth/users/${id}`,
     editUserRole: (id: ID): string => `auth/roles/${id}`,
     editLocation: (id: ID): string => `cameras/location/update/${id}`,
     editSite: (id: ID): string => `cameras/site/update/${id}`,
-    editCamera: (id: ID): string => `cameras/update_camera/${id}`,
+    editCamera: (id: ID): string => `cameras/update/${id}`,
 
     deleteUser: (id: ID): string => `auth/delete_users/${id}`,
     deleteUserRole: (id: ID): string => `auth/roles/${id}`,
     deleteLocation: (id: ID): string => `cameras/location/delete/${id}`,
     deleteSite: (id: ID): string => `cameras/site/delete/${id}`,
-    deleteCamera: (id: ID): string => `cameras/update_camera/${id}`,
+    deleteCamera: (id: ID): string => `cameras/delete/${id}`,
 };
 
 export default endPoints;

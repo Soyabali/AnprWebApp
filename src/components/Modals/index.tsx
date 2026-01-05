@@ -20,6 +20,7 @@ import {
     Divider,
     DialogActions,
     InputAdornment,
+    Tooltip,
 } from "@mui/material";
 import {
     Videocam,
@@ -39,6 +40,7 @@ import {
     DirectionsCar,
     LocationOn,
     CameraAlt,
+    ContentCopy,
 } from "@mui/icons-material";
 import { VideoFeedModalProps } from "../../pages/Dashboard/components/CameraListTable";
 
@@ -61,7 +63,8 @@ import CloseIcon from "@mui/icons-material/Close";
 import PersonIcon from "@mui/icons-material/Person";
 import SecurityIcon from "@mui/icons-material/Security";
 import { AddEditHotlistVehicleModalProps, CreateHotlistPayload, HotlistVehicleDetailsModalProps } from "../../pages/System Settings/Hotlist Management/Types/hotlist";
-import { AddEditLocationModalProps, AddEditSiteModalProps, CreateLocationPayload, CreateSitePayload, LocationFiltersModalProps, LocationFilterState, LocationResponse, projects, SiteFiltersModalProps, SiteFilterState } from "../../pages/System Settings/Location & Site Management/types/locationType";
+import { AddEditLocationModalProps, AddEditSiteModalProps, CreateLocationPayload, CreateSitePayload, LocationFiltersModalProps, LocationFilterState, LocationResponse, projects, SiteFiltersModalProps, SiteFilterState, SiteLocationResponse } from "../../pages/System Settings/Location & Site Management/types/locationType";
+import { showToast } from "../common/toastService";
 
 
 interface FiltersModalProps {
@@ -78,8 +81,6 @@ interface CameraFiltersModalProps {
     onClose: () => void;
     onApplyFilters: (filters: CameraFilterState) => void;
     initialFilters: CameraFilterState;
-    uniqueSites: string[];
-    uniqueLocation: string[];
 }
 
 interface VehicleFiltersModalProps {
@@ -174,6 +175,16 @@ export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: C
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
+    // 🔐 Mask password in RTSP URL
+    // const maskRtspUrl = (url: string) => {
+    //     if (!url) return "";
+    //     return url.replace(/:\/\/(.*?):(.*?)@/, "://$1:******@");
+    // };
+
+    const handleCopy = (text: string) => {
+        navigator.clipboard.writeText(text);
+    };
+
     return (
         <Modal
             open={open}
@@ -247,8 +258,9 @@ export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: C
                                 <Stack spacing={1.5}>
                                     {[
                                         { label: "Camera ID:", value: camera.camera_id },
-                                        { label: "Site:", value: camera.site },
-                                        { label: "Location:", value: camera.location }
+                                        { label: "Site:", value: camera.site.site_name },
+                                        { label: "Location:", value: camera.location.location_name },
+                                        { label: "Created at:", value: formatDateTime(camera.created_at) }
                                     ].map((item, index) => (
                                         <Box key={index} sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', gap: { xs: 0.5, sm: 0 } }}>
                                             <Typography variant="body2" sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
@@ -310,8 +322,9 @@ export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: C
                                         { label: "Port:", value: `${camera.port}` },
                                         { label: "UserName:", value: `${camera.username}` },
                                         { label: "Protocol:", value: `${camera.protocol}` },
-                                        { label: "Stream Url:", value: `${camera.stream_url}` },
-
+                                        { label: "Channel:", value: `${camera.channel}` },
+                                        { label: "Subtype:", value: `${camera.subtype}` },
+                                        { label: "Stream Url:", value: camera.stream_url, isStreamUrl: true },
                                     ].map((item, index) => (
                                         <Box key={index} sx={{
                                             display: 'flex',
@@ -345,6 +358,43 @@ export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: C
                                                         icon={camera.health_status === "online" ? <Wifi /> : <WifiOff />}
                                                     />
 
+                                                ) : item.isStreamUrl ? (
+                                                    <Box
+                                                        sx={{
+                                                            display: "flex",
+                                                            alignItems: "center",
+                                                            gap: 1,
+                                                            maxWidth: { xs: "100%", sm: 360 },
+                                                            p: 1,
+                                                            borderRadius: "5px",
+                                                            backgroundColor: "#f5f7fa",
+                                                            border: "1px solid #e0e0e0",
+                                                            overflowX: "auto",
+                                                        }}
+                                                    >
+                                                        <Typography
+                                                            variant="body2"
+                                                            sx={{
+                                                                fontFamily: "monospace",
+                                                                fontSize: "0.75rem",
+                                                                whiteSpace: "pre-wrap",
+                                                                wordBreak: "break-all",
+                                                                flexGrow: 1,
+                                                            }}
+                                                        >
+                                                            {item.value}
+                                                        </Typography>
+
+                                                        {/* Copy Button */}
+                                                        <Tooltip title="Copy Stream URL">
+                                                            <IconButton
+                                                                size="small"
+                                                                onClick={() => handleCopy(item.value)}
+                                                            >
+                                                                <ContentCopy fontSize="inherit" />
+                                                            </IconButton>
+                                                        </Tooltip>
+                                                    </Box>
                                                 ) : (
                                                     <Typography variant="body2" fontWeight={500} sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
                                                         {item.value}
@@ -499,57 +549,176 @@ export const VideoFeedModal = ({ open, onClose, camera }: VideoFeedModalProps) =
 export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: AddEditCameraModalProps) => {
 
     const [formData, setFormData] = useState<CameraFormData>({
-        camera_id: camera?.camera_id ?? "",
-        site: camera?.site ?? "",
-        location: camera?.location ?? "",
+        camera_id: camera?.camera_id ?? '',
+        site_id: camera?.site.site_id ?? null,
+        location_id: camera?.location.location_id ?? null,
         ip_address: camera?.ip_address ?? "",
         port: camera?.port ?? null,
         channel: camera?.channel ?? null,
         subtype: camera?.subtype ?? null,
-        protocol: camera?.protocol ?? "",
+        protocol: camera?.protocol ?? "RTSP",
         username: camera?.username ?? "",
-        password: camera?.password ?? "",
+        password: "",
         stream_url: camera?.stream_url ?? "",
         fps: camera?.fps ?? null,
         model: camera?.model ?? "",
+        health_status: camera?.health_status ?? "online",
     });
 
+    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [locationloading, setLocationLoading] = useState(false);
+    const [siteloading, setSiteLoading] = useState(false);
+    const [hasFetchedLocations, setHasFetchedLocations] = useState(false);
+
+    const FetchLocations = async () => {
+        await getApi<{
+            data: LocationResponse[];
+        }>(endPoints.getallLocationsData(0 + 1, 50), {
+            setLoading: setLocationLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Location!",
+            additionalFunctions: [
+                (res) => {
+                    setLocationData(res.data);
+                },
+            ],
+        });
+    };
+
+    const FetchSites = async (locationId: number) => {
+        await getApi<{
+            data: SiteLocationResponse[];
+        }>(endPoints.getallSitesData(0 + 1, 50, locationId), {
+            setLoading: setSiteLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch site!",
+            additionalFunctions: [
+                (res) => {
+                    setSiteData(res.data);
+                },
+            ],
+        });
+    };
+
+
+    // Fetch locations when modal opens
     useEffect(() => {
-        if (open) {
-            setFormData({
-                camera_id: camera?.camera_id ?? "",
-                site: camera?.site ?? "",
-                location: camera?.location ?? "",
-                ip_address: camera?.ip_address ?? "",
-                port: camera?.port ?? null,
-                channel: camera?.channel ?? null,
-                subtype: camera?.subtype ?? null,
-                protocol: camera?.protocol ?? "",
-                username: camera?.username ?? "",
-                password: camera?.password ?? "",
-                stream_url: camera?.stream_url ?? "",
-                fps: camera?.fps ?? null,
-                model: camera?.model ?? "",
-            });
+        if (open && !hasFetchedLocations) {
+            FetchLocations();
+            setHasFetchedLocations(true);
+        }
+    }, [open, hasFetchedLocations]);
+
+    useEffect(() => {
+        if (open && camera) {
+            setFormData(prev => ({
+                ...prev,
+                camera_id: camera.camera_id ?? '',
+                location_id: camera.location?.location_id ?? null,
+                site_id: camera.site?.site_id ?? null,
+                ip_address: camera.ip_address ?? "",
+                port: camera.port ?? null,
+                channel: camera.channel ?? null,
+                subtype: camera.subtype ?? null,
+                protocol: camera.protocol ?? "RTSP",
+                username: camera.username ?? "",
+                password: "", // Clear password for security
+                stream_url: camera.stream_url ?? "",
+                fps: camera.fps ?? null,
+                model: camera.model ?? "",
+                health_status: camera.health_status ?? "online",
+            }));
+
+            // If we have location_id, fetch sites for that location
+            if (camera.location?.location_id) {
+                FetchSites(camera.location.location_id);
+            } else {
+                setSiteData([]);
+            }
+        } else if (!open) {
+            // Reset when modal closes
+            setHasFetchedLocations(false);
+            setLocationData([]);
+            setSiteData([]);
         }
     }, [open, camera]);
+
+    // Fetch sites when location_id changes
+    useEffect(() => {
+        if (formData.location_id) {
+            FetchSites(formData.location_id);
+        } else {
+            setSiteData([]);
+            setFormData(prev => ({ ...prev, site_id: null }));
+        }
+    }, [formData.location_id]);
+
+    const generateStreamUrl = (data: CameraFormData) => {
+        const {
+            username,
+            password,
+            ip_address,
+            port,
+            channel,
+            subtype,
+        } = data;
+
+        if (
+            !username ||
+            !password ||
+            !ip_address ||
+            !port ||
+            channel === null ||
+            subtype === null
+        ) {
+            return "";
+        }
+
+        return `rtsp://${username}:${password}@${ip_address}:${port}/cam/realmonitor?channel=${channel}&subtype=${subtype}`;
+    };
+
+    useEffect(() => {
+        // ✅ In edit mode, don't override existing stream_url
+        if (isEdit && !formData.password) {
+            return;
+        }
+
+        const url = generateStreamUrl(formData);
+
+        setFormData(prev => ({
+            ...prev,
+            stream_url: url,
+        }));
+    }, [
+        isEdit,
+        formData.username,
+        formData.password,
+        formData.ip_address,
+        formData.port,
+        formData.channel,
+        formData.subtype,
+    ]);
+
+
 
 
     const resetForm = () => {
         setFormData({
-            camera_id: camera?.camera_id ?? "",
-            site: camera?.site ?? "",
-            location: camera?.location ?? "",
+            camera_id: camera?.camera_id ?? '',
+            site_id: camera?.site.site_id ?? null,
+            location_id: camera?.location.location_id ?? null,
             ip_address: camera?.ip_address ?? "",
             port: camera?.port ?? null,
             channel: camera?.channel ?? null,
             subtype: camera?.subtype ?? null,
-            protocol: camera?.protocol ?? "",
+            protocol: camera?.protocol ?? "RTSP",
             username: camera?.username ?? "",
-            password: camera?.password ?? "",
+            password: "",
             stream_url: camera?.stream_url ?? "",
             fps: camera?.fps ?? null,
             model: camera?.model ?? "",
+            health_status: camera?.health_status ?? "online",
         });
     };
 
@@ -560,47 +729,73 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
     ) => {
         setFormData(prev => ({ ...prev, [field]: value }));
     };
+    const validateForm = (data: CameraFormData): string | null => {
+        if (data.site_id === null) return "Site is required";
+        if (data.location_id === null) return "Location is required";
+        if (!data.ip_address.trim()) return "IP address is required";
+
+        if (data.port === null) return "Port is required";
+        if (data.channel === null) return "Channel is required";
+        if (data.subtype === null) return "Subtype is required";
+
+        if (!data.protocol) return "Protocol is required";
+        if (!data.username.trim()) return "Username is required";
+        if (!isEdit && !data.password.trim()) {
+            return "Password is required";
+        }
+
+        if (data.fps === null) return "FPS is required";
+        if (!data.model.trim()) return "Model is required";
+
+        return null;
+    };
+
 
     const handleSubmit = () => {
-        // if (!formData.username
-        //     || !formData.site
-        //     || !formData.location
-        //     || !formData.ip_address
-        //     || !formData.port
-        //     || !formData.channel
-        //     || !formData.subtype
-        //     || !formData.protocol
-        //     || !formData.password
-        //     || !formData.fps
-        //     || !formData.model
-        // ) {
-        //     return;
-        // }
+        const error = validateForm(formData);
+
+        if (error) {
+            showToast(error, "error");
+            return;
+        }
 
         const payload: CameraFormData | Partial<CameraFormData> = {
-            camera_id: formData.camera_id,
-            site: formData.site,
-            location: formData.location,
+            site_id: formData.site_id,
             ip_address: formData.ip_address,
-            // port: formData.port,
+            port: formData.port,
+            protocol: formData.protocol,
+            username: formData.username,
             channel: formData.channel,
             subtype: formData.subtype,
-            // protocol: formData.protocol,
-            username: formData.username,
-            password: formData.password,
-            // stream_url: formData.stream_url,
             fps: formData.fps,
-            model: formData.model
+            model: formData.model,
+            health_status: "online"
         };
+        // ✅ Only include password if user typed it
+        if (!isEdit || formData.password.trim()) {
+            payload.password = formData.password;
+        }
+
         onSave(payload);
         resetForm();
+        setLocationData([]);
+        setSiteData([]);
         onClose();
     };
 
     const handleClose = () => {
         resetForm();
         onClose();
+        // setLocationData([]);
+        // setSiteData([]);
     };
+
+
+
+
+    const isFormValid = !validateForm(formData);
+
+
 
     return (
         <Dialog
@@ -636,63 +831,103 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
                         </Typography>
                     </Grid>
 
-
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <TextField
-                            fullWidth
-                            label="Camera ID"
-                            value={formData.camera_id}
-                            onChange={(e) => handleChange("camera_id", e.target.value)}
-                            size="small"
-                            required
-                            disabled={isEdit}
-                            sx={{ mb: 1 }}
-                            InputProps={{
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                        />
-                    </Grid>
-
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <TextField
-                            fullWidth
-                            label="Location"
-                            value={formData.location}
-                            onChange={(e) => handleChange("location", e.target.value)}
-                            size="small"
-                            required
-                            sx={{ mb: 1 }}
-                            InputProps={{
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                        />
-                    </Grid>
-
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <FormControl fullWidth size="small" sx={{ mb: 1 }} >
-                            <InputLabel>Site</InputLabel>
-                            <Select
-                                value={formData.site}
-                                label="Site"
-                                onChange={(e) => handleChange("site", e.target.value)}
-                                sx={{
-                                    height: 45,
-                                    borderRadius: '5px',
+                    {isEdit ?
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <TextField
+                                fullWidth
+                                label="Camera ID"
+                                value={formData.camera_id}
+                                size="small"
+                                required
+                                sx={{ mb: 1 }}
+                                InputProps={{
+                                    readOnly: true,
+                                    sx: {
+                                        height: 45,
+                                        borderRadius: '5px',
+                                    },
                                 }}
+                                helperText="Auto-generated camera ID (cannot be edited)"
+                            />
+                        </Grid>
+                        : null}
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <FormControl fullWidth size="small" sx={{ mb: 1 }}>
+                            <InputLabel>Select Location</InputLabel>
+                            <Select
+                                value={formData.location_id ?? null}
+                                label="Select Location"
+                                disabled={locationloading}
+                                onChange={(e) =>
+                                    handleChange("location_id", Number(e.target.value))
+                                }
+                                sx={{ height: 45, borderRadius: "5px" }}
                             >
-                                <MenuItem value="HQ-001">HQ-001 (Main Building)</MenuItem>
-                                <MenuItem value="BLD-B">BLD-B (Building B)</MenuItem>
-                                <MenuItem value="DC-001">DC-001 (Data Center)</MenuItem>
-                                <MenuItem value="WH-001">WH-001 (Warehouse)</MenuItem>
+                                {locationloading ? (
+                                    <MenuItem value="" disabled>
+                                        Loading locations...
+                                    </MenuItem>
+                                ) : (
+                                    <MenuItem value="" disabled>
+                                        Select Location
+                                    </MenuItem>
+                                )}
+
+
+                                {locationData.map(location => (
+                                    <MenuItem key={location.location.location_id} value={location.location.location_id}>
+                                        {location.location.location_name}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+
+
+                        </FormControl>
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <FormControl
+                            fullWidth
+                            size="small"
+                            sx={{ mb: 1 }}
+                        // disabled={!formData.location_id || siteloading}
+                        >
+                            <InputLabel>Select Site</InputLabel>
+                            <Select
+                                value={formData.site_id ?? ""}
+                                label="Select Site"
+                                onChange={(e) =>
+                                    handleChange("site_id", Number(e.target.value))
+                                }
+                                sx={{ height: 45, borderRadius: "5px" }}
+                            >
+                                {!formData.location_id ? (
+                                    <MenuItem value="" disabled>
+                                        Select location first
+                                    </MenuItem>
+                                ) : siteloading ? (
+                                    <MenuItem value="" disabled>
+                                        Loading sites...
+                                    </MenuItem>
+                                ) : (
+                                    <MenuItem value="" disabled>
+                                        Select Site
+                                    </MenuItem>
+                                )}
+
+                                {siteData.map(site => (
+                                    <MenuItem
+                                        key={site.site.site_id}
+                                        value={site.site.site_id}
+                                    >
+                                        {site.site.site_name}
+                                    </MenuItem>
+                                ))}
                             </Select>
                         </FormControl>
                     </Grid>
+
 
                     {/* Network Configuration */}
                     <Grid size={{ xs: 12 }}>
@@ -701,6 +936,59 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
                             <WifiIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
                             Network Configuration
                         </Typography>
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Protocol"
+                            value={formData.protocol}
+                            size="small"
+                            sx={{ mb: 1 }}
+                            InputProps={{
+                                readOnly: true,
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                            helperText="Protocol is fixed to RTSP by default"
+                        />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Username"
+                            value={formData.username}
+                            onChange={(e) => handleChange("username", e.target.value)}
+                            size="small"
+                            sx={{ mb: 1 }}
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Password"
+                            type="password"
+                            value={formData.password}
+                            onChange={(e) => handleChange("password", e.target.value)}
+                            size="small"
+                            sx={{ mb: 1 }}
+                            InputProps={{
+                                sx: {
+                                    height: 45,
+                                    borderRadius: '5px',
+                                },
+                            }}
+                            helperText={isEdit ? "Leave blank to keep current password" : ""}
+                        />
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 6 }}>
@@ -773,76 +1061,27 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
                         />
                     </Grid>
 
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <TextField
-                            fullWidth
-                            label="Username"
-                            value={formData.username}
-                            onChange={(e) => handleChange("username", e.target.value)}
-                            size="small"
-                            sx={{ mb: 1 }}
-                            InputProps={{
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                        />
-                    </Grid>
-
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <TextField
-                            fullWidth
-                            label="Password"
-                            type="password"
-                            value={formData.password}
-                            onChange={(e) => handleChange("password", e.target.value)}
-                            size="small"
-                            sx={{ mb: 1 }}
-                            InputProps={{
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                        />
-                    </Grid>
-
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <FormControl fullWidth size="small" sx={{ mb: 1 }}>
-                            <InputLabel>Protocol</InputLabel>
-                            <Select
-                                value={formData.protocol}
-                                label="Protocol"
-                                onChange={(e) => handleChange("protocol", e.target.value)}
-                                sx={{
-                                    height: 45,
-                                    borderRadius: '5px',
-                                }}
-                            >
-                                <MenuItem value="RTSP">RTSP</MenuItem>
-                                <MenuItem value="HTTP">HTTP</MenuItem>
-                                <MenuItem value="HTTPS">HTTPS</MenuItem>
-                                <MenuItem value="RTMP">RTMP</MenuItem>
-                            </Select>
-                        </FormControl>
-                    </Grid>
 
                     <Grid size={{ xs: 12, md: 6 }}>
                         <TextField
                             fullWidth
                             label="Stream URL"
                             value={formData.stream_url}
-                            onChange={(e) => handleChange("stream_url", e.target.value)}
                             size="small"
                             sx={{ mb: 1 }}
                             placeholder="rtsp://192.168.1.100:554/stream"
                             InputProps={{
+                                readOnly: true,
                                 sx: {
                                     height: 45,
                                     borderRadius: '5px',
                                 },
                             }}
+                            helperText={
+                                isEdit
+                                    ? "Stream URL shown from existing configuration. Enter password to regenerate."
+                                    : "Stream URL is auto-generated"
+                            }
                         />
                     </Grid>
 
@@ -904,6 +1143,7 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
                     variant="contained"
                     color="primary"
                     startIcon={<Save />}
+                    disabled={!isFormValid}
                     sx={{ borderRadius: '5px', }}
                 >
                     {isEdit ? "Update Camera" : "Add Camera"}
@@ -2631,8 +2871,6 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
     onClose,
     onApplyFilters,
     initialFilters,
-    uniqueSites,
-    uniqueLocation
 }) => {
     const [filters, setFilters] = useState<CameraFilterState>(initialFilters);
 
@@ -2662,6 +2900,9 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
         if (filters.locationFilter !== "all") count++;
         return count;
     };
+
+
+
 
     return (
         <Modal
@@ -2759,7 +3000,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                             </FormControl>
                         </Grid>
 
-                        <Grid size={{ xs: 6, md: 12 }}>
+                        {/* <Grid size={{ xs: 6, md: 12 }}>
                             <FormControl fullWidth size="small" sx={{
                                 '& .MuiOutlinedInput-root': {
                                     borderRadius: '5px',
@@ -2778,9 +3019,9 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                                     ))}
                                 </Select>
                             </FormControl>
-                        </Grid>
+                        </Grid> */}
 
-                        <Grid size={{ xs: 6, md: 12 }}>
+                        {/* <Grid size={{ xs: 6, md: 12 }}>
                             <FormControl fullWidth size="small" sx={{
                                 '& .MuiOutlinedInput-root': {
                                     borderRadius: '5px',
@@ -2799,7 +3040,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                                     ))}
                                 </Select>
                             </FormControl>
-                        </Grid>
+                        </Grid> */}
                     </Grid>
 
                     {/* Active Filters Summary */}

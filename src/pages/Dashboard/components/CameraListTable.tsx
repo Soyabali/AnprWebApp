@@ -139,7 +139,7 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
               )}
 
               {!loading && cameraData?.length > 0 && (
-                cameraData.map((camera) => (
+                cameraData?.map((camera) => (
                   <TableRow
                     key={camera.camera_id}
                     hover
@@ -154,7 +154,7 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
                     </TableCell>
 
                     <TableCell sx={{ whiteSpace: "nowrap", p: 1 }}>
-                      {camera.site}
+                      {camera.site_id}
                     </TableCell>
 
                     <TableCell sx={{ whiteSpace: "nowrap", p: 1 }}>
@@ -231,7 +231,7 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
             Showing {Math.min(rowsPerPage, cameraData?.length - page * rowsPerPage)} of {cameraData?.length} cameras
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            {cameraData.filter(cam => cam.health_status === "online").length} online
+            {cameraData?.filter(cam => cam.health_status === "online").length} online
           </Typography>
         </Box>
       </Card>

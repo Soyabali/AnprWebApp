@@ -159,13 +159,13 @@ const DashboardPage = () => {
           <Grid size={{ xs: 12, lg: 6 }}>
             <CameraLocationsMap />
           </Grid>
-          <Grid size={{ xs: 12, lg: 12 }}>
+          {/* <Grid size={{ xs: 12, lg: 12 }}>
             <ViolationTypesChart />
           </Grid>
-  
-          <Grid size={{ xs: 12, lg: 12 }}>
+   */}
+          {/* <Grid size={{ xs: 12, lg: 12 }}>
             <ViolationTimeSeries />
-          </Grid>
+          </Grid> */}
           {/* <Grid size={{ xs: 12, lg: 12 }}>
             <VehicleDetectionChart />
           </Grid> */}

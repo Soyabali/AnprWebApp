@@ -32,10 +32,10 @@ import { AddEditCameraModal, CameraDetailsModal, CameraFiltersModal, VideoFeedMo
 import { useFilteredCameras, useCameraStatistics, useUniqueValues } from "./hooks/useCameraFilters";
 
 // Types & Data
-import { Camera, CameraFilterState } from "./types/camera";
+import { Camera, CameraFilterState, CameraFormData } from "./types/camera";
 import { INITIAL_CAMERA_FILTERS } from "./data/cameraData";
 import { NotificationState } from "../../Reports/types";
-import { deleteApi, getApi, postApi, putApi } from "../../../Repository/Api";
+import { deleteApi, getApi, patchApi, postApi, putApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
 
 
@@ -65,14 +65,18 @@ const CameraManagement = () => {
     const [loading, setLoading] = useState(false);
 
     const FetchCameras = async () => {
-        await getApi<{ items: Camera[]; total: number; }>(endPoints.getallCameraData(page + 1, rowsPerPage), {
+        await getApi<{
+            data: Camera[]; meta: {
+                total: number;
+            };
+        }>(endPoints.getallCameraData(page + 1, rowsPerPage), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Cameras!",
             additionalFunctions: [
                 (res) => {
-                    setCameraData(res.items);
-                    setTotal(res.total);
+                    setCameraData(res.data);
+                    setTotal(res.meta.total);
                 },
             ],
         });
@@ -89,7 +93,7 @@ const CameraManagement = () => {
     // Custom hooks for optimized calculations
     const filteredCameras = useFilteredCameras(queryRecords, appliedFilters);
     const statistics = useCameraStatistics(filteredCameras);
-    const uniqueValues = useUniqueValues(queryRecords);
+    // const uniqueValues = useUniqueValues(queryRecords);
 
 
     const handleOpenFilters = useCallback(() => {
@@ -141,10 +145,10 @@ const CameraManagement = () => {
 
 
     const handleSaveCamera = useCallback(
-        async (payload: Partial<Camera>) => {
+        async (payload: Partial<CameraFormData>) => {
             if (isEditing && selectedCamera) {
                 // 🔵 EDIT Camera
-                const updatedCamera = await putApi<Camera>(
+                const updatedCamera = await patchApi<Camera>(
                     `${endPoints.editCamera(selectedCamera.camera_id)}`,
                     payload,
                     {
@@ -161,6 +165,7 @@ const CameraManagement = () => {
                             camera.camera_id === selectedCamera.camera_id ? updatedCamera : camera
                         )
                     );
+                    FetchCameras();
                 }
             } else {
                 // 🟢 ADD Camera
@@ -177,6 +182,7 @@ const CameraManagement = () => {
 
                 if (newCamera) {
                     setCameraData(prev => [...prev, newCamera]);
+                    FetchCameras();
                 }
             }
 
@@ -209,13 +215,12 @@ const CameraManagement = () => {
     }, []);
 
 
-
     const handleExport = useCallback(() => {
         alert("Export functionality would be implemented here");
     }, []);
 
     const start = page * rowsPerPage + 1;
-    const end = Math.min(start + filteredCameras.length - 1, total);
+    const end = Math.min(start + filteredCameras?.length - 1, total);
 
 
     return (
@@ -226,8 +231,6 @@ const CameraManagement = () => {
                 onClose={() => setFiltersModalOpen(false)}
                 onApplyFilters={handleApplyFilters}
                 initialFilters={appliedFilters}
-                uniqueSites={uniqueValues.sites}
-                uniqueLocation={uniqueValues.location}
             />
             <Box>
                 {/* Page Header */}
@@ -275,8 +278,8 @@ const CameraManagement = () => {
                         onExport={handleExport}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
-                        filteredCount={filteredCameras.length}
-                        totalCount={queryRecords.length}
+                        filteredCount={filteredCameras?.length}
+                        totalCount={queryRecords?.length}
                     />
 
                     {/* Table */}
@@ -321,8 +324,8 @@ const CameraManagement = () => {
                                         </TableCell>
                                     </TableRow>
                                 ) :
-                                    filteredCameras.length > 0 ? (
-                                        filteredCameras.map((camera, index) => (
+                                    filteredCameras?.length > 0 ? (
+                                        filteredCameras?.map((camera, index) => (
                                             <CameraTableRow
                                                 key={camera.camera_id}
                                                 index={index}
@@ -389,7 +392,7 @@ const CameraManagement = () => {
                         alignItems: "center"
                     }}>
                         <Typography variant="caption" color="text.secondary">
-                            Showing {filteredCameras.length === 0 ? 0 : start}–{end} of {total} cameras
+                            Showing {filteredCameras?.length === 0 ? 0 : start}–{end} of {total} cameras
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
                             {statistics.onlineCount} online

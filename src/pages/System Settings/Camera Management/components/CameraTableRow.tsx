@@ -96,11 +96,11 @@ const CameraTableRow: React.FC<CameraTableRowProps> = ({
                 <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                     {camera.camera_id}
                 </TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{camera.site}</TableCell>
+                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{camera.site.site_name}</TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <LocationOn sx={{ fontSize: 14, mr: 0.5, color: '#ff4444' }} />
-                        {camera.location}
+                        {camera.location.location_name}
                     </Box>
                 </TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>

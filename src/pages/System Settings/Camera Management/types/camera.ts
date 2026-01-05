@@ -1,30 +1,42 @@
 /** @format */
 
 
+export interface Site {
+    site_id: number;
+    site_name: string;
+}
+
+export interface Location {
+    location_id: number;
+    location_name: string;
+}
+
+
 export interface Camera {
+    id: number;
     camera_id: string;
-    site: string;
-    location: string;
     ip_address: string;
-    port: number | null;
-    channel: number | null,
-    subtype: number | null,
+    port: number;
     protocol: string;
     username: string;
     password: string;
-    stream_url: string;
-    fps: number | null;
+    channel: number;
+    subtype: number;
+    fps: number;
     model: string;
-    status: "active" | "Offline" | "Warning" | "Maintenance" | null;
-    health_status: "online" | "offline" | "Warning" | "Maintenance" | null;
+    stream_url: string;
+    status: "active" | "offline" | "warning" | "maintenance";
+    health_status: "online" | "offline" | "warning" | "maintenance";
+    site: Site;
+    location: Location;
     created_at: string;
 }
 
 export interface CameraFilterState {
     searchTerm: string;
-    statusFilter: string;
-    siteFilter: string;
-    locationFilter: string;
+    statusFilter: "all" | Camera["health_status"];
+    siteFilter: number | "all";
+    locationFilter: number | "all";
 }
 
 export interface CameraStatistics {
@@ -37,25 +49,26 @@ export interface CameraStatistics {
 export interface AddEditCameraModalProps {
     open: boolean;
     onClose: () => void;
-    onSave: (camera: Partial<CameraFormData>) => void;
+    onSave: (payload: Partial<CameraFormData>) => void; // ✅ FIX
     camera?: Camera | null;
     isEdit: boolean;
 }
 
 export interface CameraFormData {
     camera_id: string;
-    site: string;
-    location: string;
+    site_id: number | null;
+    location_id: number | null;
     ip_address: string;
     port: number | null;
-    channel: number | null,
-    subtype: number | null,
     protocol: string;
     username: string;
     password: string;
+    channel: number | null,
+    subtype: number | null,
     stream_url: string;
     fps: number | null;
     model: string;
+    health_status: "online" | "offline" | "warning" | "maintenance";
 }
 
 
