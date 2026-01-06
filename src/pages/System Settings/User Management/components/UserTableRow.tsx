@@ -16,6 +16,7 @@ import {
 } from "@mui/icons-material";
 import { User } from '../Types/user';
 import { DeleteConfirmationModal } from '../../../../components/Modals';
+import { formatDateTime } from '../../../../utils/utils';
 
 interface UserTableRowProps {
     user: User;
@@ -84,9 +85,9 @@ const UserTableRow: React.FC<UserTableRowProps> = ({
                 <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                     {page * rowsPerPage + index + 1}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                     user-{user.id}
-                </TableCell>
+                </TableCell> */}
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{user.username}</TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
                     <Chip
@@ -95,10 +96,13 @@ const UserTableRow: React.FC<UserTableRowProps> = ({
                         sx={{
                             bgcolor: 'rgba(22, 35, 50, 0.1)',
                             fontWeight: 600,
-                            color:"#0077ff",
-                            
+                            color: "#0077ff",
+
                         }}
                     />
+                </TableCell>
+                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                    {formatDateTime(user.created_at)}
                 </TableCell>
                 {/* <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{camera.lastActive}</TableCell> */}
                 <TableCell align="center" sx={{ whiteSpace: "nowrap", p: 1.5 }}>

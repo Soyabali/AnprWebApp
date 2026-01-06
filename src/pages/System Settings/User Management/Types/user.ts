@@ -3,19 +3,20 @@ export interface User {
   username: string;
   // password: string;
   role: UserRole;
+  role_id: string;
   created_at: string;
 }
 
 export interface CreateUserPayload {
   username: string;
   password: string;
-  role_id: number;
+  role_id: string;
 }
 
 export interface UserFormData {
   username: string;
   password: string;
-  role_id: number | null;
+  role_id: string | '';
 }
 
 

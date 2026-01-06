@@ -14,6 +14,7 @@ import {
 } from "@mui/icons-material";
 import { UserRole } from '../Types/user';
 import { DeleteConfirmationModal } from '../../../../components/Modals';
+import { formatDateTime } from '../../../../utils/utils';
 
 interface UserTableRowProps {
     userRole: UserRole;
@@ -80,9 +81,9 @@ const UserRoleTableRow: React.FC<UserTableRowProps> = ({
                 <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                     {page * rowsPerPage + index + 1}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                     role-{userRole.id}
-                </TableCell>
+                </TableCell> */}
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{userRole.name}</TableCell>
                 <TableCell sx={{ p: 1.5 }}>
                     <ul style={{ margin: 0, paddingLeft: 16 }}>

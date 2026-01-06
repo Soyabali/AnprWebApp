@@ -354,13 +354,13 @@ const VehicleClassficationTable = () => {
               }}>
                 Sr No.
               </TableCell>
-              <TableCell sx={{
+              {/* <TableCell sx={{
                 fontWeight: 600,
                 whiteSpace: "nowrap",
                 p: 1,
               }}>
                 Registration Number
-              </TableCell>
+              </TableCell> */}
               <TableCell sx={{
                 fontWeight: 600,
                 whiteSpace: "nowrap",
@@ -426,7 +426,7 @@ const VehicleClassficationTable = () => {
                     {page * rowsPerPage + index + 1}
                   </TableCell>
 
-                  <TableCell sx={{
+                  {/* <TableCell sx={{
                     whiteSpace: "nowrap",
                     p: 1.5,
                   }}>
@@ -437,7 +437,7 @@ const VehicleClassficationTable = () => {
                       }}>
                       {detection.registrationNumber}
                     </Typography>
-                  </TableCell>
+                  </TableCell> */}
 
                   <TableCell sx={{
                     p: 1,

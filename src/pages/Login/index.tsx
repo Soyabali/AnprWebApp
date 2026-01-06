@@ -87,7 +87,7 @@ const LoginPage = () => {
       token_type: string;
     }>(endPoints.loginAdmin, formData, {
       setLoading,
-       useAuth: false, 
+      useAuth: false,
       successMsg: "Logged in successfully!",
       errorMsg: "Failed to login!",
       additionalFunctions: [

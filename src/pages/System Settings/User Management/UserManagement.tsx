@@ -169,6 +169,7 @@ const UserManagement = () => {
                             user.id === selectedUser.id ? updatedUser : user
                         )
                     );
+                    FetchUsers();
                 }
             } else {
                 // 🟢 ADD USER
@@ -185,7 +186,9 @@ const UserManagement = () => {
 
                 if (newUser) {
                     setUserData(prev => [...prev, newUser]);
+                    FetchUsers();
                 }
+                
             }
 
             setAddEditModalOpen(false);
@@ -280,9 +283,10 @@ const UserManagement = () => {
                             }}>
                                 <TableRow>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User ID</TableCell>
+                                    {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User ID</TableCell> */}
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User Name</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User Role</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User Created at</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
                                 </TableRow>
                             </TableHead>

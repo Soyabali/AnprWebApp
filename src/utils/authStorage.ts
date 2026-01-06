@@ -1,10 +1,10 @@
 export const saveAuthTokens = (data: {
-  access_token: string;
-  refresh_token: string;
+  access: string;
+  refresh: string;
   token_type: string;
 }) => {
-  localStorage.setItem("access_token", data.access_token);
-  localStorage.setItem("refresh_token", data.refresh_token);
+  localStorage.setItem("access_token", data.access);
+  localStorage.setItem("refresh_token", data.refresh);
   localStorage.setItem("token_type", data.token_type);
 };
 

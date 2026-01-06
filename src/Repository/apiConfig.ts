@@ -72,7 +72,7 @@ const endPoints = {
     /* -------- Users & Cameras & locatin & sites -------- */
 
     getallUserData: "auth/users",
-    getallUserRoleData: "auth/roles",
+    getallUserRoleData: "auth/roles/",
 
      getallProjectData: "cameras/project/get/",
 

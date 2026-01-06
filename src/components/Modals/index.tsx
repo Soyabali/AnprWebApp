@@ -1158,7 +1158,7 @@ export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit }: AddEdi
     const [formData, setFormData] = useState<UserFormData>({
         username: user?.username ?? "",
         password: "",
-        role_id: user?.id ?? null,
+        role_id: user?.role_id ?? '',
     });
 
 
@@ -1176,7 +1176,7 @@ export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit }: AddEdi
         setFormData({
             username: user?.username ?? "",
             password: "",
-            role_id: user?.role?.id ?? null,
+            role_id: user?.role_id ?? '',
         });
     };
 
@@ -1185,7 +1185,7 @@ export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit }: AddEdi
             setFormData({
                 username: user?.username ?? "",
                 password: "",
-                role_id: user?.role?.id ?? null,
+                role_id: user?.role_id ?? '',
             });
         }
     }, [open, user]);
@@ -1320,7 +1320,7 @@ export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit }: AddEdi
                                 label="Select Role"
                                 disabled={loading}
                                 onChange={(e) =>
-                                    handleChange("role_id", Number(e.target.value))
+                                    handleChange("role_id", e.target.value)
                                 }
                                 sx={{ height: 45, borderRadius: "5px" }}
                             >
