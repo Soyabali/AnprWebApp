@@ -6,17 +6,20 @@ import {
     TableCell,
     Box,
     Typography,
-    IconButton
+    Avatar
 } from "@mui/material";
 import {
-    Visibility,
     CalendarToday,
     AccessTime,
     LocationOn,
     CameraAlt,
-    DirectionsCar
+    DirectionsCar,
+    LocalShipping,
+    TwoWheeler,
 } from "@mui/icons-material";
 import { QueryRecord } from '../types/queryRecords';
+
+import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
 
 interface QueryRecordRowProps {
     record: QueryRecord;
@@ -25,6 +28,17 @@ interface QueryRecordRowProps {
     rowsPerPage: number;
     onViewDetails: (record: QueryRecord) => void;
 }
+
+const getVehicleIcon = (type: string) => {
+    switch (type) {
+        case '4-Wheeler': return <DirectionsCar fontSize="small" />;
+        case 'Heavy Vehicle': return <LocalShipping fontSize="small" />;
+        case '2-Wheeler': return <TwoWheeler fontSize="small" />;
+        case '3-Wheeler': return <ElectricRickshawIcon fontSize="small" />;
+        default: return <DirectionsCar fontSize="small" />;
+    }
+};
+
 
 const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
     record,
@@ -46,11 +60,34 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
             <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                 {page * rowsPerPage + index + 1}
             </TableCell>
-
-            <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
-                <Typography variant="body2" fontWeight={600} color="#1a237e">
-                    {record.registrationNumber}
-                </Typography>
+            <TableCell
+                sx={{
+                    whiteSpace: "nowrap",
+                    p: 1.5,
+                    cursor: 'pointer',
+                    ":hover": { textDecoration: 'underline' },
+                }}
+                onClick={()=>onViewDetails(record)}
+            >
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Avatar
+                        sx={{
+                            bgcolor: `#0077ff15`,
+                            color: "#0077ff",
+                            width: 40,
+                            height: 40,
+                        }}
+                    >
+                        {getVehicleIcon(record.vehicleType)}
+                    </Avatar>
+                    <Typography variant="body2" fontWeight={700}
+                        sx={{
+                            color: "#1a237e",
+                            letterSpacing: 0.5
+                        }}>
+                        {record.registrationNumber}
+                    </Typography>
+                </Box>
             </TableCell>
 
             <TableCell sx={{ p: 1.5 }}>
@@ -78,7 +115,7 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                 </Box>
             </TableCell>
 
-              <TableCell sx={{ p: 1.5 }}>
+            <TableCell sx={{ p: 1.5 }}>
                 <Box
                     sx={{
                         width: '100%',
@@ -133,35 +170,13 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                 <Box sx={{ display: '-flex', alignItems: 'center' }}>
                     <CameraAlt sx={{ fontSize: 14, mr: 0.5, color: '#9c27b0' }} />
                     <Typography variant="body2">
-                        {record.cameraLocation}
+                        {record.locationName}
                     </Typography>
                 </Box>
             </TableCell>
 
             <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <DirectionsCar sx={{ fontSize: 14, mr: 0.5, color: '#00c853' }} />
-                    <Typography variant="body2">
-                        {record.vehicleType}
-                    </Typography>
-                </Box>
-            </TableCell>
-
-            <TableCell align="center" sx={{ whiteSpace: "nowrap", p: 1.5 }}>
-                <IconButton
-                    size="small"
-                    color="primary"
-                    title="View Details"
-                    onClick={() => onViewDetails(record)}
-                    sx={{
-                        background: "rgba(0, 119, 255, 0.1)",
-                        '&:hover': {
-                            background: "rgba(0, 119, 255, 0.2)"
-                        }
-                    }}
-                >
-                    <Visibility fontSize="small" />
-                </IconButton>
+                {record.vehicleType}
             </TableCell>
         </TableRow>
     );

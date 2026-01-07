@@ -1,11 +1,45 @@
 /** @format */
 
-import { Box, Typography, Card, Grid, Paper, Chip } from "@mui/material";
-import img from "../../../assets/Images/frame.jpg";
-import img1 from "../../../assets/Images/plate.jpg";
-import { LocationOn, DirectionsCar, CalendarToday, AccessTime, } from "@mui/icons-material";
+import { Box, Typography, Card, Grid, Paper, Chip, CircularProgress } from "@mui/material";
+import { LocationOn, DirectionsCar, CalendarToday, AccessTime, CameraAlt, } from "@mui/icons-material";
+import { LiveMonitoringCameraProps } from "../Types/livemontoringtype";
+import { formatDate, formatTime } from "../../../utils/utils";
 
-const LiveMonitoringCamera = () => {
+const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
+
+    currentDetection,
+    loading,
+}) => {
+    if (loading) {
+        return (
+            <Box
+                sx={{
+                    height: 300,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                }}
+            >
+                <CircularProgress />
+            </Box>
+        );
+    }
+
+    if (!currentDetection) {
+        return (
+            <Box
+                sx={{
+                    height: 300,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "text.secondary",
+                }}
+            >
+                No live detection
+            </Box>
+        );
+    }
     return (
         <Card sx={{ p: 2, borderRadius: 0, height: "100%", display: "flex", flexDirection: "column" }}>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
@@ -33,7 +67,7 @@ const LiveMonitoringCamera = () => {
                 {/* Camera Image */}
                 <Box
                     component="img"
-                    src={img}
+                    src={`http://192.168.5.101:8001/${currentDetection.vehicle_image}`}
                     alt="Camera Feed"
                     sx={{
                         position: "absolute",
@@ -70,8 +104,8 @@ const LiveMonitoringCamera = () => {
                 </Box>
             </Box>
 
-            <Grid container spacing={2} sx={{ marginTop: "1rem" }}>
-                <Grid size={{ xs: 12, md: 6 }}>
+            <Grid container spacing={1} sx={{ marginTop: "1rem" }}>
+                <Grid size={{ xs: 12, md: 7 }}>
                     <Paper
                         elevation={1}
                         sx={{
@@ -114,7 +148,7 @@ const LiveMonitoringCamera = () => {
                                     </Typography>
 
                                     <Typography variant="body1" fontWeight={600} fontSize={15}>
-                                        UP 80 2730
+                                        {currentDetection.registration_number}
                                     </Typography>
                                 </Box>
                             </Box>
@@ -124,9 +158,18 @@ const LiveMonitoringCamera = () => {
                                 <DirectionsCar sx={{ color: "#0077ff", mr: 1.5 }} />
                                 <Box sx={{ flex: 1 }}>
                                     <Typography variant="body2" color="text.secondary">Vehicle Type</Typography>
-                                    <Typography variant="body1" fontWeight={600} fontSize={15}>Sedan • Maruti Suzuki</Typography>
+                                    <Typography variant="body1" fontWeight={600} fontSize={15}>{currentDetection.vehicle_make} •  {currentDetection.vehicle_model}</Typography>
                                 </Box>
-                                <Chip label="4-Wheeler" size="small" color="primary" variant="outlined" />
+                                <Chip label={currentDetection.vehicle_type} size="small" color="primary" variant="outlined" />
+                            </Box>
+
+                            {/* Camera Id */}
+                            <Box sx={{ display: "flex", alignItems: "center", mb: 1, p: 1, background: "rgba(0, 119, 255, 0.05)", borderRadius: 1 }}>
+                                <CameraAlt sx={{ color: "#9c27b0", mr: 1.5 }} />
+                                <Box sx={{ flex: 1 }}>
+                                    <Typography variant="body2" color="text.secondary">Camera Id</Typography>
+                                    <Typography variant="body1" fontWeight={600} fontSize={15}> {currentDetection.camera.camera_id}</Typography>
+                                </Box>
                             </Box>
 
                             {/* Location */}
@@ -134,10 +177,19 @@ const LiveMonitoringCamera = () => {
                                 <LocationOn sx={{ color: "#ff4444", mr: 1.5 }} />
                                 <Box sx={{ flex: 1 }}>
                                     <Typography variant="body2" color="text.secondary">Camera Location</Typography>
-                                    <Typography variant="body1" fontWeight={600} fontSize={15}>Main Gate, Sector 14</Typography>
-                                    <Typography variant="caption" color="text.secondary">Gurgaon, Haryana</Typography>
+                                    <Typography variant="body1" fontWeight={600} fontSize={15}> {currentDetection.camera.location.location_name}</Typography>
                                 </Box>
                             </Box>
+                            {/* Site */}
+                            <Box sx={{ display: "flex", alignItems: "center", mb: 1, p: 1, background: "rgba(0, 119, 255, 0.05)", borderRadius: 1 }}>
+                                <LocationOn sx={{ color: "#ff4444", mr: 1.5 }} />
+                                <Box sx={{ flex: 1 }}>
+                                    <Typography variant="body2" color="text.secondary">Camera Site</Typography>
+                                    <Typography variant="body1" fontWeight={600} fontSize={15}> {currentDetection.camera.site.site_name}</Typography>
+                                </Box>
+                            </Box>
+
+
 
                             {/* Date & Time */}
                             <Grid container spacing={1}>
@@ -146,7 +198,7 @@ const LiveMonitoringCamera = () => {
                                         <CalendarToday sx={{ color: "#00c853", mr: 1.5, fontSize: "1rem" }} />
                                         <Box>
                                             <Typography variant="body2" color="text.secondary">Date</Typography>
-                                            <Typography variant="body1" fontWeight={600} fontSize={15}>Dec 15, 2024</Typography>
+                                            <Typography variant="body1" fontWeight={600} fontSize={15}> {formatDate(currentDetection.captured_at)}</Typography>
                                         </Box>
                                     </Box>
                                 </Grid>
@@ -155,22 +207,21 @@ const LiveMonitoringCamera = () => {
                                         <AccessTime sx={{ color: "#9c27b0", mr: 1.5, fontSize: "1rem" }} />
                                         <Box>
                                             <Typography variant="body2" color="text.secondary">Time</Typography>
-                                            <Typography variant="body1" fontWeight={600} fontSize={15}>14:30:45</Typography>
+                                            <Typography variant="body1" fontWeight={600} fontSize={15}> {formatTime(currentDetection.captured_at)}</Typography>
                                         </Box>
                                     </Box>
                                 </Grid>
                             </Grid>
 
-                            {/* Site Name */}
-                            <Box sx={{ mt: 1, p: 1.5, background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)", borderRadius: 1 }}>
+                            {/* <Box sx={{ mt: 1, p: 1.5, background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)", borderRadius: 1 }}>
                                 <Typography variant="body2" color="white" sx={{ opacity: 0.9 }}>Site Name</Typography>
                                 <Typography variant="h6" color="white" fontWeight={600} fontSize={15}>ANPR Command Center</Typography>
                                 <Typography variant="caption" color="white" sx={{ opacity: 0.8 }}>Synergy Telematics Pvt Ltd</Typography>
-                            </Box>
+                            </Box> */}
                         </Box>
                     </Paper>
                 </Grid>
-                <Grid size={{ xs: 12, md: 6 }}>
+                <Grid size={{ xs: 12, md: 5 }}>
                     <Box
                         sx={{
                             height: {
@@ -178,7 +229,7 @@ const LiveMonitoringCamera = () => {
                                 sm: 180,
                                 md: 150,
                             },
-                            borderRadius: 1,
+                            borderRadius: '5px',
                             position: "relative",
                             overflow: "hidden",
                             background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
@@ -186,7 +237,7 @@ const LiveMonitoringCamera = () => {
                     >
                         <Box
                             component="img"
-                            src={img1}
+                             src={`http://192.168.5.101:8001/${currentDetection.license_plate_image}`}
                             alt="Camera Feed"
                             sx={{
                                 position: "absolute",

@@ -8,14 +8,11 @@ import {
     Grid,
     Chip,
     Button,
-    IconButton,
-    Menu,
     MenuItem,
     TextField,
     FormControl,
     InputLabel,
     Select,
-    SelectChangeEvent,
     Paper,
     Table,
     TableBody,
@@ -23,7 +20,6 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    Tooltip,
     Dialog,
     DialogTitle,
     DialogContent,
@@ -44,14 +40,10 @@ import {
     LocationOn,
     Videocam,
     Search,
-    ArrowDropDown,
     BarChart,
     ShowChart,
     PieChart as PieChartIcon,
-    Info,
     Warning,
-    TrendingUp,
-    Event,
     AccessTime
 } from '@mui/icons-material';
 import {
@@ -75,7 +67,7 @@ import {
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import { format, subDays, startOfMonth, endOfMonth, startOfWeek, endOfWeek, isWithinInterval } from 'date-fns';
+import { format, subDays, startOfMonth, endOfMonth, startOfWeek, endOfWeek } from 'date-fns';
 
 interface DetectionRecord {
     id: string;
@@ -110,7 +102,6 @@ const VehicleDetectionChart: React.FC = () => {
     const [filterVehicleType, setFilterVehicleType] = useState<string>('all');
     const [filterLocation, setFilterLocation] = useState<string>('all');
     const [searchTerm, setSearchTerm] = useState<string>('');
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
     const [selectedDetection, setSelectedDetection] = useState<DetectionRecord | null>(null);
     const [loading, setLoading] = useState(false);
@@ -626,7 +617,7 @@ const VehicleDetectionChart: React.FC = () => {
                         <ToggleButtonGroup
                             value={viewType}
                             exclusive
-                            onChange={(e, newView) => newView && setViewType(newView)}
+                            onChange={(_, newView) => newView && setViewType(newView)}
                             size="small"
                         >
                             <ToggleButton value="chart">
@@ -643,7 +634,7 @@ const VehicleDetectionChart: React.FC = () => {
                         <ToggleButtonGroup
                             value={chartType}
                             exclusive
-                            onChange={(e, newType) => newType && setChartType(newType)}
+                            onChange={(_, newType) => newType && setChartType(newType)}
                             size="small"
                         >
                             <ToggleButton value="bar">

@@ -34,7 +34,7 @@ const DashboardStats = ({ data }: DashboardStatsProps) => {
         >
             {data.map((item) => (
                 <Grid
-                    size={{ xs: 12, sm: 6, md: 4, lg: 2 }}
+                    size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}
                     key={item.label}
                     sx={{
                         ...cardBaseSx,

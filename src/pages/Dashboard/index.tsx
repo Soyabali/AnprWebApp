@@ -5,7 +5,7 @@ import { Box, Grid } from "@mui/material";
 
 // Import components
 import {
-  LiveCameraFeed,
+  // LiveCameraFeed,
   VehicleDistributionCard,
   CameraListTable,
   CameraLocationsMap,
@@ -18,10 +18,7 @@ import { getApi } from '../../Repository/Api';
 import endPoints from '../../Repository/apiConfig';
 import { CameraDetailsModal, VideoFeedModal } from '../../components/Modals';
 import LiveMonitoringCount from '../Live Monitoring/components/LiveMonitoringCount';
-import { ViolationTypesChart } from './components/ViolationTypesChart';
-import { ViolationTimeSeries } from './components/ViolationTimeSeries';
-import VehicleDetectionChart from './components/VehicleDetectionChart';
-
+import VehicleDetectionsCard from './components/VehicleDetectionsCard';
 
 
 // TS Type for stats
@@ -32,41 +29,47 @@ import VehicleDetectionChart from './components/VehicleDetectionChart';
 
 const monitoringStats = [
   {
-    label: "Today",
-    value: "3,850",
+    label: "Plates Captured",
+    value: "1",
     gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
-    description: "Detections today",
+    description: "Total captured plates",
+    path: "/live-monitoring",
   },
   {
-    label: "This Week",
-    value: "12,450",
+    label: "Vehicle Classification",
+    value: "1",
     gradient: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
-    description: "Weekly total",
+    description: "Total captured vehicle classified",
+    path: "/vehicle-classification",
   },
   {
-    label: "This Month",
-    value: "48,920",
+    label: "Reports",
+    value: "0",
     gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
-    description: "Monthly total",
+    description: "Total generated reports",
+    path: "/reports",
   },
   {
-    label: "This Year",
-    value: "45,230",
+    label: "Hotlist vehicles",
+    value: "2",
     gradient: "linear-gradient(135deg, #ff4081 0%, #ff6b6b 100%)",
-    description: "Yearly total",
+    description: "Total hotlist vehicles",
+    path: "/system-settings/hotlist-management",
   },
   {
-    label: "Total Records",
-    value: "1,10,450",
+    label: "Users",
+    value: "2",
     gradient: "linear-gradient(135deg, #009688 0%, #4db6ac 100%)",
-    description: "Total vehicle records captured",
+    description: "Total user accounts",
+    path: "/system-settings/user-management",
   },
-  {
-    label: "Total Cameras",
-    value: "30",
-    gradient: "linear-gradient(135deg, #9c27b0 0%, #e040fb 100%)",
-    description: "Online cameras",
-  },
+  // {
+  //   label: "Total Cameras",
+  //   value: "30",
+  //   gradient: "linear-gradient(135deg, #9c27b0 0%, #e040fb 100%)",
+  //   description: "Online cameras",
+  //   path: "/camera-management",
+  // },
 ];
 
 
@@ -134,14 +137,12 @@ const DashboardPage = () => {
 
         {/* Main Content Grid */}
         <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }} >
-          <Grid size={{ xs: 12, lg: 6 }}  >
-            <LiveCameraFeed />
+          <Grid size={{ xs: 12, lg: 6 }}>
+            <VehicleDetectionsCard />
           </Grid>
-
           <Grid size={{ xs: 12, lg: 6 }}>
             <VehicleDistributionCard />
           </Grid>
-
           <Grid size={{ xs: 12, lg: 6 }}>
             <CameraListTable
               loading={loading}
@@ -155,20 +156,10 @@ const DashboardPage = () => {
               onViewVideo={handleViewVideo}
             />
           </Grid>
-
           <Grid size={{ xs: 12, lg: 6 }}>
             <CameraLocationsMap />
           </Grid>
-          {/* <Grid size={{ xs: 12, lg: 12 }}>
-            <ViolationTypesChart />
-          </Grid>
-   */}
-          {/* <Grid size={{ xs: 12, lg: 12 }}>
-            <ViolationTimeSeries />
-          </Grid> */}
-          {/* <Grid size={{ xs: 12, lg: 12 }}>
-            <VehicleDetectionChart />
-          </Grid> */}
+
         </Grid>
       </DashboardLayout>
       <CameraDetailsModal

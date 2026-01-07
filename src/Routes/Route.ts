@@ -88,7 +88,7 @@ const allRoutes: AppRoute[] = [
     component: Vehicledetails,
   },
   {
-    route: "/vehicle-classfication",
+    route: "/vehicle-classification",
     component: VehicleClassficationPage,
   },
 ];

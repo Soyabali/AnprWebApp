@@ -20,7 +20,7 @@ const vehicleData: VehicleDataItem[] = [
   { name: "Two Wheeler", value: 25, color: "#ff4081" },
   { name: "Three Wheeler", value: 20, color: "#0077ff" },
   { name: "Four Wheeler", value: 20, color: "#00ff88" },
-  { name: "Six Wheeler", value: 20, color: "#ff9800" },
+  { name: "Heavy Vehicle", value: 20, color: "#ff9800" },
 ];
 
 const totalVehicles = vehicleData.reduce(

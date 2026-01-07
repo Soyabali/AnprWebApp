@@ -4,10 +4,10 @@ import VehicleImage from "../../../assets/Images/frame.jpg";
 
 export const VEHICLE_TYPES = [
     { value: "all", label: "All Types" },
-    { value: "4-Wheeler", label: "4-Wheeler" },
     { value: "Two-Wheeler", label: "Two-Wheeler" },
     { value: "Three-Wheeler", label: "Three-Wheeler" },
-    { value: "6-Wheeler", label: "6-Wheeler" }
+    { value: "Four-Wheeler", label: "Four-Wheeler" },
+    { value: "Heavy Vehicle", label: "Heavy Vehicle" }
 ];
 
 export const SAMPLE_QUERY_RECORDS = [
@@ -18,9 +18,10 @@ export const SAMPLE_QUERY_RECORDS = [
         vehicleImage: VehicleImage,
         date: "15 Dec 2024",
         time: "14:30:45",
-        siteName: "Main Gate Entry",
-        cameraLocation: "Gate Camera 01",
-        vehicleType: "4-Wheeler",
+        siteName: "East Lane",
+        locationName: "Lane Camera 03",
+        cameraId: "cam-101",
+        vehicleType: "3-Wheeler",
     },
     {
         id: "QR-002",
@@ -29,9 +30,10 @@ export const SAMPLE_QUERY_RECORDS = [
         vehicleImage: VehicleImage,
         date: "15 Dec 2024",
         time: "14:28:12",
-        siteName: "West Parking",
-        cameraLocation: "Parking Camera 02",
-        vehicleType: "4-Wheeler",
+        siteName: "East Lane",
+        locationName: "Lane Camera 03",
+        cameraId: "cam-101",
+        vehicleType: "3-Wheeler",
     },
     {
         id: "QR-003",
@@ -40,9 +42,10 @@ export const SAMPLE_QUERY_RECORDS = [
         vehicleImage: VehicleImage,
         date: "15 Dec 2024",
         time: "14:25:33",
-        siteName: "Main Gate Entry",
-        cameraLocation: "Gate Camera 03",
-        vehicleType: "4-Wheeler",
+        siteName: "East Lane",
+        locationName: "Lane Camera 03",
+        cameraId: "cam-101",
+        vehicleType: "3-Wheeler",
     },
     {
         id: "QR-004",
@@ -50,10 +53,11 @@ export const SAMPLE_QUERY_RECORDS = [
         licensePlateImage: plateImage,
         vehicleImage: VehicleImage,
         date: "15 Dec 2024",
-        time: "14:22:19",
-        siteName: "Service Entry",
-        cameraLocation: "Service Camera 01",
-        vehicleType: "6-Wheeler",
+        siteName: "East Lane",
+        locationName: "Lane Camera 03",
+        cameraId: "cam-101",
+        vehicleType: "3-Wheeler", time: "14:22:19",
+
     },
     {
         id: "QR-005",
@@ -62,9 +66,10 @@ export const SAMPLE_QUERY_RECORDS = [
         vehicleImage: VehicleImage,
         date: "15 Dec 2024",
         time: "14:20:05",
-        siteName: "Main Gate Entry",
-        cameraLocation: "Gate Camera 02",
-        vehicleType: "4-Wheeler",
+        siteName: "East Lane",
+        locationName: "Lane Camera 03",
+        cameraId: "cam-101",
+        vehicleType: "3-Wheeler",
     },
     {
         id: "QR-006",
@@ -73,9 +78,10 @@ export const SAMPLE_QUERY_RECORDS = [
         vehicleImage: VehicleImage,
         date: "15 Dec 2024",
         time: "14:18:42",
-        siteName: "West Parking",
-        cameraLocation: "Parking Camera 01",
-        vehicleType: "Two-Wheeler",
+        siteName: "East Lane",
+        locationName: "Lane Camera 03",
+        cameraId: "cam-101",
+        vehicleType: "3-Wheeler",
     },
     {
         id: "QR-007",
@@ -84,9 +90,10 @@ export const SAMPLE_QUERY_RECORDS = [
         vehicleImage: VehicleImage,
         date: "14 Dec 2024",
         time: "11:15:27",
-        siteName: "Main Gate Entry",
-        cameraLocation: "Gate Camera 04",
-        vehicleType: "4-Wheeler",
+        siteName: "East Lane",
+        locationName: "Lane Camera 03",
+        cameraId: "cam-101",
+        vehicleType: "3-Wheeler",
     },
     {
         id: "QR-008",
@@ -95,9 +102,10 @@ export const SAMPLE_QUERY_RECORDS = [
         vehicleImage: VehicleImage,
         date: "14 Dec 2024",
         time: "10:12:34",
-        siteName: "Service Entry",
-        cameraLocation: "Service Camera 02",
-        vehicleType: "Three-Wheeler",
+        siteName: "East Lane",
+        locationName: "Lane Camera 03",
+        cameraId: "cam-101",
+        vehicleType: "3-Wheeler",
     },
     {
         id: "QR-009",
@@ -106,9 +114,10 @@ export const SAMPLE_QUERY_RECORDS = [
         vehicleImage: VehicleImage,
         date: "13 Dec 2024",
         time: "16:10:18",
-        siteName: "Main Gate Entry",
-        cameraLocation: "Gate Camera 01",
-        vehicleType: "4-Wheeler",
+        siteName: "East Lane",
+        locationName: "Lane Camera 03",
+        cameraId: "cam-101",
+        vehicleType: "3-Wheeler",
     },
     {
         id: "QR-010",
@@ -117,9 +126,10 @@ export const SAMPLE_QUERY_RECORDS = [
         vehicleImage: VehicleImage,
         date: "13 Dec 2024",
         time: "15:08:52",
-        siteName: "West Parking",
-        cameraLocation: "Parking Camera 03",
-        vehicleType: "4-Wheeler"
+        siteName: "East Lane",
+        locationName: "Lane Camera 03",
+        cameraId: "cam-101",
+        vehicleType: "3-Wheeler",
     },
     {
         id: "QR-011",
@@ -128,9 +138,10 @@ export const SAMPLE_QUERY_RECORDS = [
         vehicleImage: VehicleImage,
         date: "12 Dec 2024",
         time: "09:05:37",
-        siteName: "Main Gate Entry",
-        cameraLocation: "Gate Camera 02",
-        vehicleType: "Two-Wheeler",
+        siteName: "East Lane",
+        locationName: "Lane Camera 03",
+        cameraId: "cam-101",
+        vehicleType: "3-Wheeler",
     },
     {
         id: "QR-012",
@@ -139,17 +150,20 @@ export const SAMPLE_QUERY_RECORDS = [
         vehicleImage: VehicleImage,
         date: "12 Dec 2024",
         time: "08:03:21",
-        siteName: "Service Entry",
-        cameraLocation: "Service Camera 01",
-        vehicleType: "6-Wheeler",
+        siteName: "East Lane",
+        locationName: "Lane Camera 03",
+        cameraId: "cam-101",
+        vehicleType: "3-Wheeler",
     }
     // ... rest of your records
 ];
 
 export const INITIAL_FILTER_STATE = {
     searchTerm: "",
-    dateRange: "",
     vehicleType: "all",
     siteFilter: "all",
-    locationFilter: "all"
+    locationFilter: "all",
+    cameraFilter: "all",
+    fromDate: null,
+    toDate: null,
 };

@@ -46,7 +46,6 @@ import { VideoFeedModalProps } from "../../pages/Dashboard/components/CameraList
 
 import { useTheme, useMediaQuery } from "@mui/material";
 import { AddEditCameraModalProps, Camera, CameraFilterState, CameraFormData } from "../../pages/System Settings/Camera Management/types/camera";
-import { FilterState } from "../../pages/Query Records/types/queryRecords";
 import { VEHICLE_TYPES } from "../../pages/Query Records/constants/queryRecords";
 import { Delete, Warning, } from '@mui/icons-material';
 import { CAMERA_STATUS_OPTIONS } from "../../pages/System Settings/Camera Management/constants/camera";
@@ -56,7 +55,7 @@ import { VehicleFilterState } from "../../pages/Vehicle Details/types/vehicleDet
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import { FileFilterState } from "../../pages/Reports/types";
 import AttachFileIcon from '@mui/icons-material/AttachFile';
-import { AddEditUserModalProps, AddEditUserRoleModalProps, CreateUserPayload, CreateUserRolePayload, Permissions, User, UserFilterState, UserFormData, UserRole, UserRoleFilterState } from '../../pages/System Settings/User Management/Types/user';
+import { AddEditUserModalProps, AddEditUserRoleModalProps, CreateUserPayload, CreateUserRolePayload, User, UserFilterState, UserFormData, UserRole, UserRoleFilterState } from '../../pages/System Settings/User Management/Types/user';
 import { getApi } from "../../Repository/Api";
 import endPoints from "../../Repository/apiConfig";
 import CloseIcon from "@mui/icons-material/Close";
@@ -65,16 +64,9 @@ import SecurityIcon from "@mui/icons-material/Security";
 import { AddEditHotlistVehicleModalProps, CreateHotlistPayload, HotlistVehicleDetailsModalProps } from "../../pages/System Settings/Hotlist Management/Types/hotlist";
 import { AddEditLocationModalProps, AddEditSiteModalProps, CreateLocationPayload, CreateSitePayload, LocationFiltersModalProps, LocationFilterState, LocationResponse, projects, SiteFiltersModalProps, SiteFilterState, SiteLocationResponse } from "../../pages/System Settings/Location & Site Management/types/locationType";
 import { showToast } from "../common/toastService";
+import { FiltersModalProps, FilterState } from "../../pages/Live Monitoring/Types/livemontoringtype";
 
 
-interface FiltersModalProps {
-    open: boolean;
-    onClose: () => void;
-    onApplyFilters: (filters: FilterState) => void;
-    initialFilters: FilterState;
-    uniqueSites: string[];
-    uniqueLocations: string[];
-}
 
 interface CameraFiltersModalProps {
     open: boolean;
@@ -2557,7 +2549,8 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
     onApplyFilters,
     initialFilters,
     uniqueSites,
-    uniqueLocations
+    uniqueLocations,
+    uniqueCamera
 }) => {
     const [filters, setFilters] = useState<FilterState>(initialFilters);
 
@@ -2568,12 +2561,15 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
     const handleReset = () => {
         setFilters({
             searchTerm: "",
-            dateRange: "",
             vehicleType: "all",
             siteFilter: "all",
-            locationFilter: "all"
+            locationFilter: "all",
+            cameraFilter: "all",
+            fromDate: null,
+            toDate: null,
         });
     };
+
 
     const handleApply = () => {
         onApplyFilters(filters);
@@ -2583,10 +2579,11 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
     const getActiveFilterCount = () => {
         let count = 0;
         if (filters.searchTerm) count++;
-        if (filters.dateRange) count++;
+        if (filters.fromDate || filters.toDate) count++;
         if (filters.vehicleType !== "all") count++;
         if (filters.siteFilter !== "all") count++;
         if (filters.locationFilter !== "all") count++;
+        if (filters.cameraFilter !== "all") count++;
         return count;
     };
 
@@ -2663,14 +2660,14 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                             />
                         </Grid>
 
-                        {/* Date Range */}
+                        {/* From Date */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <TextField
                                 fullWidth
-                                type="datetime-local"
-                                label="Select Date & Time"
-                                value={filters.dateRange}
-                                onChange={(e) => handleFilterChange('dateRange', e.target.value)}
+                                type="date"
+                                label="From Date"
+                                value={filters.fromDate || ""}
+                                onChange={(e) => handleFilterChange("fromDate", e.target.value)}
                                 InputProps={{
                                     startAdornment: (
                                         <InputAdornment position="start">
@@ -2678,15 +2675,26 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                                         </InputAdornment>
                                     ),
                                 }}
+                                InputLabelProps={{ shrink: true }}
                                 size="small"
-                                sx={{
-                                    '& .MuiOutlinedInput-root': {
-                                        borderRadius: '5px',
-                                        height: 45
-                                    },
-                                }}
+                                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '5px', height: 45 } }}
                             />
                         </Grid>
+
+                        {/* To Date */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <TextField
+                                fullWidth
+                                type="date"
+                                label="To Date"
+                                value={filters.toDate || ""}
+                                onChange={(e) => handleFilterChange("toDate", e.target.value)}
+                                InputLabelProps={{ shrink: true }}
+                                size="small"
+                                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '5px', height: 45 } }}
+                            />
+                        </Grid>
+
 
                         {/* Vehicle Type Filter */}
                         <Grid size={{ xs: 12, md: 6 }}>
@@ -2707,29 +2715,6 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                                         <MenuItem key={type.value} value={type.value}>
                                             {type.label}
                                         </MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
-                        </Grid>
-
-                        {/* Site Filter */}
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <FormControl fullWidth size="small" sx={{
-                                '& .MuiOutlinedInput-root': {
-                                    borderRadius: '5px',
-                                    height: 45
-                                },
-                            }}>
-                                <InputLabel>Select Site</InputLabel>
-                                <Select
-                                    value={filters.siteFilter}
-                                    label="Select Site"
-                                    onChange={(e) => handleFilterChange('siteFilter', e.target.value)}
-                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
-                                >
-                                    <MenuItem value="all">All Sites</MenuItem>
-                                    {uniqueSites.map(site => (
-                                        <MenuItem key={site} value={site}>{site}</MenuItem>
                                     ))}
                                 </Select>
                             </FormControl>
@@ -2759,6 +2744,53 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                                 </Select>
                             </FormControl>
                         </Grid>
+
+                        {/* Site Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Site</InputLabel>
+                                <Select
+                                    value={filters.siteFilter}
+                                    label="Select Site"
+                                    onChange={(e) => handleFilterChange('siteFilter', e.target.value)}
+                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all">All Sites</MenuItem>
+                                    {uniqueSites.map(site => (
+                                        <MenuItem key={site} value={site}>{site}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        {/* Camera Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Camera Id</InputLabel>
+                                <Select
+                                    value={filters.cameraFilter}
+                                    label="Select Camera Id"
+                                    onChange={(e) => handleFilterChange('cameraFilter', e.target.value)}
+                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all">All Camera Id's</MenuItem>
+                                    {uniqueCamera.map(camera => (
+                                        <MenuItem key={camera} value={camera}>{camera}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
                     </Grid>
 
                     {/* Active Filters Summary */}
@@ -2776,33 +2808,23 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
 
                                     />
                                 )}
-                                {filters.dateRange && (
+                                {(filters.fromDate || filters.toDate) && (
                                     <Chip
-                                        label={`Date: ${new Date(filters.dateRange).toLocaleDateString()}`}
+                                        label={`Date: ${filters.fromDate ? new Date(filters.fromDate).toLocaleDateString() : "Any"
+                                            } → ${filters.toDate ? new Date(filters.toDate).toLocaleDateString() : "Any"
+                                            }`}
                                         size="small"
-                                        onDelete={() => handleFilterChange('dateRange', '')}
-                                        sx={{
-                                            borderRadius: 1,
-                                            height: 30
-                                        }}
+                                        onDelete={() =>
+                                            setFilters(prev => ({ ...prev, fromDate: null, toDate: null }))
+                                        }
                                     />
                                 )}
+
                                 {filters.vehicleType !== "all" && (
                                     <Chip
                                         label={`Type: ${filters.vehicleType}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('vehicleType', 'all')}
-                                        sx={{
-                                            borderRadius: 1,
-                                            height: 30
-                                        }}
-                                    />
-                                )}
-                                {filters.siteFilter !== "all" && (
-                                    <Chip
-                                        label={`Site: ${filters.siteFilter}`}
-                                        size="small"
-                                        onDelete={() => handleFilterChange('siteFilter', 'all')}
                                         sx={{
                                             borderRadius: 1,
                                             height: 30
@@ -2820,6 +2842,29 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                                         }}
                                     />
                                 )}
+                                {filters.siteFilter !== "all" && (
+                                    <Chip
+                                        label={`Site: ${filters.siteFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('siteFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.cameraFilter !== "all" && (
+                                    <Chip
+                                        label={`Camera Id: ${filters.cameraFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('cameraFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+
                             </Box>
                         </Box>
                     )}

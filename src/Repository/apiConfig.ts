@@ -74,7 +74,7 @@ const endPoints = {
     getallUserData: "auth/users",
     getallUserRoleData: "auth/roles/",
 
-     getallProjectData: "cameras/project/get/",
+    getallProjectData: "cameras/project/get/",
 
     getallLocationsData: (page?: number, limit?: number): string =>
         `cameras/location/get?page=${page}&page_size=${limit}`,
@@ -83,6 +83,14 @@ const endPoints = {
 
     getallCameraData: (page?: number, limit?: number): string =>
         `cameras/get_all/?page=${page}&page_size=${limit}`,
+
+
+    // getliveMontoringData: (page?: number, limit?: number, location?: string, site?: string, camera?: string): string =>
+    //     `plate-records/live-monitoring?page=${page}&page_size=${limit}&location_name=${location}&site_name=${site}&camera_id=${camera}`,
+
+
+    getliveMontoringData: (page?: number, limit?: number): string =>
+        `plate-records/live-monitoring?page=${page}&page_size=${limit}`,
 
 
     createUser: "auth/create_users",

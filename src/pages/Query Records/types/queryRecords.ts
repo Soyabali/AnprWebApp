@@ -8,16 +8,20 @@ export interface QueryRecord {
     date: string;
     time: string;
     siteName: string;
-    cameraLocation: string;
+    locationName: string;
     vehicleType: string;
+    cameraId: string;
+
 }
 
 export interface FilterState {
     searchTerm: string;
-    dateRange: string;
-    vehicleType: string;
-    siteFilter: string;
-    locationFilter: string;
+    vehicleType: string; // "all" | "2-Wheeler" | ...
+    siteFilter: string;  // "all" | siteName
+    locationFilter: string; // "all" | locationName
+    cameraFilter: string; // "all" | cam-101
+    fromDate: string | null; // "2024-12-15"
+    toDate: string | null;   // "2024-12-18"
 }
 
 export interface AppliedFilterState extends FilterState { }

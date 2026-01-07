@@ -13,7 +13,6 @@ import {
   cameraIcon,
   noHelmetIcon,
   tripleRideIcon,
-  camera,
 } from "../../assets/icons";
 import { DashboardStats } from '../Dashboard/components';
 
@@ -55,12 +54,12 @@ const dummyStats: StatCardItem[] = [
     icon: tripleRideIcon,
     gradient: "linear-gradient(135deg, #9c27b0 0%, #e040fb 100%)",
   },
-  {
-    label: "Total Cameras",
-    value: "30",
-    icon: camera,
-    gradient: "linear-gradient(135deg, #009688 0%, #4db6ac 100%)",
-  },
+  // {
+  //   label: "Total Cameras",
+  //   value: "30",
+  //   icon: camera,
+  //   gradient: "linear-gradient(135deg, #009688 0%, #4db6ac 100%)",
+  // },
 ];
 
 

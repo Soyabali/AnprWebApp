@@ -2,7 +2,7 @@
 
 import { Box, Typography, Card, Grid, Paper, Chip } from "@mui/material";
 import img from "../../../assets/Images/frame.jpg";
-import { LocationOn, DirectionsCar, CalendarToday, AccessTime, } from "@mui/icons-material";
+import { LocationOn, DirectionsCar, CalendarToday, AccessTime, CameraAlt, } from "@mui/icons-material";
 
 const VehicleClassficationCamera = () => {
     return (
@@ -128,13 +128,30 @@ const VehicleClassficationCamera = () => {
                                 <Chip label="4-Wheeler" size="small" color="primary" variant="outlined" />
                             </Box>
 
+                            {/* Camera Id */}
+                            <Box sx={{ display: "flex", alignItems: "center", mb: 1, p: 1, background: "rgba(0, 119, 255, 0.05)", borderRadius: 1 }}>
+                                <CameraAlt sx={{ color: "#9c27b0", mr: 1.5 }} />
+                                <Box sx={{ flex: 1 }}>
+                                    <Typography variant="body2" color="text.secondary">Camera Id</Typography>
+                                    <Typography variant="body1" fontWeight={600} fontSize={15}>Cam-101</Typography>
+                                </Box>
+                            </Box>
+
                             {/* Location */}
                             <Box sx={{ display: "flex", alignItems: "center", mb: 1, p: 1, background: "rgba(0, 119, 255, 0.05)", borderRadius: 1 }}>
                                 <LocationOn sx={{ color: "#ff4444", mr: 1.5 }} />
                                 <Box sx={{ flex: 1 }}>
                                     <Typography variant="body2" color="text.secondary">Camera Location</Typography>
                                     <Typography variant="body1" fontWeight={600} fontSize={15}>Main Gate, Sector 14</Typography>
-                                    <Typography variant="caption" color="text.secondary">Gurgaon, Haryana</Typography>
+                                </Box>
+                            </Box>
+
+                               {/* Site */}
+                            <Box sx={{ display: "flex", alignItems: "center", mb: 1, p: 1, background: "rgba(0, 119, 255, 0.05)", borderRadius: 1 }}>
+                                <LocationOn sx={{ color: "#ff4444", mr: 1.5 }} />
+                                <Box sx={{ flex: 1 }}>
+                                    <Typography variant="body2" color="text.secondary">Camera Site</Typography>
+                                    <Typography variant="body1" fontWeight={600} fontSize={15}>Main Gate Entry</Typography>
                                 </Box>
                             </Box>
 
@@ -159,45 +176,17 @@ const VehicleClassficationCamera = () => {
                                     </Box>
                                 </Grid>
                             </Grid>
+                         
 
                             {/* Site Name */}
-                            <Box sx={{ mt: 1, p: 1.5, background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)", borderRadius: 1 }}>
+                            {/* <Box sx={{ mt: 1, p: 1.5, background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)", borderRadius: 1 }}>
                                 <Typography variant="body2" color="white" sx={{ opacity: 0.9 }}>Site Name</Typography>
                                 <Typography variant="h6" color="white" fontWeight={600} fontSize={15}>ANPR Command Center</Typography>
                                 <Typography variant="caption" color="white" sx={{ opacity: 0.8 }}>Synergy Telematics Pvt Ltd</Typography>
-                            </Box>
+                            </Box> */}
                         </Box>
                     </Paper>
                 </Grid>
-                {/* <Grid size={{ xs: 12, md: 6 }}>
-                    <Box
-                        sx={{
-                            height: {
-                                xs: 140,
-                                sm: 180,
-                                md: 150,
-                            },
-                            borderRadius: 1,
-                            position: "relative",
-                            overflow: "hidden",
-                            background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
-                        }}
-                    >
-                        <Box
-                            component="img"
-                            src={img1}
-                            alt="Camera Feed"
-                            sx={{
-                                position: "absolute",
-                                inset: 0,
-                                width: "100%",
-                                height: "100%",
-                                objectFit: "fill",
-                                objectPosition: "center"
-                            }}
-                        />
-                    </Box>
-                </Grid> */}
             </Grid>
 
             {/* Add keyframe animations */}

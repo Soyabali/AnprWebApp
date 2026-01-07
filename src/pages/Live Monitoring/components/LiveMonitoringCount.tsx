@@ -2,6 +2,7 @@
 
 import { Box, Grid, Typography } from "@mui/material";
 import { memo } from "react";
+import { useNavigate } from "react-router-dom";
 
 export interface DashboardStat {
     label: string;
@@ -9,6 +10,7 @@ export interface DashboardStat {
     gradient: string;
     description?: string;
     icon?: string; 
+    path?: string; 
 }
 
 interface DashboardStatsProps {
@@ -36,12 +38,14 @@ const cardBaseSx = {
 };
 
 const LiveMonitoringCount = ({ data }: DashboardStatsProps) => {
+    const navigate = useNavigate()
     return (
         <Grid container spacing={1}>
             {data.map((item, index) => (
                 <Grid
                     key={index}
-                    size={{ xs: 12, sm: 6, md: 4, lg: 2 }}
+                    size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}
+                    onClick={() => item.path && navigate(item.path)}
                     sx={{
                         ...cardBaseSx,
                         background: item.gradient,

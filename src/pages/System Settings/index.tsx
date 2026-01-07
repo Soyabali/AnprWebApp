@@ -45,20 +45,20 @@ const SystemSettingsPage = () => {
     const navigate = useNavigate();
 
     const settingCategories: SettingItem[] = [
-        {
-            id: "camera-management",
-            title: "Camera Management",
-            description: "Add, edit, and configure surveillance cameras",
-            icon: <Videocam sx={{ fontSize: 28 }} />,
-            path: "/system-settings/camera-management",
-            color: "#0077ff",
-            gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
-            badge: "12 Cameras",
-            stats: [
-                { label: "Online", value: "10" },
-                { label: "Offline", value: "2" }
-            ]
-        },
+        // {
+        //     id: "camera-management",
+        //     title: "Camera Management",
+        //     description: "Add, edit, and configure surveillance cameras",
+        //     icon: <Videocam sx={{ fontSize: 28 }} />,
+        //     path: "/system-settings/camera-management",
+        //     color: "#0077ff",
+        //     gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+        //     badge: "12 Cameras",
+        //     stats: [
+        //         { label: "Online", value: "10" },
+        //         { label: "Offline", value: "2" }
+        //     ]
+        // },
         {
             id: "hotlist-management",
             title: "Hotlist Management",
@@ -73,33 +73,33 @@ const SystemSettingsPage = () => {
                 { label: "Expired", value: "45" },
             ]
         },
-        {
-            id: "location-site-management",
-            title: "Location & Site Management",
-            description: "Manage camera locations, and sites",
-            icon: <Map sx={{ fontSize: 28 }} />,
-            path: "/system-settings/location-management",
-            color: "#4caf50",
-            gradient: "linear-gradient(135deg, #4caf50 0%, #8bc34a 100%)",
-            stats: [
-                { label: "Locations", value: "7" },
-                { label: "Sites", value: "24" }
-            ]
-        },
-        {
-            id: "map-management",
-            title: "Map Management",
-            description: "Configure interactive maps",
-            icon: <Explore sx={{ fontSize: 28 }} />,
-            path: "/system-settings/map-management",
-            color: "#9c27b0",
-            gradient: "linear-gradient(135deg, #9c27b0 0%, #ba68c8 100%)",
-            badge: "2 Maps",
-            stats: [
-                { label: "google", value: "Google Maps" },
-                { label: "leaflet", value: "Leaflet/OpenStreetMap" }
-            ]
-        },
+        // {
+        //     id: "location-site-management",
+        //     title: "Location & Site Management",
+        //     description: "Manage camera locations, and sites",
+        //     icon: <Map sx={{ fontSize: 28 }} />,
+        //     path: "/system-settings/location-management",
+        //     color: "#4caf50",
+        //     gradient: "linear-gradient(135deg, #4caf50 0%, #8bc34a 100%)",
+        //     stats: [
+        //         { label: "Locations", value: "7" },
+        //         { label: "Sites", value: "24" }
+        //     ]
+        // },
+        // {
+        //     id: "map-management",
+        //     title: "Map Management",
+        //     description: "Configure interactive maps",
+        //     icon: <Explore sx={{ fontSize: 28 }} />,
+        //     path: "/system-settings/map-management",
+        //     color: "#9c27b0",
+        //     gradient: "linear-gradient(135deg, #9c27b0 0%, #ba68c8 100%)",
+        //     badge: "2 Maps",
+        //     stats: [
+        //         { label: "google", value: "Google Maps" },
+        //         { label: "leaflet", value: "Leaflet/OpenStreetMap" }
+        //     ]
+        // },
         {
             id: "server-status",
             title: "Server Status & Health",
@@ -114,30 +114,30 @@ const SystemSettingsPage = () => {
                 { label: "Memory", value: "68%" }
             ],
         },
-        {
-            id: "storage-config",
-            title: "Storage Configuration",
-            description: "Configure storage settings and backup policies",
-            icon: <Storage sx={{ fontSize: 28 }} />,
-            path: "/settings/storage",
-            color: "#ff9800",
-            gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
-            badge: "4.2 TB",
-            stats: [
-                { label: "Used", value: "78%" },
-                { label: "Free", value: "22%" }
-            ],
-        },
-        {
-            id: "notification-settings",
-            title: "Notification Settings",
-            description: "Configure alerts and notification channels",
-            icon: <Notifications sx={{ fontSize: 28 }} />,
-            path: "/settings/notifications",
-            color: "#ff4081",
-            gradient: "linear-gradient(135deg, #ff4081 0%, #ff79b0 100%)",
-            badge: "5 Active",
-        },
+        // {
+        //     id: "storage-config",
+        //     title: "Storage Configuration",
+        //     description: "Configure storage settings and backup policies",
+        //     icon: <Storage sx={{ fontSize: 28 }} />,
+        //     path: "/settings/storage",
+        //     color: "#ff9800",
+        //     gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
+        //     badge: "4.2 TB",
+        //     stats: [
+        //         { label: "Used", value: "78%" },
+        //         { label: "Free", value: "22%" }
+        //     ],
+        // },
+        // {
+        //     id: "notification-settings",
+        //     title: "Notification Settings",
+        //     description: "Configure alerts and notification channels",
+        //     icon: <Notifications sx={{ fontSize: 28 }} />,
+        //     path: "/settings/notifications",
+        //     color: "#ff4081",
+        //     gradient: "linear-gradient(135deg, #ff4081 0%, #ff79b0 100%)",
+        //     badge: "5 Active",
+        // },
         {
             id: "user-management",
             title: "User Management",
@@ -146,7 +146,11 @@ const SystemSettingsPage = () => {
             path: "/system-settings/user-management",
             color: "#3f51b5",
             gradient: "linear-gradient(135deg, #3f51b5 0%, #7986cb 100%)",
-            badge: "8 Users",
+            // badge: "8 Users",
+            stats: [
+                { label: "Users", value: "4" },
+                { label: "Roles", value: "6" }
+            ],
         },
     ];
 

@@ -45,8 +45,8 @@ const navItems = [
     permission: "live monitoring permission",
   },
   {
-    label: "Vehicle Classfication",
-    path: "/vehicle-classfication",
+    label: "Vehicle Classification",
+    path: "/vehicle-classification",
     icon: <DirectionsCarIcon />,
     permission: "vehicle classfication permission",
   },

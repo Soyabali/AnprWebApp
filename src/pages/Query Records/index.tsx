@@ -130,7 +130,7 @@ const QueryRecordsPage = () => {
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site Name</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Camera Location</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Vehicle Type</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
+                                    {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell> */}
                                 </TableRow>
                             </TableHead>
                             <TableBody
@@ -224,6 +224,7 @@ const QueryRecordsPage = () => {
                     initialFilters={appliedFilters}
                     uniqueSites={uniqueValues.sites}
                     uniqueLocations={uniqueValues.locations}
+                    uniqueCamera={uniqueValues.cameraId}
                 />
             </Box>
         </DashboardLayout>
