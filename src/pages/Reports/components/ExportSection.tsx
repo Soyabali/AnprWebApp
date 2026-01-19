@@ -30,7 +30,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({
                     startIcon={<TableChart />}
                     sx={{
                         background: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
-                        borderRadius: 1,
+                        borderRadius: '5px',
                         height: 40,
                         mb: 1
                     }}
@@ -45,7 +45,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({
                     startIcon={<PictureAsPdf />}
                     sx={{
                         background: "linear-gradient(135deg, #ff4444 0%, #ff6b6b 100%)",
-                        borderRadius: 1,
+                        borderRadius: '5px',
                         height: 40,
                         mb: 1
                     }}
@@ -60,7 +60,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({
                     startIcon={<Description />}
                     sx={{
                         background: "linear-gradient(135deg, #2196f3 0%, #21cbf3 100%)",
-                        borderRadius: 1,
+                        borderRadius: '5px',
                         height: 40,
                         mb: 1
                     }}

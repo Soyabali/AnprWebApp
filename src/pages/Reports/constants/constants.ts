@@ -2,11 +2,12 @@
 
 export const VEHICLE_TYPES = [
     { value: "all", label: "All Types" },
-    { value: "4-Wheeler", label: "4-Wheeler" },
-    { value: "Two-Wheeler", label: "Two-Wheeler" },
-    { value: "Three-Wheeler", label: "Three-Wheeler" },
-    { value: "6-Wheeler", label: "6-Wheeler" }
+    { value: "two-wheeler", label: "Two-Wheeler" },
+    { value: "three-wheeler", label: "Three-Wheeler" },
+    { value: "four-wheeler", label: "Four-Wheeler" },
+    { value: "heavy-vehicle", label: "Heavy Vehicle" }
 ];
+
 
 
 
@@ -17,10 +18,10 @@ export const FILE_TYPES = {
 };
 
 export const STATUS_CONFIG = {
-    Completed: { color: 'success', icon: 'CheckCircle' },
-    Processing: { color: 'warning', icon: 'Pending' },
-    Pending: { color: 'info', icon: 'Pending' },
-    Failed: { color: 'error', icon: 'Error' }
+    completed: { color: 'success', icon: 'CheckCircle' },
+    processing: { color: 'warning', icon: 'Pending' },
+    pending: { color: 'info', icon: 'Pending' },
+    failed: { color: 'error', icon: 'Error' }
 };
 
 
@@ -32,6 +33,15 @@ export const INITIAL_FILTER_STATE = {
     siteFilter: "all",
     locationFilter: "all",
     cameraFilter: "all",
-    reportTypeFilter: "all",
+    reportTypeFilter: "vehicle_summary",
+};
+
+
+export const INITIAL_FILTER_STATE_1 = {
+    searchTerm: "",
+    fromDateFilter: null,
+    toDateFilter: null,
+    fileTypeFilter: "all",
+    statusFilter: "all",
 };
 

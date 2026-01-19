@@ -191,6 +191,29 @@ const endPoints = {
     systemummary: "server/overview",
     getserverOverview: "server/status",
 
+    donwloadfile: (id: ID): string => `reports/download/${id}`,
+
+
+    getallDonwloadhistoryData: (
+        params: {
+            page?: number;
+            page_size?: number;
+            from_date?: number;
+            to_date?: number;
+            file_type?: string;
+            status?: string;
+            registration_number?:string
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `reports/download-history?${query}`;
+    },
+
     getVehicleDetectionChartData: (
         params: {
             vehicle_type?: string;
@@ -241,6 +264,7 @@ const endPoints = {
     createHotlist: "add/hotlist",
     createmapconfig: "maps/config",
     reportPreview: "reports/filter-preview",
+    generateReport: "reports/generate",
 
     editUser: (id: ID): string => `auth/users/${id}`,
     editUserRole: (id: ID): string => `auth/roles/${id}`,

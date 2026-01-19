@@ -4882,10 +4882,10 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
     const handleReset = () => {
         setFilters({
             searchTerm: "",
-            startDate: "",
-            endDate: "",
-            fileType: "all",
-            status: "all"
+            fromDateFilter: null,
+            toDateFilter: null,
+            fileTypeFilter: "all",
+            statusFilter: "all"
         });
     };
 
@@ -4897,10 +4897,10 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
     const getActiveFilterCount = () => {
         let count = 0;
         if (filters.searchTerm) count++;
-        if (filters.startDate) count++;
-        if (filters.endDate) count++;
-        if (filters.fileType !== "all") count++;
-        if (filters.status !== "all") count++;
+        if (filters.fromDateFilter) count++;
+        if (filters.toDateFilter) count++;
+        if (filters.fileTypeFilter !== "all") count++;
+        if (filters.statusFilter !== "all") count++;
         return count;
     };
 
@@ -4984,8 +4984,8 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
                                 fullWidth
                                 type="datetime-local"
                                 label="Select From Date & Time"
-                                value={filters.startDate}
-                                onChange={(e) => handleFilterChange('startDate', e.target.value)}
+                                value={filters.fromDateFilter}
+                                onChange={(e) => handleFilterChange('fromDateFilter', e.target.value)}
                                 InputProps={{
                                     startAdornment: (
                                         <InputAdornment position="start">
@@ -5007,8 +5007,8 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
                                 fullWidth
                                 type="datetime-local"
                                 label="Select To Date & Time"
-                                value={filters.endDate}
-                                onChange={(e) => handleFilterChange('endDate', e.target.value)}
+                                value={filters.toDateFilter}
+                                onChange={(e) => handleFilterChange('toDateFilter', e.target.value)}
                                 InputProps={{
                                     startAdornment: (
                                         <InputAdornment position="start">
@@ -5036,9 +5036,9 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
                             }}>
                                 <InputLabel>Select File Type</InputLabel>
                                 <Select
-                                    value={filters.fileType}
+                                    value={filters.fileTypeFilter}
                                     label="Select File Type"
-                                    onChange={(e) => handleFilterChange('fileType', e.target.value)}
+                                    onChange={(e) => handleFilterChange('fileTypeFilter', e.target.value)}
                                     startAdornment={<AttachFileIcon sx={{ mr: 1, fontSize: 16 }} />}
                                 >
                                     <MenuItem value="all">All File Type</MenuItem>
@@ -5059,9 +5059,9 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
                             }}>
                                 <InputLabel>Select Status</InputLabel>
                                 <Select
-                                    value={filters.status}
+                                    value={filters.statusFilter}
                                     label="Select Status"
-                                    onChange={(e) => handleFilterChange('status', e.target.value)}
+                                    onChange={(e) => handleFilterChange('statusFilter', e.target.value)}
                                 // startAdornment={<CameraAlt sx={{ mr: 1, fontSize: 16 }} />}
                                 >
                                     <MenuItem value="all">All Status</MenuItem>
@@ -5089,44 +5089,44 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
 
                                     />
                                 )}
-                                {filters.startDate && (
+                                {filters.fromDateFilter && (
                                     <Chip
-                                        label={`Start Date: ${new Date(filters.startDate).toLocaleDateString()}`}
+                                        label={`Start Date: ${new Date(filters.fromDateFilter).toLocaleDateString()}`}
                                         size="small"
-                                        onDelete={() => handleFilterChange('startDate', '')}
+                                        onDelete={() => handleFilterChange('fromDateFilter', '')}
                                         sx={{
                                             borderRadius: 1,
                                             height: 30
                                         }}
                                     />
                                 )}
-                                {filters.endDate && (
+                                {filters.toDateFilter && (
                                     <Chip
-                                        label={`End Date: ${new Date(filters.endDate).toLocaleDateString()}`}
+                                        label={`End Date: ${new Date(filters.toDateFilter).toLocaleDateString()}`}
                                         size="small"
-                                        onDelete={() => handleFilterChange('endDate', '')}
+                                        onDelete={() => handleFilterChange('toDateFilter', '')}
                                         sx={{
                                             borderRadius: 1,
                                             height: 30
                                         }}
                                     />
                                 )}
-                                {filters.fileType !== "all" && (
+                                {filters.fileTypeFilter !== "all" && (
                                     <Chip
-                                        label={`File Type: ${filters.fileType}`}
+                                        label={`File Type: ${filters.fileTypeFilter}`}
                                         size="small"
-                                        onDelete={() => handleFilterChange('fileType', 'all')}
+                                        onDelete={() => handleFilterChange('fileTypeFilter', 'all')}
                                         sx={{
                                             borderRadius: 1,
                                             height: 30
                                         }}
                                     />
                                 )}
-                                {filters.status !== "all" && (
+                                {filters.statusFilter !== "all" && (
                                     <Chip
-                                        label={`Status: ${filters.status}`}
+                                        label={`Status: ${filters.statusFilter}`}
                                         size="small"
-                                        onDelete={() => handleFilterChange('status', 'all')}
+                                        onDelete={() => handleFilterChange('statusFilter', 'all')}
                                         sx={{
                                             borderRadius: 1,
                                             height: 30

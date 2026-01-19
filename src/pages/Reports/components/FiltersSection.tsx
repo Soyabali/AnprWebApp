@@ -39,7 +39,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
     filteredRecordsCount,
     activeFiltersCount,
     onFilterChange,
-    // onResetFilters,
+    onResetFilters,
     onApplyFilters,
     onExportExcel,
     onExportPDF,
@@ -111,6 +111,8 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
     }, [FetchLocations, FetchSites, FetchCameras]);
 
 
+
+
     return (
         <Card sx={{
             p: 2,
@@ -132,7 +134,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                 <Grid size={{ xs: 12, md: 12 }}>
                     <TextField
                         fullWidth
-                        placeholder="Search plates, sites, cameras locations..."
+                        placeholder="Search registration number"
                         value={filters.searchTerm}
                         onChange={(e) => onFilterChange('searchTerm', e.target.value)}
                         InputProps={{
@@ -156,16 +158,19 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                 <Grid size={{ xs: 12, md: 12 }}>
                     <TextField
                         fullWidth
-                        type="date"
+                        type="datetime-local"
                         label="From Date"
-                        value={filters.fromDateFilter}
-                        onChange={(e) => onFilterChange('fromDateFilter', e.target.value)}
+                        value={filters.fromDateFilter ?? ""}
+                        onChange={(e) => onFilterChange("fromDateFilter", e.target.value)}
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position="start">
                                     <CalendarToday fontSize="small" />
                                 </InputAdornment>
                             ),
+                        }}
+                        InputLabelProps={{
+                            shrink: true, // ✅ IMPORTANT for datetime-local
                         }}
                         size="small"
                         sx={{
@@ -180,9 +185,9 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                 <Grid size={{ xs: 12, md: 12 }}>
                     <TextField
                         fullWidth
-                        type="date"
+                        type="datetime-local"
                         label="To Date"
-                        value={filters.toDateFilter}
+                        value={filters.toDateFilter ?? ""}
                         onChange={(e) => onFilterChange('toDateFilter', e.target.value)}
                         InputProps={{
                             startAdornment: (
@@ -190,6 +195,9 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                                     <DateRange fontSize="small" />
                                 </InputAdornment>
                             ),
+                        }}
+                        InputLabelProps={{
+                            shrink: true, // ✅ IMPORTANT for datetime-local
                         }}
                         size="small"
                         sx={{
@@ -327,7 +335,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                             variant="outlined"
                             color="primary"
                             size="small"
-                            // onClick={onResetFilters}
+                            onClick={onResetFilters}
                             startIcon={<Refresh />}
                             fullWidth
                             sx={{
@@ -357,20 +365,6 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
 
             {/* Results Summary */}
             {showExportButtons && (
-
-                // <Box sx={{ mt: 3, pt: 3, borderTop: "1px solid rgba(0, 119, 255, 0.1)" }}>
-                //     <Typography variant="body1" fontWeight={600} gutterBottom>
-                //         Ready to Export
-                //     </Typography>
-                //     <Typography variant="body2" color="text.secondary">
-                //         <strong>{filteredRecordsCount}</strong> records match your criteria
-                //     </Typography>
-                //     <Typography variant="caption" color="primary" sx={{ display: 'block', mt: 0.5 }}>
-                //         {activeFiltersCount} active filters applied
-                //     </Typography>
-                // </Box>
-
-
                 <Box sx={{ mt: 2, pt: 1, borderTop: "1px solid rgba(0, 119, 255, 0.1)" }}>
                     <Grid container spacing={2} alignItems="center">
                         <Grid size={{ xs: 12, md: 6 }}>

@@ -22,13 +22,13 @@ import {
     GetApp,
     Delete
 } from "@mui/icons-material";
-import { DownloadHistory } from '../Types/types';
+import { ReportHistoryRecord } from '../Types/types';
 import { STATUS_CONFIG } from '../constants/constants';
 import { DeleteConfirmationModal } from '../../../components/Modals';
 
 interface DownloadHistoryItemProps {
-    item: DownloadHistory;
-    onDownload: (item: DownloadHistory) => void;
+    item: ReportHistoryRecord;
+    onDownload: (id: string) => void;
     onDelete: (id: string) => void;
 }
 
@@ -37,22 +37,24 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
     const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
 
-    const getFileTypeIcon = (type: DownloadHistory['fileType']) => {
+    const getFileTypeIcon = (type: ReportHistoryRecord['file_type']) => {
         switch (type) {
             case 'Excel': return <TableChart fontSize="small" />;
             case 'PDF': return <PictureAsPdf fontSize="small" />;
-            case 'CSV': return <Description fontSize="small" />;
+            case 'Csv': return <Description fontSize="small" />;
         }
     };
 
-    const getStatusIcon = (status: DownloadHistory['status']) => {
+    const getStatusIcon = (status: ReportHistoryRecord['status']) => {
         const IconComponent = STATUS_CONFIG[status].icon === 'CheckCircle' ? CheckCircle :
             STATUS_CONFIG[status].icon === 'Error' ? Error : Pending;
         return <IconComponent fontSize="small" />;
     };
 
-    const formatDate = (date: Date) => {
-        return date.toLocaleDateString('en-US', {
+    const formatDate = (date: Date | number | null) => {
+        if (!date) return '';
+        const dateObj = date instanceof Date ? date : new Date(date);
+        return dateObj.toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
@@ -68,7 +70,7 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
     const handleConfirmDelete = async () => {
         setIsDeleting(true);
         try {
-            await onDelete(item.id);
+            await onDelete(item.report_id);
         } finally {
             setIsDeleting(false);
             setDeleteModalOpen(false);
@@ -90,21 +92,21 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                 onConfirm={handleConfirmDelete}
                 title="Delete Download History"
                 message="Are you sure you want to delete this download history?"
-                itemName={item.fileName}
+                itemName={item.file_name}
                 loading={isDeleting}
             />
-            <TableRow hover sx={{ opacity: item.status === 'Processing' ? 0.8 : 1 }}>
+            <TableRow hover sx={{ opacity: item.status === 'processing' ? 0.8 : 1 }}>
                 <TableCell>
                     <Box>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                            {getFileTypeIcon(item.fileType)}
+                            {getFileTypeIcon(item.file_type)}
                             <Typography variant="body2" fontWeight={500} noWrap>
-                                {item.fileName}
+                                {item.file_name}
                             </Typography>
                         </Box>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                             <Chip
-                                label={item.fileType}
+                                label={item.file_type}
                                 size="small"
                                 variant="outlined"
                                 icon={getStatusIcon(item.status)}
@@ -112,30 +114,30 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                             <Chip
                                 label={item.status}
                                 size="small"
-                                color={STATUS_CONFIG[item.status].color as any}
+                                // color={STATUS_CONFIG[item.status].color as any}
                                 variant="outlined"
                             />
-                            {item.size && (
+                            {item.file_size && (
                                 <Typography variant="caption" color="text.secondary">
-                                    {item.size}
+                                    {item.file_size}
                                 </Typography>
                             )}
                         </Box>
                         <Typography variant="caption" color="text.secondary" display="block">
-                            {formatDate(item.generatedAt)}
+                            {formatDate(item.created_at)}
                         </Typography>
                         <Typography variant="caption" color="text.secondary" display="block">
-                            {item.recordCount} records
+                            {item.record_count} records
                         </Typography>
-                        {item.status === 'Processing' && item.progress !== undefined && (
+                        {item.status === 'processing' !== undefined && (
                             <Box sx={{ mt: 1 }}>
                                 <LinearProgress
                                     variant="determinate"
-                                    value={item.progress}
+                                    value={30}
                                     sx={{ height: 6, borderRadius: 3 }}
                                 />
                                 <Typography variant="caption" color="text.secondary">
-                                    {item.progress}% complete
+                                    30% complete
                                 </Typography>
                             </Box>
                         )}
@@ -143,13 +145,13 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                 </TableCell>
                 <TableCell align="right">
                     <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                        {item.status === 'Completed' && (
+                        {item.status === 'completed' && (
                             <Tooltip title="Download">
                                 <IconButton
                                     size="small"
                                     color="primary"
-                                    onClick={() => onDownload(item)}
-                                    disabled={item.status !== 'Completed'}
+                                    onClick={() => onDownload(item.report_id)}
+                                    disabled={item.status !== 'completed'}
                                 >
                                     <GetApp fontSize="small" />
                                 </IconButton>
@@ -160,7 +162,7 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                                 size="small"
                                 color="error"
                                 onClick={handleDeleteClick}
-                                disabled={item.status === 'Processing'}
+                                disabled={item.status === 'processing'}
                                 sx={{
                                     '&:hover': {
                                         backgroundColor: 'rgba(255, 68, 68, 0.1)'

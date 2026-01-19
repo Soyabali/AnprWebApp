@@ -15,20 +15,27 @@ import {
     Paper,
     Stack,
     Tooltip,
-    Button
+    Button,
+    TablePagination
 } from "@mui/material";
 import { History, CloudDownload, FilterList } from "@mui/icons-material";
-import { DownloadHistory, FileFilterState } from '../Types/types';
+import { FileFilterState, ReportHistoryRecord } from '../Types/types';
 import DownloadHistoryItem from './DownloadHistoryItem';
+import ReportHistorySkeleton from '../../../components/Skeleton/ReportHistorySkeleton';
 
 interface DownloadHistorySectionProps {
-    downloadHistory: DownloadHistory[];
-    onDownload: (item: DownloadHistory) => void;
+    downloadHistory: ReportHistoryRecord[];
+    onDownload: (id: string) => void;
     onDelete: (id: string) => void;
     onOpenFilters: () => void;
+    handleChangePage: (event: unknown, newPage: number) => void;
+    handleChangeRowsPerPage: (event: React.ChangeEvent<HTMLInputElement>) => void;
     appliedFilters: FileFilterState;
     filteredCount: number;
     totalCount: number;
+    rowsPerPage: number;
+    page: number;
+    downloadloading: boolean;
 }
 
 const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
@@ -39,18 +46,28 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
     appliedFilters,
     filteredCount,
     totalCount,
+    rowsPerPage,
+    page,
+    handleChangePage,
+    handleChangeRowsPerPage,
+    downloadloading
 }) => {
     const getActiveFilterCount = () => {
         let count = 0;
         if (appliedFilters.searchTerm) count++;
-        if (appliedFilters.startDate) count++;
-        if (appliedFilters.endDate) count++;
-        if (appliedFilters.fileType !== "all") count++;
-        if (appliedFilters.status !== "all") count++;
+        if (appliedFilters.fromDateFilter) count++;
+        if (appliedFilters.toDateFilter) count++;
+        if (appliedFilters.fileTypeFilter !== "all") count++;
+        if (appliedFilters.statusFilter !== "all") count++;
         return count;
     };
 
     const activeFilterCount = getActiveFilterCount();
+
+
+
+    const start = page * rowsPerPage + 1;
+    const end = Math.min(start + downloadHistory?.length - 1, totalCount);
 
     return (
         <Card sx={{
@@ -65,7 +82,7 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
                 <Stack direction="row" alignItems="center" spacing={1}>
                     <History sx={{ color: "#0077ff" }} />
                     <Typography variant="subtitle1" fontWeight={600}>
-                        Download History  
+                        Download History
                     </Typography>
                     <Chip
                         label={`${downloadHistory.length} files`}
@@ -95,7 +112,7 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
                         size="small"
                         startIcon={<FilterList />}
                         onClick={onOpenFilters}
-                        sx={{ position: 'relative',  borderRadius: '5px', height: 40, width: 110 }}
+                        sx={{ position: 'relative', borderRadius: '5px', height: 40, width: 110 }}
                     >
                         Filters
                         {activeFilterCount > 0 && (
@@ -118,39 +135,62 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
 
             </Box>
 
-            {downloadHistory.length === 0 ? (
-                <Box sx={{ textAlign: 'center', py: 4 }}>
-                    <CloudDownload sx={{ fontSize: 48, color: 'rgba(0, 119, 255, 0.2)', mb: 2 }} />
-                    <Typography color="text.secondary">
-                        No download history yet
-                    </Typography>
-                </Box>
-            ) : (
-                <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: '60vh' }}>
-                    <Table size="small" stickyHeader>
-                        <TableHead>
-                            <TableRow>
-                                <TableCell>File Name</TableCell>
-                                <TableCell align="right">Actions</TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {downloadHistory.map((item) => (
-                                <DownloadHistoryItem
-                                    key={item.id}
-                                    item={item}
-                                    onDownload={onDownload}
-                                    onDelete={onDelete}
-                                />
-                            ))}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
-            )}
+            {downloadloading ?
+                Array.from({ length: rowsPerPage }).map(() => (
+                    <ReportHistorySkeleton />
+                ))
+                :
+                downloadHistory.length === 0 ? (
+                    <Box sx={{ textAlign: 'center', py: 4 }}>
+                        <CloudDownload sx={{ fontSize: 48, color: 'rgba(0, 119, 255, 0.2)', mb: 2 }} />
+                        <Typography color="text.secondary">
+                            No download history yet
+                        </Typography>
+                    </Box>
+                ) : (
+                    <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: '60vh' }}>
+                        <Table size="small" stickyHeader>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell>File Name</TableCell>
+                                    <TableCell align="right">Actions</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {downloadHistory.map((item) => (
+                                    <DownloadHistoryItem
+                                        key={item.report_id}
+                                        item={item}
+                                        onDownload={onDownload}
+                                        onDelete={onDelete}
+                                    />
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                )}
 
-            <Box sx={{ mt: 2, pt: 2, borderTop: "1px solid rgba(0, 0, 0, 0.1)" }}>
+            <TablePagination
+                rowsPerPageOptions={[5, 10, 15]}
+                component="div"
+                count={totalCount}
+                rowsPerPage={rowsPerPage}
+                page={page}
+                onPageChange={handleChangePage}
+                onRowsPerPageChange={handleChangeRowsPerPage}
+                sx={{ border: 0 }}
+            />
+
+            {/* Summary */}
+            <Box sx={{
+                mt: 1,
+                p: 1,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
+            }}>
                 <Typography variant="caption" color="text.secondary">
-                    Files are automatically deleted after 30 days
+                    Showing {downloadHistory?.length === 0 ? 0 : start}–{end} of {totalCount} records
                 </Typography>
             </Box>
         </Card>
