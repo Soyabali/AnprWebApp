@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     Box,
     Typography,
@@ -21,13 +21,18 @@ import {
     DialogActions,
     InputAdornment,
     Tooltip,
+    FormControlLabel,
+    FormLabel,
+    RadioGroup,
+    Radio,
+    CircularProgress,
 } from "@mui/material";
 import {
     Videocam,
     Wifi,
     WifiOff,
     PlayArrow,
-    Refresh,
+    // Refresh,
     Close,
     Edit,
     Add,
@@ -41,19 +46,18 @@ import {
     LocationOn,
     CameraAlt,
     ContentCopy,
+    Check,
 } from "@mui/icons-material";
-import { VideoFeedModalProps } from "../../pages/Dashboard/components/CameraListTable";
 
 import { useTheme, useMediaQuery } from "@mui/material";
-import { AddEditCameraModalProps, Camera, CameraFilterState, CameraFormData } from "../../pages/System Settings/Camera Management/types/camera";
+import { AddEditCameraModalProps, Camera, CameraFiltersModalProps, CameraFilterState, CameraFormData } from "../../pages/System Settings/Camera Management/types/camera";
 import { VEHICLE_TYPES } from "../../pages/Query Records/constants/queryRecords";
 import { Delete, Warning, } from '@mui/icons-material';
-import { CAMERA_STATUS_OPTIONS } from "../../pages/System Settings/Camera Management/constants/camera";
 import { formatDateTime, getStatusColor } from "../../utils/utils";
-import { VehicleFilterState } from "../../pages/Vehicle Details/types/vehicleDetailsType";
+import { RegistrationNumberUpdateModalProps, VehicleFiltersModalProps, VehicleFilterState, VehicleRegistrationNumber } from "../../pages/Vehicle Details/types/vehicleDetailsType";
 
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import { FileFilterState } from "../../pages/Reports/types";
+import { FileFilterState } from "../../pages/Reports/Types/types";
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import { AddEditUserModalProps, AddEditUserRoleModalProps, CreateUserPayload, CreateUserRolePayload, User, UserFilterState, UserFormData, UserRole, UserRoleFilterState } from '../../pages/System Settings/User Management/Types/user';
 import { getApi } from "../../Repository/Api";
@@ -61,28 +65,17 @@ import endPoints from "../../Repository/apiConfig";
 import CloseIcon from "@mui/icons-material/Close";
 import PersonIcon from "@mui/icons-material/Person";
 import SecurityIcon from "@mui/icons-material/Security";
-import { AddEditHotlistVehicleModalProps, CreateHotlistPayload, HotlistVehicleDetailsModalProps } from "../../pages/System Settings/Hotlist Management/Types/hotlist";
+import { AddEditHotlistVehicleModalProps, HotlistFilterState, HotlistFormData, HotlistVehicleDetailsModalProps, HotlistVehicleFiltersModalProps } from "../../pages/System Settings/Hotlist Management/Types/hotlist";
 import { AddEditLocationModalProps, AddEditSiteModalProps, CreateLocationPayload, CreateSitePayload, LocationFiltersModalProps, LocationFilterState, LocationResponse, projects, SiteFiltersModalProps, SiteFilterState, SiteLocationResponse } from "../../pages/System Settings/Location & Site Management/types/locationType";
 import { showToast } from "../common/toastService";
-import { FiltersModalProps, FilterState } from "../../pages/Live Monitoring/Types/livemontoringtype";
+import { LiveMonitorFilterState, LiveMonitoringFiltersModalProps } from "../../pages/Live Monitoring/Types/livemontoringtype";
+import { VehicleClassifiedFiltersModalProps, VehicleClassifiedFilterState } from '../../pages/Vehicle Classfication/types/vehicleclassficationType';
+import { QueryRecordFiltersModalProps, QueryRecordFilterState } from "../../pages/Query Records/types/queryRecords";
+import { CameraDetailsModalProps, VideoFeedModalProps } from "../../pages/Dashboard/type/dashboard";
+import { CAMERA_STATUS_OPTIONS } from "../../pages/System Settings/Camera Management/data/cameraData";
 
 
 
-interface CameraFiltersModalProps {
-    open: boolean;
-    onClose: () => void;
-    onApplyFilters: (filters: CameraFilterState) => void;
-    initialFilters: CameraFilterState;
-}
-
-interface VehicleFiltersModalProps {
-    open: boolean;
-    onClose: () => void;
-    onApplyFilters: (filters: VehicleFilterState) => void;
-    initialFilters: VehicleFilterState;
-    uniqueSites: string[];
-    uniqueLocations: string[];
-}
 
 interface DownloadFiltersModalProps {
     open: boolean;
@@ -121,15 +114,6 @@ interface UserDetailsModalProps {
     user: User | null;
 }
 
-
-interface CameraDetailsModalProps {
-    open: boolean;
-    onClose: () => void;
-    camera: Camera | null;
-    handleViewVideo: (camera: Camera) => void;
-}
-
-
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <Box>
         <Typography variant="subtitle2" color="text.secondary" gutterBottom>
@@ -167,11 +151,6 @@ export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: C
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
-    // 🔐 Mask password in RTSP URL
-    // const maskRtspUrl = (url: string) => {
-    //     if (!url) return "";
-    //     return url.replace(/:\/\/(.*?):(.*?)@/, "://$1:******@");
-    // };
 
     const handleCopy = (text: string) => {
         navigator.clipboard.writeText(text);
@@ -252,6 +231,14 @@ export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: C
                                         { label: "Camera ID:", value: camera.camera_id },
                                         { label: "Site:", value: camera.site.site_name },
                                         { label: "Location:", value: camera.location.location_name },
+                                        {
+                                            label: "Latitude:",
+                                            value: camera.latitude != null ? camera.latitude.toFixed(6) : "—",
+                                        },
+                                        {
+                                            label: "Longitude:",
+                                            value: camera.longitude != null ? camera.longitude.toFixed(6) : "—",
+                                        },
                                         { label: "Created at:", value: formatDateTime(camera.created_at) }
                                     ].map((item, index) => (
                                         <Box key={index} sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', gap: { xs: 0.5, sm: 0 } }}>
@@ -433,8 +420,40 @@ export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: C
 };
 
 // Video Feed Modal Component
-export const VideoFeedModal = ({ open, onClose, camera }: VideoFeedModalProps) => {
+export const VideoFeedModal = ({ open, onClose, camera, streamurl, streamingonloading, streamingoffloading }: VideoFeedModalProps) => {
     if (!camera) return null;
+    const imgRef = useRef<HTMLImageElement>(null);
+    const wsRef = useRef<WebSocket | null>(null);
+
+
+    useEffect(() => {
+        if (!open || !camera || !streamurl) return;
+
+        const wsUrl = `${streamurl.ws_url}`;
+        const ws = new WebSocket(wsUrl);
+        ws.binaryType = "blob";
+        wsRef.current = ws;
+
+        ws.onmessage = (event) => {
+            if (imgRef.current) {
+                const url = URL.createObjectURL(event.data);
+                imgRef.current.src = url;
+            }
+        };
+
+        ws.onerror = (err) => {
+            console.error("WebSocket error:", err);
+        };
+
+        ws.onclose = () => {
+            console.log("WebSocket closed");
+        };
+
+        return () => {
+            ws.close();
+            wsRef.current = null;
+        };
+    }, [open, camera, streamurl]);
 
 
     return (
@@ -451,11 +470,6 @@ export const VideoFeedModal = ({ open, onClose, camera }: VideoFeedModalProps) =
                     lg: 800
                 },
                 maxWidth: 800,
-                // maxHeight: {
-                //   xs: '100vh', 
-                //   sm: '85vh',
-                //   md: '100vh'
-                // },
                 bgcolor: 'background.paper',
                 borderRadius: '5px',
                 boxShadow: 24,
@@ -474,40 +488,67 @@ export const VideoFeedModal = ({ open, onClose, camera }: VideoFeedModalProps) =
                         Live Feed
                     </Typography>
                     <IconButton onClick={onClose} sx={{ color: 'white' }}>
-                        <Close />
+                        {streamingoffloading ? <CircularProgress /> : <Close />}
                     </IconButton>
                 </Box>
 
                 {/* Video Feed Placeholder */}
-                <Box sx={{
-                    height: 450,
-                    bgcolor: '#000',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    position: 'relative'
-                }}>
-                    <Typography variant="h6" color="white">
-                        Live Camera Feed - {camera.camera_id}
-                    </Typography>
-                    <Box sx={{
-                        position: 'absolute',
-                        bottom: 20,
-                        right: 20,
-                        bgcolor: 'rgba(0, 255, 136, 0.2)',
-                        border: '1px solid rgba(0, 255, 136, 0.5)',
-                        borderRadius: 0,
-                        p: 1,
-                        backdropFilter: 'blur(10px)',
-                    }}>
-                        <Typography variant="caption" fontWeight={600} color="#00ff88">
-                            📹 LIVE
-                        </Typography>
-                        <Typography variant="caption" color="rgba(255, 255, 255, 0.8)" sx={{ display: 'block' }}>
-                            {camera.fps} FPS
-                        </Typography>
+                {streamingonloading ?
+                    <Box
+                        sx={{
+                            height: 450,
+                            bgcolor: '#000',
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: "1rem"
+                        }}
+                    >
+                        <CircularProgress />
+                        <Typography variant="body1" color="white">Loading...</Typography>
                     </Box>
-                </Box>
+                    :
+                    <Box sx={{
+                        height: 450,
+                        bgcolor: '#000',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        position: 'relative'
+                    }}>
+                        <img
+                            ref={imgRef}
+                            alt="Live Camera Feed"
+                            style={{
+                                width: "100%",
+                                height: "100%",
+                                objectFit: "contain",
+                                backgroundColor: "#000",
+                                color: "white",
+                                textAlign: "center"
+                            }}
+                        />
+
+                        <Box sx={{
+                            position: 'absolute',
+                            bottom: 20,
+                            right: 20,
+                            bgcolor: 'rgba(0, 255, 136, 0.2)',
+                            border: '1px solid rgba(0, 255, 136, 0.5)',
+                            borderRadius: 0,
+                            p: 1,
+                            backdropFilter: 'blur(10px)',
+                        }}>
+                            <Typography variant="caption" fontWeight={600} color="#00ff88">
+                                📹 LIVE
+                            </Typography>
+                            <Typography variant="caption" color="rgba(255, 255, 255, 0.8)" sx={{ display: 'block' }}>
+                                {camera.fps} FPS
+                            </Typography>
+                        </Box>
+                    </Box>
+                }
 
                 {/* Controls */}
                 <Box sx={{
@@ -521,15 +562,20 @@ export const VideoFeedModal = ({ open, onClose, camera }: VideoFeedModalProps) =
                         Status: <Chip label={camera.health_status} size="small" color={camera.health_status === "online" ? "success" : "error"} />
                     </Typography>
                     <Stack direction="row" spacing={1}>
-                        <Button variant="outlined" size="small" sx={{ borderRadius: '5px' }} startIcon={<Refresh />}>
-                            Refresh
+                        <Button
+                            variant="outlined"
+                            size="small"
+                            sx={{ borderRadius: '5px', minWidth: 80 }}
+                            onClick={onClose}
+                            disabled={streamingoffloading}
+                        >
+                            {streamingoffloading ? (
+                                <CircularProgress size={18} />
+                            ) : (
+                                "Close"
+                            )}
                         </Button>
-                        {/* <Button variant="outlined" size="small" startIcon={<Storage />}>
-                            Record
-                        </Button>
-                        <Button variant="contained" size="small" startIcon={<Settings />}>
-                            Controls
-                        </Button> */}
+
                     </Stack>
                 </Box>
             </Box>
@@ -538,12 +584,12 @@ export const VideoFeedModal = ({ open, onClose, camera }: VideoFeedModalProps) =
 };
 
 
-export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: AddEditCameraModalProps) => {
+export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, loading }: AddEditCameraModalProps) => {
 
     const [formData, setFormData] = useState<CameraFormData>({
         camera_id: camera?.camera_id ?? '',
-        site_id: camera?.site.site_id ?? null,
-        location_id: camera?.location.location_id ?? null,
+        site_id: camera?.site.site_id ?? '',
+        location_id: camera?.location.location_id ?? '',
         ip_address: camera?.ip_address ?? "",
         port: camera?.port ?? null,
         channel: camera?.channel ?? null,
@@ -555,6 +601,8 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
         fps: camera?.fps ?? null,
         model: camera?.model ?? "",
         health_status: camera?.health_status ?? "online",
+        latitude: camera?.latitude ?? null,
+        longitude: camera?.longitude ?? null,
     });
 
     const [locationData, setLocationData] = useState<LocationResponse[]>([]);
@@ -578,10 +626,10 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
         });
     };
 
-    const FetchSites = async (locationId: number) => {
+    const FetchSites = async () => {
         await getApi<{
             data: SiteLocationResponse[];
-        }>(endPoints.getallSitesData(0 + 1, 50, locationId), {
+        }>(endPoints.getallSitesData(0 + 1, 50), {
             setLoading: setSiteLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch site!",
@@ -607,39 +655,39 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
             setFormData(prev => ({
                 ...prev,
                 camera_id: camera.camera_id ?? '',
-                location_id: camera.location?.location_id ?? null,
-                site_id: camera.site?.site_id ?? null,
+                location_id: camera.location?.location_id ?? '',
+                site_id: camera.site?.site_id ?? '',
                 ip_address: camera.ip_address ?? "",
                 port: camera.port ?? null,
                 channel: camera.channel ?? null,
                 subtype: camera.subtype ?? null,
                 protocol: camera.protocol ?? "RTSP",
                 username: camera.username ?? "",
-                password: "", // Clear password for security
+                password: "",
                 stream_url: camera.stream_url ?? "",
                 fps: camera.fps ?? null,
                 model: camera.model ?? "",
                 health_status: camera.health_status ?? "online",
+                latitude: camera?.latitude ?? null,
+                longitude: camera?.longitude ?? null,
             }));
 
-            // If we have location_id, fetch sites for that location
             if (camera.location?.location_id) {
-                FetchSites(camera.location.location_id);
+                FetchSites();
             } else {
                 setSiteData([]);
             }
         } else if (!open) {
-            // Reset when modal closes
             setHasFetchedLocations(false);
             setLocationData([]);
             setSiteData([]);
+            resetForm()
         }
     }, [open, camera]);
 
-    // Fetch sites when location_id changes
     useEffect(() => {
         if (formData.location_id) {
-            FetchSites(formData.location_id);
+            FetchSites();
         } else {
             setSiteData([]);
             setFormData(prev => ({ ...prev, site_id: null }));
@@ -671,7 +719,6 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
     };
 
     useEffect(() => {
-        // ✅ In edit mode, don't override existing stream_url
         if (isEdit && !formData.password) {
             return;
         }
@@ -697,20 +744,22 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
 
     const resetForm = () => {
         setFormData({
-            camera_id: camera?.camera_id ?? '',
-            site_id: camera?.site.site_id ?? null,
-            location_id: camera?.location.location_id ?? null,
-            ip_address: camera?.ip_address ?? "",
-            port: camera?.port ?? null,
-            channel: camera?.channel ?? null,
-            subtype: camera?.subtype ?? null,
-            protocol: camera?.protocol ?? "RTSP",
-            username: camera?.username ?? "",
+            camera_id: '',
+            site_id: '',
+            location_id: '',
+            ip_address: "",
+            port: null,
+            channel: null,
+            subtype: null,
+            protocol: "RTSP",
+            username: "",
             password: "",
-            stream_url: camera?.stream_url ?? "",
-            fps: camera?.fps ?? null,
-            model: camera?.model ?? "",
-            health_status: camera?.health_status ?? "online",
+            stream_url: "",
+            fps: null,
+            model: "",
+            health_status: "online",
+            latitude: null,
+            longitude: null,
         });
     };
 
@@ -739,6 +788,12 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
         if (data.fps === null) return "FPS is required";
         if (!data.model.trim()) return "Model is required";
 
+        if (data.latitude === null || isNaN(data.latitude))
+            return "Latitude is required";
+
+        if (data.longitude === null || isNaN(data.longitude))
+            return "Longitude is required";
+
         return null;
     };
 
@@ -761,7 +816,9 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
             subtype: formData.subtype,
             fps: formData.fps,
             model: formData.model,
-            health_status: "online"
+            health_status: "online",
+            latitude: formData.latitude,
+            longitude: formData.longitude,
         };
         // ✅ Only include password if user typed it
         if (!isEdit || formData.password.trim()) {
@@ -778,8 +835,8 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
     const handleClose = () => {
         resetForm();
         onClose();
-        // setLocationData([]);
-        // setSiteData([]);
+        setLocationData([]);
+        setSiteData([]);
     };
 
 
@@ -852,7 +909,7 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
                                 label="Select Location"
                                 disabled={locationloading}
                                 onChange={(e) =>
-                                    handleChange("location_id", Number(e.target.value))
+                                    handleChange("location_id", e.target.value)
                                 }
                                 sx={{ height: 45, borderRadius: "5px" }}
                             >
@@ -868,8 +925,8 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
 
 
                                 {locationData.map(location => (
-                                    <MenuItem key={location.location.location_id} value={location.location.location_id}>
-                                        {location.location.location_name}
+                                    <MenuItem key={location.id} value={location.id}>
+                                        {location.name}
                                     </MenuItem>
                                 ))}
                             </Select>
@@ -890,7 +947,7 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
                                 value={formData.site_id ?? ""}
                                 label="Select Site"
                                 onChange={(e) =>
-                                    handleChange("site_id", Number(e.target.value))
+                                    handleChange("site_id", e.target.value)
                                 }
                                 sx={{ height: 45, borderRadius: "5px" }}
                             >
@@ -919,7 +976,49 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
                             </Select>
                         </FormControl>
                     </Grid>
+                    {/* Location Coordinates */}
+                    <Grid size={{ xs: 12 }}>
+                        <Divider sx={{ my: 1 }} />
+                        <Typography variant="subtitle1" fontWeight={600} color="#0077ff">
+                            📍 Location Coordinates
+                        </Typography>
+                    </Grid>
 
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Latitude"
+                            type="number"
+                            value={formData.latitude ?? ""}
+                            onChange={(e) =>
+                                handleChange("latitude", parseFloat(e.target.value))
+                            }
+                            size="small"
+                            required
+                            InputProps={{
+                                sx: { height: 45, borderRadius: '5px' },
+                            }}
+                            helperText="Example: 28.6139"
+                        />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                        <TextField
+                            fullWidth
+                            label="Longitude"
+                            type="number"
+                            value={formData.longitude ?? ""}
+                            onChange={(e) =>
+                                handleChange("longitude", parseFloat(e.target.value))
+                            }
+                            size="small"
+                            required
+                            InputProps={{
+                                sx: { height: 45, borderRadius: '5px' },
+                            }}
+                            helperText="Example: 77.2090"
+                        />
+                    </Grid>
 
                     {/* Network Configuration */}
                     <Grid size={{ xs: 12 }}>
@@ -1134,11 +1233,17 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit }: Ad
                     onClick={handleSubmit}
                     variant="contained"
                     color="primary"
-                    startIcon={<Save />}
-                    disabled={!isFormValid}
-                    sx={{ borderRadius: '5px', }}
+                    disabled={!isFormValid || loading}
+                    startIcon={!loading ? <Save /> : undefined}
+                    sx={{ borderRadius: "5px", minWidth: 160 }}
                 >
-                    {isEdit ? "Update Camera" : "Add Camera"}
+                    {loading ? (
+                        <CircularProgress size={20} sx={{ color: "white" }} />
+                    ) : isEdit ? (
+                        "Update Camera"
+                    ) : (
+                        "Add Camera"
+                    )}
                 </Button>
             </DialogActions>
         </Dialog>
@@ -1758,88 +1863,124 @@ export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit }
 
 export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isEdit }: AddEditHotlistVehicleModalProps) => {
 
-    const [formData, setFormData] = useState<CreateHotlistPayload>({
-        license_plate: vehicle?.license_plate ?? "",
+    const [formData, setFormData] = useState<HotlistFormData>({
+        registration_number: vehicle?.registration_number ?? "",
         vehicle_make: vehicle?.vehicle_make ?? "",
         vehicle_model: vehicle?.vehicle_model ?? "",
         vehicle_color: vehicle?.vehicle_color ?? "",
-        vehicle_type: vehicle?.vehicle_type ?? "CAR",
+        vehicle_type: vehicle?.vehicle_type ?? "all",
         reason: vehicle?.reason ?? "",
-        is_alert_enabled: vehicle?.is_alert_enabled ?? false,
-        image_url: vehicle?.image_url ?? null,
+        alert_enabled: vehicle?.alert_enabled ?? null,
+        vehicle_image: vehicle?.vehicle_image ?? '',
         notes: vehicle?.notes ?? "",
     });
 
-    // const [loading, setLoading] = useState(false);
-
-    const isFormValid =
-        Boolean(formData.license_plate.trim()) &&
-        Boolean(formData.vehicle_make) &&
 
 
-        // const resetForm = () => {
-        //     setFormData({
-        //         license_plate: vehicle?.license_plate ?? "",
-        //         vehicle_make: vehicle?.vehicle_make ?? "",
-        //         vehicle_model: vehicle?.vehicle_model ?? "",
-        //         vehicle_color: vehicle?.vehicle_color ?? "",
-        //         vehicle_type: vehicle?.vehicle_type ?? "CAR",
-        //         reason: vehicle?.reason ?? "",
-        //         is_alert_enabled: vehicle?.is_alert_enabled ?? false,
-        //         image_file: vehicle?.image_file ?? null,
-        //         notes: vehicle?.notes ?? "",
-        //     });
-        // };
 
-        useEffect(() => {
-            if (open) {
-                setFormData({
-                    license_plate: vehicle?.license_plate ?? "",
-                    vehicle_make: vehicle?.vehicle_make ?? "",
-                    vehicle_model: vehicle?.vehicle_model ?? "",
-                    vehicle_color: vehicle?.vehicle_color ?? "",
-                    vehicle_type: vehicle?.vehicle_type ?? "CAR",
-                    reason: vehicle?.reason ?? "",
-                    is_alert_enabled: vehicle?.is_alert_enabled ?? false,
-                    image_url: vehicle?.image_url ?? null,
-                    notes: vehicle?.notes ?? "",
-                });
-            }
-        }, [open, vehicle]);
+    const resetForm = () => {
+        setFormData({
+            registration_number: "",
+            vehicle_make: "",
+            vehicle_model: "",
+            vehicle_color: "",
+            vehicle_type: "",
+            reason: "",
+            alert_enabled: null,
+            vehicle_image: '',
+            notes: "",
+        });
+    };
+
+    useEffect(() => {
+        if (open) {
+            setFormData({
+                registration_number: vehicle?.registration_number ?? "",
+                vehicle_make: vehicle?.vehicle_make ?? "",
+                vehicle_model: vehicle?.vehicle_model ?? "",
+                vehicle_color: vehicle?.vehicle_color ?? "",
+                vehicle_type: vehicle?.vehicle_type ?? "all",
+                reason: vehicle?.reason ?? "",
+                alert_enabled: vehicle?.alert_enabled ?? null,
+                vehicle_image: vehicle?.vehicle_image ?? '',
+                notes: vehicle?.notes ?? "",
+            });
+        }
+    }, [open, vehicle]);
 
 
 
 
-    const handleChange = <K extends keyof CreateHotlistPayload>(
+    const handleChange = <K extends keyof HotlistFormData>(
         field: K,
-        value: CreateHotlistPayload[K]
+        value: HotlistFormData[K]
     ) => {
         setFormData(prev => ({ ...prev, [field]: value }));
     };
+    const validateForm = (data: HotlistFormData): string | null => {
+        if (!data.registration_number?.trim())
+            return "Vehicle registration number is required";
 
+        if (!data.vehicle_make)
+            return "Vehicle make is required";
+
+        if (!data.vehicle_model)
+            return "Vehicle model is required";
+
+        if (!data.vehicle_color)
+            return "Vehicle color is required";
+
+        if (!data.vehicle_type)
+            return "Vehicle type is required";
+
+        if (!data.reason?.trim())
+            return "Reason is required";
+        if (typeof data.alert_enabled !== "boolean")
+            return "Alert status is required";
+
+        return null;
+    };
 
     const handleSubmit = () => {
-        if (!formData.license_plate || !formData.vehicle_make) {
+        const error = validateForm(formData);
+
+        if (error) {
+            showToast(error, "error");
             return;
         }
 
-        const payload: CreateHotlistPayload | Partial<CreateHotlistPayload> = {
-            license_plate: formData.license_plate,
-            vehicle_make: formData.license_plate,
+        const payload: HotlistFormData | Partial<HotlistFormData> = {
+            registration_number: formData.registration_number,
+            vehicle_make: formData.vehicle_make,
+            vehicle_model: formData.vehicle_model,
+            vehicle_color: formData.vehicle_color,
+            vehicle_type: formData.vehicle_type,
+            reason: formData.reason,
+            notes: formData.notes,
+            alert_enabled: formData.alert_enabled,
+            vehicle_image: formData.vehicle_image,
         };
 
         onSave(payload);
-        // resetForm();
+        resetForm();
         onClose();
     };
-
 
     const handleClose = () => {
-        // resetForm();
+        resetForm();
         onClose();
     };
 
 
+    const isFormValid = !validateForm(formData);
+
+
+    const imagePreview =
+        formData.vehicle_image instanceof File
+            ? URL.createObjectURL(formData.vehicle_image)
+            : typeof formData.vehicle_image === "string" && formData.vehicle_image
+                ? formData.vehicle_image
+                : null;
 
 
     return (
@@ -1873,16 +2014,20 @@ export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isE
                         <TextField
                             fullWidth
                             label="License plate"
-                            value={formData.license_plate}
-                            onChange={(e) => handleChange("license_plate", e.target.value)}
+                            value={formData.registration_number}
+                            onChange={(e) =>
+                                handleChange("registration_number", e.target.value.toUpperCase())
+                            }
                             size="small"
                             required
                             InputProps={{
                                 sx: {
                                     height: 45,
                                     borderRadius: '5px',
-                                },
+                                    textTransform: "uppercase",
+                                }
                             }}
+
                         />
                     </Grid>
 
@@ -1937,22 +2082,50 @@ export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isE
 
                     <Grid size={{ xs: 12, md: 12 }}>
                         <FormControl fullWidth size="small">
-                            <InputLabel>Vehicle Type</InputLabel>
+                            <InputLabel>Select Vehicle Type</InputLabel>
                             <Select
                                 value={formData.vehicle_type}
-                                label="Vehicle Type"
-                                onChange={(e) =>
-                                    handleChange("vehicle_type", e.target.value as CreateHotlistPayload["vehicle_type"])
-                                }
+                                label="Select Vehicle Type"
+                                onChange={(e) => handleChange('vehicle_type', e.target.value)}
+                                startAdornment={<DirectionsCar sx={{ mr: 1, fontSize: 16 }} />}
                                 sx={{ height: 45, borderRadius: "5px" }}
                             >
-                                <MenuItem value="CAR">Car</MenuItem>
-                                <MenuItem value="BIKE">Bike</MenuItem>
-                                <MenuItem value="TRUCK">Truck</MenuItem>
-                                <MenuItem value="BUS">Bus</MenuItem>
+                                {VEHICLE_TYPES.map(type => (
+                                    <MenuItem key={type.value} value={type.value}>
+                                        {type.label}
+                                    </MenuItem>
+                                ))}
                             </Select>
                         </FormControl>
                     </Grid>
+
+                    <Grid size={{ xs: 12 }}>
+                        <FormControl>
+                            <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                                Alert Status
+                            </Typography>
+
+                            <RadioGroup
+                                row
+                                value={formData.alert_enabled}
+                                onChange={(e) =>
+                                    handleChange("alert_enabled", e.target.value === "true")
+                                }
+                            >
+                                <FormControlLabel
+                                    value="true"
+                                    control={<Radio size="small" />}
+                                    label="Enabled"
+                                />
+                                <FormControlLabel
+                                    value="false"
+                                    control={<Radio size="small" />}
+                                    label="Disabled"
+                                />
+                            </RadioGroup>
+                        </FormControl>
+                    </Grid>
+
 
                     <Grid size={{ xs: 12 }}>
                         <TextField
@@ -1990,24 +2163,64 @@ export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isE
                     </Grid>
 
                     <Grid size={{ xs: 12 }}>
-                        <Button
-                            component="label"
-                            variant="outlined"
-                            fullWidth
-                            sx={{ height: 45, borderRadius: "5px" }}
-                        >
-                            Upload Vehicle Image
-                            <input
-                                type="file"
-                                hidden
-                                accept="image/*"
-                                onChange={(e) =>
-                                    handleChange("image_url", e.target.files?.[0] ?? null)
-                                }
-                            />
+                        <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                            <Button
+                                component="label"
+                                variant="outlined"
+                                fullWidth
+                                sx={{ height: 45, borderRadius: "5px" }}
+                            >
+                                Upload Vehicle Image
+                                <input
+                                    type="file"
+                                    hidden
+                                    accept="image/*"
+                                    onChange={(e) =>
+                                        handleChange("vehicle_image", e.target.files?.[0] ?? null)
+                                    }
+                                />
+                            </Button>
 
-                        </Button>
+                            {imagePreview && (
+                                <Box
+                                    sx={{
+                                        position: "relative",
+                                        width: 140,
+                                        height: 100,
+                                        borderRadius: 1,
+                                        border: "1px solid #e0e0e0",
+                                        overflow: "hidden",
+                                    }}
+                                >
+                                    <img
+                                        src={imagePreview}
+                                        alt="Vehicle preview"
+                                        style={{
+                                            width: "100%",
+                                            height: "100%",
+                                            objectFit: "cover",
+                                        }}
+                                    />
+
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => handleChange("vehicle_image", null)}
+                                        sx={{
+                                            position: "absolute",
+                                            top: 4,
+                                            right: 4,
+                                            bgcolor: "rgba(0,0,0,0.6)",
+                                            color: "white",
+                                            "&:hover": { bgcolor: "rgba(0,0,0,0.8)" },
+                                        }}
+                                    >
+                                        <Close fontSize="small" />
+                                    </IconButton>
+                                </Box>
+                            )}
+                        </Box>
                     </Grid>
+
                 </Grid>
             </DialogContent>
 
@@ -2083,11 +2296,11 @@ export const HotlistDetailsModal = ({
 
                 <Stack spacing={2}>
                     {/* Vehicle Image */}
-                    {vehicle.image_url && (
+                    {vehicle.vehicle_image && (
                         <Box
                             component="img"
-                            src={vehicle.image_url}
-                            alt={vehicle.license_plate}
+                            src={vehicle.vehicle_image}
+                            alt={vehicle.registration_number}
                             sx={{
                                 width: "100%",
                                 maxHeight: 200,
@@ -2101,7 +2314,7 @@ export const HotlistDetailsModal = ({
 
                     {/* Vehicle Information */}
                     <Section title="Vehicle Information">
-                        <Detail label="License Plate" value={vehicle.license_plate} />
+                        <Detail label="License Plate" value={vehicle.registration_number} />
                         <Detail label="Type" value={vehicle.vehicle_type} />
                         <Detail label="Make" value={vehicle.vehicle_make} />
                         <Detail label="Model" value={vehicle.vehicle_model} />
@@ -2117,9 +2330,9 @@ export const HotlistDetailsModal = ({
                                     label={vehicle.status}
                                     size="small"
                                     color={
-                                        vehicle.status === "ACTIVE"
-                                            ? "error"
-                                            : vehicle.status === "EXPIRED"
+                                        vehicle.status === "active"
+                                            ? "success"
+                                            : vehicle.status === "inactive"
                                                 ? "warning"
                                                 : "default"
                                     }
@@ -2130,9 +2343,9 @@ export const HotlistDetailsModal = ({
                             label="Alert Enabled"
                             value={
                                 <Chip
-                                    label={vehicle.is_alert_enabled ? "Yes" : "No"}
+                                    label={vehicle.alert_enabled ? "Yes" : "No"}
                                     size="small"
-                                    color={vehicle.is_alert_enabled ? "error" : "default"}
+                                    color={vehicle.alert_enabled ? "default" : "error"}
                                 />
                             }
                         />
@@ -2142,13 +2355,13 @@ export const HotlistDetailsModal = ({
 
                     {/* Detection Info */}
                     <Section title="Detection Information">
-                        <Detail label="Detection Count" value={vehicle.detection_count} />
+                        <Detail label="Detection Count" value={vehicle.detections_count} />
                         <Detail label="Last Seen" value={formatDate(vehicle.last_seen)} />
                         <Detail
                             label="Last Seen Location"
                             value={vehicle.last_seen_location || "-"}
                         />
-                        <Detail label="Added Date" value={formatDate(vehicle.added_date)} />
+                        <Detail label="Added Date" value={vehicle.added_date} />
                     </Section>
                 </Stack>
 
@@ -2167,6 +2380,7 @@ export const HotlistDetailsModal = ({
                         onClick={onClose}
                         size={isMobile ? "small" : "medium"}
                         variant="outlined"
+                        sx={{ borderRadius: "5px" }}
                     >
                         Close
                     </Button>
@@ -2179,8 +2393,8 @@ export const HotlistDetailsModal = ({
 export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }: AddEditLocationModalProps) => {
 
     const [formData, setFormData] = useState<CreateLocationPayload>({
-        name: location?.location.location_name ?? "",
-        project_id: location?.project_id ?? null,
+        name: location?.name ?? "",
+        project_id: location?.project_id ?? '',
     });
 
     const [loading, setLoading] = useState(false);
@@ -2194,8 +2408,8 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }
     useEffect(() => {
         if (open) {
             setFormData({
-                name: location?.location.location_name ?? "",
-                project_id: location?.project_id ?? null,
+                name: location?.name ?? "",
+                project_id: location?.project_id ?? '',
             });
         }
     }, [open, location]);
@@ -2203,8 +2417,8 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }
 
     const resetForm = () => {
         setFormData({
-            name: location?.location.location_name ?? "",
-            project_id: location?.project_id ?? null,
+            name: location?.name ?? "",
+            project_id: location?.project_id ?? '',
         });
     };
 
@@ -2307,7 +2521,7 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }
                                 label="Select Project"
                                 disabled={loading}
                                 onChange={(e) =>
-                                    handleChange("project_id", Number(e.target.value))
+                                    handleChange("project_id", e.target.value)
                                 }
                                 sx={{ height: 45, borderRadius: "5px" }}
                             >
@@ -2363,7 +2577,7 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEdi
 
     const [formData, setFormData] = useState<CreateSitePayload>({
         name: site?.site.site_name ?? "",
-        location_id: site?.location.location_id ?? null,
+        location_id: site?.location.location_id ?? '',
     });
 
     const [loading, setLoading] = useState(false);
@@ -2378,7 +2592,7 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEdi
         if (open) {
             setFormData({
                 name: site?.site.site_name ?? "",
-                location_id: site?.location.location_id ?? null,
+                location_id: site?.location.location_id ?? '',
             });
         }
     }, [open, site]);
@@ -2387,7 +2601,7 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEdi
     const resetForm = () => {
         setFormData({
             name: site?.site.site_name ?? "",
-            location_id: site?.location.location_id ?? null,
+            location_id: site?.location.location_id ?? '',
         });
     };
 
@@ -2490,7 +2704,7 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEdi
                                 label="Select Location"
                                 disabled={loading}
                                 onChange={(e) =>
-                                    handleChange("location_id", Number(e.target.value))
+                                    handleChange("location_id", e.target.value)
                                 }
                                 sx={{ height: 45, borderRadius: "5px" }}
                             >
@@ -2505,8 +2719,8 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEdi
                                 )}
 
                                 {locationData.map(location => (
-                                    <MenuItem key={location.location.location_id} value={location.location.location_id}>
-                                        {location.location.location_name}
+                                    <MenuItem key={location.id} value={location.id}>
+                                        {location.name}
                                     </MenuItem>
                                 ))}
                             </Select>
@@ -2540,33 +2754,169 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEdi
     );
 };
 
+export const RegistrationNumberUpdate = ({ open, onClose, onSave, vehicle }: RegistrationNumberUpdateModalProps) => {
+
+    const [formData, setFormData] = useState<VehicleRegistrationNumber>({
+        registration_number: vehicle?.registration_number ?? '',
+    });
+
+    useEffect(() => {
+        if (open && vehicle) {
+            setFormData({
+                registration_number: vehicle.registration_number ?? "",
+            });
+        }
+    }, [open, vehicle]);
+
+    const handleChange = (
+        value: string
+    ) => {
+        setFormData({ registration_number: value });
+    };
+
+
+    const resetForm = () => {
+        setFormData({
+            registration_number: vehicle?.registration_number ?? "",
+        });
+    };
 
 
 
-export const FiltersModal: React.FC<FiltersModalProps> = ({
+
+    const handleSubmit = () => {
+
+        if (!formData.registration_number.trim()) {
+            showToast("Registration number is required", "error");
+            return;
+        }
+
+        onSave({
+            new_plate_text: formData.registration_number,
+        });
+        resetForm();
+        onClose();
+    };
+
+    const handleClose = () => {
+        resetForm();
+        onClose();
+    };
+
+
+
+
+    return (
+        <Dialog
+            open={open}
+            onClose={handleClose}
+            maxWidth="sm"
+            fullWidth
+            disableRestoreFocus
+        >
+            <DialogTitle sx={{
+                background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+                color: "white",
+                py: 2
+            }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Edit />
+                    <Typography variant="h6" color="white">Edit Number Plate</Typography>
+                </Box>
+            </DialogTitle>
+            <DialogContent sx={{ pt: 3 }}>
+                <Box sx={{ mb: 2, mt: 1 }}>
+                    <Typography variant="body2" color="text.secondary" gutterBottom>
+                        Current Detected Plate
+                    </Typography>
+                    <Typography variant="h6" color="primary" fontWeight={600}>
+                        {vehicle?.registration_number || "--"}
+                    </Typography>
+                </Box>
+
+                <Box sx={{ mb: 2 }}>
+                    <Typography variant="body2" color="text.secondary" gutterBottom>
+                        Enter Correct Plate Number
+                    </Typography>
+                    <TextField
+                        autoFocus
+                        fullWidth
+                        variant="outlined"
+                        value={formData.registration_number}
+                        onChange={(e) =>
+                            handleChange(
+                                e.target.value
+                                    .toUpperCase()
+                                    .replace(/\s+/g, "") // optional: remove spaces
+                            )
+                        }
+                        placeholder="Enter correct plate number"
+                        inputProps={{
+                            style: {
+                                fontSize: '1.1rem',
+                                fontWeight: 800,
+                                textAlign: 'center',
+                                letterSpacing: '10px',
+                                textTransform: "uppercase",
+                            }
+                        }}
+                        sx={{
+                            '& .MuiOutlinedInput-root': {
+                                borderRadius: "5px"
+                            }
+                        }}
+                    />
+                </Box>
+
+                <Paper elevation={0} sx={{ p: 2, bgcolor: 'rgba(0, 119, 255, 0.05)', borderRadius: '5px' }}>
+                    <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                        💡 Tip: Ensure the plate number follows the correct format and is clearly visible in the image.
+                    </Typography>
+                </Paper>
+            </DialogContent>
+            <DialogActions sx={{ px: 3, pb: 3 }}>
+                <Button onClick={handleClose} variant="outlined" sx={{ borderRadius: '5px' }}>
+                    Cancel
+                </Button>
+                <Button
+                    onClick={handleSubmit}
+                    variant="contained"
+                    startIcon={<Check />}
+                    sx={{
+                        borderRadius: '5px',
+                        background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+                    }}
+                >
+                    Save & Verify
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
+
+export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps> = ({
     open,
     onClose,
     onApplyFilters,
     initialFilters,
-    uniqueSites,
-    uniqueLocations,
-    uniqueCamera
 }) => {
-    const [filters, setFilters] = useState<FilterState>(initialFilters);
+    const [filters, setFilters] = useState<LiveMonitorFilterState>(initialFilters);
+    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [cameraData, setCameraData] = useState<Camera[]>([]);
+    const [loading, setLoading] = useState(false);
+    const hasFetchedRef = useRef(false);
 
-    const handleFilterChange = (key: keyof FilterState, value: string) => {
+
+    const handleFilterChange = (key: keyof LiveMonitorFilterState, value: string) => {
         setFilters(prev => ({ ...prev, [key]: value }));
     };
 
     const handleReset = () => {
         setFilters({
-            searchTerm: "",
-            vehicleType: "all",
             siteFilter: "all",
             locationFilter: "all",
-            cameraFilter: "all",
-            fromDate: null,
-            toDate: null,
+            cameraFilter: "all"
         });
     };
 
@@ -2578,14 +2928,798 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
 
     const getActiveFilterCount = () => {
         let count = 0;
-        if (filters.searchTerm) count++;
-        if (filters.fromDate || filters.toDate) count++;
-        if (filters.vehicleType !== "all") count++;
         if (filters.siteFilter !== "all") count++;
         if (filters.locationFilter !== "all") count++;
         if (filters.cameraFilter !== "all") count++;
         return count;
     };
+
+    const FetchLocations = useCallback(async () => {
+        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch locations!",
+            additionalFunctions: [
+                (res) => {
+                    setLocationData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+    const FetchSites = useCallback(async () => {
+        await getApi<{
+            data: SiteLocationResponse[]; meta: {
+                total: number;
+            };
+        }>(endPoints.getallSitesData(1, 100), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Site!",
+            additionalFunctions: [
+                (res) => {
+                    setSiteData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+    const FetchCameras = useCallback(async () => {
+        await getApi<{
+            data: Camera[]; meta: {
+                total: number;
+            };
+        }>(endPoints.getallCameraData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Cameras!",
+            additionalFunctions: [
+                (res) => {
+                    setCameraData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+
+    useEffect(() => {
+        if (!open || hasFetchedRef.current) return;
+
+        FetchLocations();
+        FetchSites();
+        FetchCameras();
+
+        hasFetchedRef.current = true;
+    }, [open, FetchLocations, FetchSites, FetchCameras]);
+
+
+
+
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: { xs: 1, sm: 2 }
+            }}
+        >
+            <Paper sx={{
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 500,
+                    lg: 650
+                },
+                maxHeight: '90vh',
+                overflow: 'auto',
+                borderRadius: '5px',
+                p: 2
+            }}>
+                {/* Modal Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, }}>
+                        <FilterList sx={{ color: '#0077ff' }} />
+                        <Typography variant="h6" fontWeight={600}>
+                            Filter Records
+                        </Typography>
+                        {getActiveFilterCount() > 0 && (
+                            <Chip
+                                label={`${getActiveFilterCount()} active`}
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                            />
+                        )}
+                    </Box>
+                    <IconButton onClick={onClose} size="small">
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                {/* Filters Content */}
+                <Box sx={{ mb: 3 }}>
+                    <Grid container spacing={4}>
+                        {/* Location Filter */}
+                        <Grid size={{ xs: 12, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Location</InputLabel>
+                                <Select
+                                    value={filters.locationFilter}
+                                    label="Select Location"
+                                    onChange={(e) => handleFilterChange('locationFilter', e.target.value)}
+                                    startAdornment={<CameraAlt sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading locations...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Locations
+                                        </MenuItem>
+                                    )}
+                                    {locationData.map((loc, index) => (
+                                        <MenuItem key={index} value={loc.name}>
+                                            {loc.name}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        {/* Site Filter */}
+                        <Grid size={{ xs: 12, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Site</InputLabel>
+                                <Select
+                                    value={filters.siteFilter}
+                                    label="Select Site"
+                                    onChange={(e) => handleFilterChange('siteFilter', e.target.value)}
+                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading sites...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Sites
+                                        </MenuItem>
+                                    )}
+                                    {siteData.map(site => (
+                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_name}>{site?.site?.site_name}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        {/* Camera Filter */}
+                        <Grid size={{ xs: 12, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Camera Id</InputLabel>
+                                <Select
+                                    value={filters.cameraFilter}
+                                    label="Select Camera Id"
+                                    onChange={(e) => handleFilterChange('cameraFilter', e.target.value)}
+                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all"></MenuItem>
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading camers...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Camera Id's
+                                        </MenuItem>
+                                    )}
+                                    {cameraData.map(camera => (
+                                        <MenuItem key={camera.camera_id} value={camera.camera_id}>{camera.camera_id}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                    </Grid>
+
+                    {/* Active Filters Summary */}
+                    {getActiveFilterCount() > 0 && (
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                Active Filters:
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                {filters.locationFilter !== "all" && (
+                                    <Chip
+                                        label={`Location: ${filters.locationFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('locationFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.siteFilter !== "all" && (
+                                    <Chip
+                                        label={`Site: ${filters.siteFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('siteFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.cameraFilter !== "all" && (
+                                    <Chip
+                                        label={`Camera Id: ${filters.cameraFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('cameraFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Action Buttons */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                    <Button
+                        variant="outlined"
+                        onClick={handleReset}
+                        size="small"
+                        sx={{
+                            borderRadius: '5px',
+                        }}
+                    >
+                        Reset All
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button
+                            variant="outlined"
+                            onClick={onClose}
+                            size="small"
+                            sx={{
+                                borderRadius: '5px',
+                            }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="contained"
+                            onClick={handleApply}
+                            size="small"
+                            startIcon={<FilterList />}
+                            sx={{
+                                borderRadius: '5px',
+                            }}
+                        >
+                            Apply Filters
+                        </Button>
+                    </Stack>
+                </Box>
+            </Paper>
+        </Modal>
+    );
+};
+
+export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersModalProps> = ({
+    open,
+    onClose,
+    onApplyFilters,
+    initialFilters,
+}) => {
+    const [filters, setFilters] = useState<VehicleClassifiedFilterState>(initialFilters);
+    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [cameraData, setCameraData] = useState<Camera[]>([]);
+    const [loading, setLoading] = useState(false);
+    const hasFetchedRef = useRef(false);
+
+
+    const handleFilterChange = (key: keyof VehicleClassifiedFilterState, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleReset = () => {
+        setFilters({
+            siteFilter: "all",
+            locationFilter: "all",
+            cameraFilter: "all",
+            vehicleTypeFilter: "all"
+        });
+    };
+
+
+    const handleApply = () => {
+        onApplyFilters(filters);
+        onClose();
+    };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (filters.siteFilter !== "all") count++;
+        if (filters.locationFilter !== "all") count++;
+        if (filters.cameraFilter !== "all") count++;
+        if (filters.vehicleTypeFilter !== "all") count++;
+        return count;
+    };
+
+    const FetchLocations = useCallback(async () => {
+        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch locations!",
+            additionalFunctions: [
+                (res) => {
+                    setLocationData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+    const FetchSites = useCallback(async () => {
+        await getApi<{
+            data: SiteLocationResponse[]; meta: {
+                total: number;
+            };
+        }>(endPoints.getallSitesData(1, 100), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Site!",
+            additionalFunctions: [
+                (res) => {
+                    setSiteData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+    const FetchCameras = useCallback(async () => {
+        await getApi<{
+            data: Camera[]; meta: {
+                total: number;
+            };
+        }>(endPoints.getallCameraData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Cameras!",
+            additionalFunctions: [
+                (res) => {
+                    setCameraData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+
+    useEffect(() => {
+        if (!open || hasFetchedRef.current) return;
+
+        FetchLocations();
+        FetchSites();
+        FetchCameras();
+
+        hasFetchedRef.current = true;
+    }, [open, FetchLocations, FetchSites, FetchCameras]);
+
+
+
+
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: { xs: 1, sm: 2 }
+            }}
+        >
+            <Paper sx={{
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 500,
+                    lg: 650
+                },
+                maxHeight: '90vh',
+                overflow: 'auto',
+                borderRadius: '5px',
+                p: 2
+            }}>
+                {/* Modal Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, }}>
+                        <FilterList sx={{ color: '#0077ff' }} />
+                        <Typography variant="h6" fontWeight={600}>
+                            Filter Records
+                        </Typography>
+                        {getActiveFilterCount() > 0 && (
+                            <Chip
+                                label={`${getActiveFilterCount()} active`}
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                            />
+                        )}
+                    </Box>
+                    <IconButton onClick={onClose} size="small">
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                {/* Filters Content */}
+                <Box sx={{ mb: 3 }}>
+                    <Grid container spacing={4}>
+                        {/* Vehicle type Filter */}
+                        <Grid size={{ xs: 12, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Vehicle Type</InputLabel>
+                                <Select
+                                    value={filters.vehicleTypeFilter}
+                                    label="Select Vehicle Type"
+                                    onChange={(e) => handleFilterChange('vehicleTypeFilter', e.target.value)}
+                                    startAdornment={<DirectionsCar sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    {VEHICLE_TYPES.map(type => (
+                                        <MenuItem key={type.value} value={type.value}>
+                                            {type.label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        {/* Location Filter */}
+                        <Grid size={{ xs: 12, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Location</InputLabel>
+                                <Select
+                                    value={filters.locationFilter}
+                                    label="Select Location"
+                                    onChange={(e) => handleFilterChange('locationFilter', e.target.value)}
+                                    startAdornment={<CameraAlt sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading locations...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Locations
+                                        </MenuItem>
+                                    )}
+                                    {locationData.map((loc, index) => (
+                                        <MenuItem key={index} value={loc.name}>
+                                            {loc.name}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        {/* Site Filter */}
+                        <Grid size={{ xs: 12, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Site</InputLabel>
+                                <Select
+                                    value={filters.siteFilter}
+                                    label="Select Site"
+                                    onChange={(e) => handleFilterChange('siteFilter', e.target.value)}
+                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading sites...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Sites
+                                        </MenuItem>
+                                    )}
+                                    {siteData.map(site => (
+                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_name}>{site?.site?.site_name}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        {/* Camera Filter */}
+                        <Grid size={{ xs: 12, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Camera Id</InputLabel>
+                                <Select
+                                    value={filters.cameraFilter}
+                                    label="Select Camera Id"
+                                    onChange={(e) => handleFilterChange('cameraFilter', e.target.value)}
+                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all"></MenuItem>
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading camers...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Camera Id's
+                                        </MenuItem>
+                                    )}
+                                    {cameraData.map(camera => (
+                                        <MenuItem key={camera.camera_id} value={camera.camera_id}>{camera.camera_id}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                    </Grid>
+
+                    {/* Active Filters Summary */}
+                    {getActiveFilterCount() > 0 && (
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                Active Filters:
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                {filters.vehicleTypeFilter !== "all" && (
+                                    <Chip
+                                        label={`Type: ${filters.vehicleTypeFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('vehicleTypeFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.locationFilter !== "all" && (
+                                    <Chip
+                                        label={`Location: ${filters.locationFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('locationFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.siteFilter !== "all" && (
+                                    <Chip
+                                        label={`Site: ${filters.siteFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('siteFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.cameraFilter !== "all" && (
+                                    <Chip
+                                        label={`Camera Id: ${filters.cameraFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('cameraFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Action Buttons */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                    <Button
+                        variant="outlined"
+                        onClick={handleReset}
+                        size="small"
+                        sx={{
+                            borderRadius: '5px',
+                        }}
+                    >
+                        Reset All
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button
+                            variant="outlined"
+                            onClick={onClose}
+                            size="small"
+                            sx={{
+                                borderRadius: '5px',
+                            }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="contained"
+                            onClick={handleApply}
+                            size="small"
+                            startIcon={<FilterList />}
+                            sx={{
+                                borderRadius: '5px',
+                            }}
+                        >
+                            Apply Filters
+                        </Button>
+                    </Stack>
+                </Box>
+            </Paper>
+        </Modal>
+    );
+};
+
+export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
+    open,
+    onClose,
+    onApplyFilters,
+    initialFilters,
+}) => {
+    const [filters, setFilters] = useState<QueryRecordFilterState>(initialFilters);
+    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [cameraData, setCameraData] = useState<Camera[]>([]);
+    const [loading, setLoading] = useState(false);
+    const hasFetchedRef = useRef(false);
+
+    const handleFilterChange = (key: keyof QueryRecordFilterState, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleReset = () => {
+        setFilters({
+            searchFilter: "",
+            fromDateFilter: null,
+            toDateFilter: null,
+            vehicleTypeFilter: "all",
+            siteFilter: "all",
+            locationFilter: "all",
+            cameraFilter: "all"
+        });
+    };
+
+
+    const handleApply = () => {
+        onApplyFilters(filters);
+        onClose();
+    };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (filters.searchFilter) count++;
+        if (filters.fromDateFilter || filters.toDateFilter) count++;
+        if (filters.vehicleTypeFilter !== "all") count++;
+        if (filters.siteFilter !== "all") count++;
+        if (filters.locationFilter !== "all") count++;
+        if (filters.cameraFilter !== "all") count++;
+        return count;
+    };
+
+
+    const FetchLocations = useCallback(async () => {
+        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch locations!",
+            additionalFunctions: [
+                (res) => {
+                    setLocationData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+    const FetchSites = useCallback(async () => {
+        await getApi<{
+            data: SiteLocationResponse[]; meta: {
+                total: number;
+            };
+        }>(endPoints.getallSitesData(1, 100), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Site!",
+            additionalFunctions: [
+                (res) => {
+                    setSiteData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+    const FetchCameras = useCallback(async () => {
+        await getApi<{
+            data: Camera[]; meta: {
+                total: number;
+            };
+        }>(endPoints.getallCameraData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Cameras!",
+            additionalFunctions: [
+                (res) => {
+                    setCameraData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+
+    useEffect(() => {
+        if (!open || hasFetchedRef.current) return;
+
+        FetchLocations();
+        FetchSites();
+        FetchCameras();
+
+        hasFetchedRef.current = true;
+    }, [open, FetchLocations, FetchSites, FetchCameras]);
+
+
 
     return (
         <Modal
@@ -2638,10 +3772,10 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                         <Grid size={{ xs: 12 }}>
                             <TextField
                                 fullWidth
-                                placeholder="Search by plate number or site..."
+                                placeholder="Search by plate number..."
                                 label="Search Vehicle Number"
-                                value={filters.searchTerm}
-                                onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                                value={filters.searchFilter}
+                                onChange={(e) => handleFilterChange('searchFilter', e.target.value)}
                                 InputProps={{
                                     startAdornment: (
                                         <InputAdornment position="start">
@@ -2666,8 +3800,8 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                                 fullWidth
                                 type="date"
                                 label="From Date"
-                                value={filters.fromDate || ""}
-                                onChange={(e) => handleFilterChange("fromDate", e.target.value)}
+                                value={filters.fromDateFilter || ""}
+                                onChange={(e) => handleFilterChange("fromDateFilter", e.target.value)}
                                 InputProps={{
                                     startAdornment: (
                                         <InputAdornment position="start">
@@ -2687,8 +3821,8 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                                 fullWidth
                                 type="date"
                                 label="To Date"
-                                value={filters.toDate || ""}
-                                onChange={(e) => handleFilterChange("toDate", e.target.value)}
+                                value={filters.toDateFilter || ""}
+                                onChange={(e) => handleFilterChange("toDateFilter", e.target.value)}
                                 InputLabelProps={{ shrink: true }}
                                 size="small"
                                 sx={{ '& .MuiOutlinedInput-root': { borderRadius: '5px', height: 45 } }}
@@ -2706,9 +3840,9 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                             }}>
                                 <InputLabel>Select Vehicle Type</InputLabel>
                                 <Select
-                                    value={filters.vehicleType}
+                                    value={filters.vehicleTypeFilter}
                                     label="Select Vehicle Type"
-                                    onChange={(e) => handleFilterChange('vehicleType', e.target.value)}
+                                    onChange={(e) => handleFilterChange('vehicleTypeFilter', e.target.value)}
                                     startAdornment={<DirectionsCar sx={{ mr: 1, fontSize: 16 }} />}
                                 >
                                     {VEHICLE_TYPES.map(type => (
@@ -2735,16 +3869,23 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                                     onChange={(e) => handleFilterChange('locationFilter', e.target.value)}
                                     startAdornment={<CameraAlt sx={{ mr: 1, fontSize: 16 }} />}
                                 >
-                                    <MenuItem value="all">All Locations</MenuItem>
-                                    {uniqueLocations.map((loc, index) => (
-                                        <MenuItem key={index} value={loc}>
-                                            {loc}
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading locations...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Locations
+                                        </MenuItem>
+                                    )}
+                                    {locationData.map((loc, index) => (
+                                        <MenuItem key={index} value={loc.name}>
+                                            {loc.name}
                                         </MenuItem>
                                     ))}
                                 </Select>
                             </FormControl>
                         </Grid>
-
                         {/* Site Filter */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <FormControl fullWidth size="small" sx={{
@@ -2760,9 +3901,17 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                                     onChange={(e) => handleFilterChange('siteFilter', e.target.value)}
                                     startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
                                 >
-                                    <MenuItem value="all">All Sites</MenuItem>
-                                    {uniqueSites.map(site => (
-                                        <MenuItem key={site} value={site}>{site}</MenuItem>
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading sites...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Sites
+                                        </MenuItem>
+                                    )}
+                                    {siteData.map(site => (
+                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_name}>{site?.site?.site_name}</MenuItem>
                                     ))}
                                 </Select>
                             </FormControl>
@@ -2783,14 +3932,22 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                                     onChange={(e) => handleFilterChange('cameraFilter', e.target.value)}
                                     startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
                                 >
-                                    <MenuItem value="all">All Camera Id's</MenuItem>
-                                    {uniqueCamera.map(camera => (
-                                        <MenuItem key={camera} value={camera}>{camera}</MenuItem>
+                                    <MenuItem value="all"></MenuItem>
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading camers...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Camera Id's
+                                        </MenuItem>
+                                    )}
+                                    {cameraData.map(camera => (
+                                        <MenuItem key={camera.camera_id} value={camera.camera_id}>{camera.camera_id}</MenuItem>
                                     ))}
                                 </Select>
                             </FormControl>
                         </Grid>
-
                     </Grid>
 
                     {/* Active Filters Summary */}
@@ -2800,18 +3957,18 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                                 Active Filters:
                             </Typography>
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                                {filters.searchTerm && (
+                                {filters.searchFilter && (
                                     <Chip
-                                        label={`Search: ${filters.searchTerm}`}
+                                        label={`Search: ${filters.searchFilter}`}
                                         size="small"
-                                        onDelete={() => handleFilterChange('searchTerm', '')}
+                                        onDelete={() => handleFilterChange('searchFilter', '')}
 
                                     />
                                 )}
-                                {(filters.fromDate || filters.toDate) && (
+                                {(filters.fromDateFilter || filters.toDateFilter) && (
                                     <Chip
-                                        label={`Date: ${filters.fromDate ? new Date(filters.fromDate).toLocaleDateString() : "Any"
-                                            } → ${filters.toDate ? new Date(filters.toDate).toLocaleDateString() : "Any"
+                                        label={`Date: ${filters.fromDateFilter ? new Date(filters.fromDateFilter).toLocaleDateString() : "Any"
+                                            } → ${filters.toDateFilter ? new Date(filters.toDateFilter).toLocaleDateString() : "Any"
                                             }`}
                                         size="small"
                                         onDelete={() =>
@@ -2820,11 +3977,11 @@ export const FiltersModal: React.FC<FiltersModalProps> = ({
                                     />
                                 )}
 
-                                {filters.vehicleType !== "all" && (
+                                {filters.vehicleTypeFilter !== "all" && (
                                     <Chip
-                                        label={`Type: ${filters.vehicleType}`}
+                                        label={`Type: ${filters.vehicleTypeFilter}`}
                                         size="small"
-                                        onDelete={() => handleFilterChange('vehicleType', 'all')}
+                                        onDelete={() => handleFilterChange('vehicleTypeFilter', 'all')}
                                         sx={{
                                             borderRadius: 1,
                                             height: 30
@@ -2918,6 +4075,11 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
     initialFilters,
 }) => {
     const [filters, setFilters] = useState<CameraFilterState>(initialFilters);
+    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [loading, setLoading] = useState(false);
+    const hasFetchedRef = useRef(false);
+
 
     const handleFilterChange = (key: keyof CameraFilterState, value: string) => {
         setFilters(prev => ({ ...prev, [key]: value }));
@@ -2925,7 +4087,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
 
     const handleReset = () => {
         setFilters({
-            searchTerm: "",
+            searchTerm: null,
             statusFilter: "all",
             siteFilter: "all",
             locationFilter: "all"
@@ -2945,6 +4107,47 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
         if (filters.locationFilter !== "all") count++;
         return count;
     };
+
+
+    const FetchLocations = useCallback(async () => {
+        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch locations!",
+            additionalFunctions: [
+                (res) => {
+                    setLocationData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+    const FetchSites = useCallback(async () => {
+        await getApi<{
+            data: SiteLocationResponse[]; meta: {
+                total: number;
+            };
+        }>(endPoints.getallSitesData(1, 100), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Site!",
+            additionalFunctions: [
+                (res) => {
+                    setSiteData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+
+    useEffect(() => {
+        if (!open || hasFetchedRef.current) return;
+
+        FetchLocations();
+        FetchSites();
+
+        hasFetchedRef.current = true;
+    }, [open, FetchLocations, FetchSites]);
 
 
 
@@ -3000,7 +4203,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                         <Grid size={{ xs: 12 }}>
                             <TextField
                                 fullWidth
-                                placeholder="Search by camera id, and ipaddress"
+                                placeholder="Search by ipaddress"
                                 label="Search Camera"
                                 value={filters.searchTerm}
                                 onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
@@ -3045,47 +4248,69 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                             </FormControl>
                         </Grid>
 
-                        {/* <Grid size={{ xs: 6, md: 12 }}>
+                        {/* Location Filter */}
+                        <Grid size={{ xs: 12, md: 12 }}>
                             <FormControl fullWidth size="small" sx={{
                                 '& .MuiOutlinedInput-root': {
                                     borderRadius: '5px',
                                     height: 45
                                 },
                             }}>
-                                <InputLabel>Site</InputLabel>
-                                <Select
-                                    value={filters.siteFilter}
-                                    label="Site"
-                                    onChange={(e) => handleFilterChange('siteFilter', e.target.value)}
-                                >
-                                    <MenuItem value="all">All Sites</MenuItem>
-                                    {uniqueSites.map(site => (
-                                        <MenuItem key={site} value={site}>{site}</MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
-                        </Grid> */}
-
-                        {/* <Grid size={{ xs: 6, md: 12 }}>
-                            <FormControl fullWidth size="small" sx={{
-                                '& .MuiOutlinedInput-root': {
-                                    borderRadius: '5px',
-                                    height: 45
-                                },
-                            }}>
-                                <InputLabel>Location</InputLabel>
+                                <InputLabel>Select Location</InputLabel>
                                 <Select
                                     value={filters.locationFilter}
-                                    label="Resolution"
+                                    label="Select Location"
                                     onChange={(e) => handleFilterChange('locationFilter', e.target.value)}
+                                    startAdornment={<CameraAlt sx={{ mr: 1, fontSize: 16 }} />}
                                 >
-                                    <MenuItem value="all">All Locations</MenuItem>
-                                    {uniqueLocation.map(res => (
-                                        <MenuItem key={res} value={res}>{res}</MenuItem>
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading locations...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Locations
+                                        </MenuItem>
+                                    )}
+                                    {locationData.map((loc, index) => (
+                                        <MenuItem key={index} value={loc.id}>
+                                            {loc.name}
+                                        </MenuItem>
                                     ))}
                                 </Select>
                             </FormControl>
-                        </Grid> */}
+                        </Grid>
+
+                        {/* Site Filter */}
+                        <Grid size={{ xs: 12, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Site</InputLabel>
+                                <Select
+                                    value={filters.siteFilter}
+                                    label="Select Site"
+                                    onChange={(e) => handleFilterChange('siteFilter', e.target.value)}
+                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading sites...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Sites
+                                        </MenuItem>
+                                    )}
+                                    {siteData.map(site => (
+                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_id}>{site?.site?.site_name}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
                     </Grid>
 
                     {/* Active Filters Summary */}
@@ -3188,22 +4413,28 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
     onClose,
     onApplyFilters,
     initialFilters,
-    uniqueSites,
-    uniqueLocations
 }) => {
     const [filters, setFilters] = useState<VehicleFilterState>(initialFilters);
+    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [cameraData, setCameraData] = useState<Camera[]>([]);
+    const [loading, setLoading] = useState(false);
+    const hasFetchedRef = useRef(false);
 
     const handleFilterChange = (key: keyof VehicleFilterState, value: string) => {
         setFilters(prev => ({ ...prev, [key]: value }));
     };
 
+
     const handleReset = () => {
         setFilters({
             searchTerm: "",
-            dateRange: "",
-            siteFilter: "all",
+            fromDateFilter: null,
+            toDateFilter: null,
+            durationFilter: 'all',
             locationFilter: "all",
-            durationFilter: "all"
+            siteFilter: "all",
+            cameraFilter: "all"
         });
     };
 
@@ -3215,12 +4446,81 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
     const getActiveFilterCount = () => {
         let count = 0;
         if (filters.searchTerm) count++;
-        if (filters.dateRange) count++;
+        if (filters.fromDateFilter || filters.toDateFilter) count++;
+        if (filters.durationFilter !== "all") count++;
         if (filters.siteFilter !== "all") count++;
         if (filters.locationFilter !== "all") count++;
-        if (filters.durationFilter !== "all") count++;
+        if (filters.cameraFilter !== "all") count++;
         return count;
     };
+
+
+    const FetchLocations = useCallback(async () => {
+        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch locations!",
+            additionalFunctions: [
+                (res) => {
+                    setLocationData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+    const FetchSites = useCallback(async () => {
+        await getApi<{
+            data: SiteLocationResponse[]; meta: {
+                total: number;
+            };
+        }>(endPoints.getallSitesData(1, 100), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Site!",
+            additionalFunctions: [
+                (res) => {
+                    setSiteData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+    const FetchCameras = useCallback(async () => {
+        await getApi<{
+            data: Camera[]; meta: {
+                total: number;
+            };
+        }>(endPoints.getallCameraData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch Cameras!",
+            additionalFunctions: [
+                (res) => {
+                    setCameraData(res.data);
+                },
+            ],
+        });
+    }, []);
+
+
+    useEffect(() => {
+        if (!open || hasFetchedRef.current) return;
+
+        FetchLocations();
+        FetchSites();
+        FetchCameras();
+
+        hasFetchedRef.current = true;
+    }, [open, FetchLocations, FetchSites, FetchCameras]);
+
+
+
+
 
     return (
         <Modal
@@ -3274,7 +4574,7 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                             <TextField
                                 fullWidth
                                 placeholder="Search by location or site..."
-                                label="Search Vehicle Number"
+                                label="Search"
                                 value={filters.searchTerm}
                                 onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
                                 InputProps={{
@@ -3295,6 +4595,7 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                             />
                         </Grid>
 
+                        {/* duration */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <FormControl
                                 fullWidth
@@ -3325,15 +4626,14 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                             </FormControl>
                         </Grid>
 
-
-                        {/* Date Range */}
+                        {/* From Date */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <TextField
                                 fullWidth
-                                type="datetime-local"
-                                label="Select From Date & Time"
-                                value={filters.dateRange}
-                                onChange={(e) => handleFilterChange('dateRange', e.target.value)}
+                                type="date"
+                                label="From Date"
+                                value={filters.fromDateFilter || ""}
+                                onChange={(e) => handleFilterChange("fromDateFilter", e.target.value)}
                                 InputProps={{
                                     startAdornment: (
                                         <InputAdornment position="start">
@@ -3341,60 +4641,24 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                                         </InputAdornment>
                                     ),
                                 }}
+                                InputLabelProps={{ shrink: true }}
                                 size="small"
-                                sx={{
-                                    '& .MuiOutlinedInput-root': {
-                                        borderRadius: '5px',
-                                        height: 45
-                                    },
-                                }}
-                            />
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <TextField
-                                fullWidth
-                                type="datetime-local"
-                                label="Select To Date & Time"
-                                value={filters.dateRange}
-                                onChange={(e) => handleFilterChange('dateRange', e.target.value)}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <CalendarToday fontSize="small" />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                                size="small"
-                                sx={{
-                                    '& .MuiOutlinedInput-root': {
-                                        borderRadius: '5px',
-                                        height: 45
-                                    },
-                                }}
+                                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '5px', height: 45 } }}
                             />
                         </Grid>
 
-                        {/* Site Filter */}
+                        {/* To Date */}
                         <Grid size={{ xs: 12, md: 6 }}>
-                            <FormControl fullWidth size="small" sx={{
-                                '& .MuiOutlinedInput-root': {
-                                    borderRadius: '5px',
-                                    height: 45
-                                },
-                            }}>
-                                <InputLabel>Select Site</InputLabel>
-                                <Select
-                                    value={filters.siteFilter}
-                                    label="Select Site"
-                                    onChange={(e) => handleFilterChange('siteFilter', e.target.value)}
-                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
-                                >
-                                    <MenuItem value="all">All Sites</MenuItem>
-                                    {uniqueSites.map(site => (
-                                        <MenuItem key={site} value={site}>{site}</MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
+                            <TextField
+                                fullWidth
+                                type="date"
+                                label="To Date"
+                                value={filters.toDateFilter || ""}
+                                onChange={(e) => handleFilterChange("toDateFilter", e.target.value)}
+                                InputLabelProps={{ shrink: true }}
+                                size="small"
+                                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '5px', height: 45 } }}
+                            />
                         </Grid>
 
                         {/* Location Filter */}
@@ -3412,11 +4676,81 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                                     onChange={(e) => handleFilterChange('locationFilter', e.target.value)}
                                     startAdornment={<CameraAlt sx={{ mr: 1, fontSize: 16 }} />}
                                 >
-                                    <MenuItem value="all">All Locations</MenuItem>
-                                    {uniqueLocations.map((loc, index) => (
-                                        <MenuItem key={index} value={loc}>
-                                            {loc}
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading locations...
                                         </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Locations
+                                        </MenuItem>
+                                    )}
+                                    {locationData.map((loc, index) => (
+                                        <MenuItem key={index} value={loc.name}>
+                                            {loc.name}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+                        {/* Site Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Site</InputLabel>
+                                <Select
+                                    value={filters.siteFilter}
+                                    label="Select Site"
+                                    onChange={(e) => handleFilterChange('siteFilter', e.target.value)}
+                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading sites...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Sites
+                                        </MenuItem>
+                                    )}
+                                    {siteData.map(site => (
+                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_name}>{site?.site?.site_name}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        {/* Camera Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Camera Id</InputLabel>
+                                <Select
+                                    value={filters.cameraFilter}
+                                    label="Select Camera Id"
+                                    onChange={(e) => handleFilterChange('cameraFilter', e.target.value)}
+                                    startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all"></MenuItem>
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading camers...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Camera Id's
+                                        </MenuItem>
+                                    )}
+                                    {cameraData.map(camera => (
+                                        <MenuItem key={camera.camera_id} value={camera.camera_id}>{camera.camera_id}</MenuItem>
                                     ))}
                                 </Select>
                             </FormControl>
@@ -3438,15 +4772,15 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
 
                                     />
                                 )}
-                                {filters.dateRange && (
+                                {(filters.fromDateFilter || filters.toDateFilter) && (
                                     <Chip
-                                        label={`Date: ${new Date(filters.dateRange).toLocaleDateString()}`}
+                                        label={`Date: ${filters.fromDateFilter ? new Date(filters.fromDateFilter).toLocaleDateString() : "Any"
+                                            } → ${filters.toDateFilter ? new Date(filters.toDateFilter).toLocaleDateString() : "Any"
+                                            }`}
                                         size="small"
-                                        onDelete={() => handleFilterChange('dateRange', '')}
-                                        sx={{
-                                            borderRadius: 1,
-                                            height: 30
-                                        }}
+                                        onDelete={() =>
+                                            setFilters(prev => ({ ...prev, fromDate: null, toDate: null }))
+                                        }
                                     />
                                 )}
                                 {filters.durationFilter !== "all" && (
@@ -3482,6 +4816,17 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                                         }}
                                     />
                                 )}
+                                {filters.cameraFilter !== "all" && (
+                                    <Chip
+                                        label={`Camera Id: ${filters.cameraFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('cameraFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
                             </Box>
                         </Box>
                     )}
@@ -3493,6 +4838,7 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                         variant="outlined"
                         onClick={handleReset}
                         size="small"
+                        sx={{ borderRadius: '5px', }}
                     >
                         Reset All
                     </Button>
@@ -4177,110 +5523,6 @@ export const UserRoleFiltersModal: React.FC<UserRoleFiltersModalProps> = ({
     );
 };
 
-export const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = ({
-    open,
-    onClose,
-    onConfirm,
-    title = "Confirm Delete",
-    message = "Are you sure you want to delete this item? This action cannot be undone.",
-    itemName,
-    loading = false
-}) => {
-    return (
-        <Dialog
-            open={open}
-            onClose={onClose}
-            maxWidth="sm"
-            fullWidth
-            PaperProps={{
-                sx: {
-                    borderRadius: '5px',
-                    border: '1px solid rgba(255, 68, 68, 0.2)'
-                }
-            }}
-        >
-            <DialogTitle sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                bgcolor: 'rgba(255, 68, 68, 0.05)',
-                borderBottom: '1px solid rgba(255, 68, 68, 0.1)'
-            }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Warning sx={{ color: '#ff4444' }} />
-                    <Typography variant="h6" fontWeight={600}>
-                        {title}
-                    </Typography>
-                </Box>
-                <IconButton onClick={onClose} size="small">
-                    <Close />
-                </IconButton>
-            </DialogTitle>
-
-            <DialogContent sx={{ p: 3 }}>
-                <Box sx={{ textAlign: 'center', py: 2 }}>
-                    <Box sx={{
-                        width: 60,
-                        height: 60,
-                        borderRadius: '50%',
-                        bgcolor: 'rgba(255, 68, 68, 0.1)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        mx: 'auto',
-                        mb: 2
-                    }}>
-                        <Delete sx={{ fontSize: 32, color: '#ff4444' }} />
-                    </Box>
-
-                    <Typography variant="body1" paragraph>
-                        {message}
-                    </Typography>
-
-                    {itemName && (
-                        <Box sx={{
-                            display: 'inline-flex',
-                            p: 1.5,
-                            bgcolor: 'rgba(0, 0, 0, 0.04)',
-                            borderRadius: 1,
-                            mb: 2
-                        }}>
-                            <Typography variant="body2" fontWeight={600} color="error">
-                                {itemName}
-                            </Typography>
-                        </Box>
-                    )}
-
-                    <Typography variant="body2" color="text.secondary">
-                        This action will permanently remove the item from your records.
-                    </Typography>
-                </Box>
-            </DialogContent>
-
-            <DialogActions sx={{ p: 3, pt: 0 }}>
-                <Button
-                    onClick={onClose}
-                    variant="outlined"
-                    disabled={loading}
-                    sx={{ borderRadius: '5px', }}
-                >
-                    Cancel
-                </Button>
-                <Button
-                    onClick={onConfirm}
-                    variant="contained"
-                    color="error"
-                    startIcon={<Delete />}
-                    disabled={loading}
-                    sx={{ borderRadius: '5px', }}
-                >
-                    {loading ? 'Deleting...' : 'Delete'}
-                </Button>
-            </DialogActions>
-        </Dialog>
-    );
-};
-
 export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
     open,
     onClose,
@@ -4496,7 +5738,6 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
     );
 };
 
-
 export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
     open,
     onClose,
@@ -4653,4 +5894,447 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
         </Modal>
     );
 };
+
+export const HotlistFiltersModal: React.FC<HotlistVehicleFiltersModalProps> = ({
+    open,
+    onClose,
+    onApplyFilters,
+    initialFilters,
+}) => {
+    const [filters, setFilters] = useState<HotlistFilterState>(initialFilters);
+    const handleFilterChange = <K extends keyof HotlistFilterState>(
+        key: K,
+        value: HotlistFilterState[K]
+    ) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+
+    const handleReset = () => {
+        setFilters({
+            searchFilter: "",
+            fromDateFilter: null,
+            toDateFilter: null,
+            vehicleTypeFilter: "all",
+            alertFilter: '',
+            statusFilter: 'all',
+        });
+    };
+
+
+    const handleApply = () => {
+        onApplyFilters(filters);
+        onClose();
+    };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (filters.searchFilter) count++;
+        if (filters.fromDateFilter || filters.toDateFilter) count++;
+        if (filters.vehicleTypeFilter !== "all") count++;
+        if (filters.statusFilter !== "all") count++;
+        if (filters.alertFilter !== '') count++;
+        return count;
+    };
+
+
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: { xs: 1, sm: 2 }
+            }}
+        >
+            <Paper sx={{
+                width: {
+                    xs: '95vw',
+                    sm: '90vw',
+                    md: 500,
+                    lg: 650
+                },
+                maxHeight: '90vh',
+                overflow: 'auto',
+                borderRadius: '5px',
+                p: 2
+            }}>
+                {/* Modal Header */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, }}>
+                        <FilterList sx={{ color: '#0077ff' }} />
+                        <Typography variant="h6" fontWeight={600}>
+                            Filter Records
+                        </Typography>
+                        {getActiveFilterCount() > 0 && (
+                            <Chip
+                                label={`${getActiveFilterCount()} active`}
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                            />
+                        )}
+                    </Box>
+                    <IconButton onClick={onClose} size="small">
+                        <Close />
+                    </IconButton>
+                </Box>
+
+                {/* Filters Content */}
+                <Box sx={{ mb: 3 }}>
+                    <Grid container spacing={4}>
+                        {/* Search Bar */}
+                        <Grid size={{ xs: 12 }}>
+                            <TextField
+                                fullWidth
+                                placeholder="Search Vehicle Number..."
+                                label="Search Vehicle Number"
+                                value={filters.searchFilter}
+                                onChange={(e) => handleFilterChange('searchFilter', e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search sx={{ color: '#0077ff' }} />
+                                        </InputAdornment>
+                                    ),
+
+                                    sx: {
+                                        borderRadius: '5px',
+                                        height: 45,
+                                        textTransform: "uppercase",
+                                    }
+
+                                }}
+                                size="small"
+
+                            />
+                        </Grid>
+
+                        {/* From Date */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <TextField
+                                fullWidth
+                                type="date"
+                                label="From Date"
+                                value={filters.fromDateFilter || ""}
+                                onChange={(e) => handleFilterChange("fromDateFilter", e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <CalendarToday fontSize="small" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                                InputLabelProps={{ shrink: true }}
+                                size="small"
+                                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '5px', height: 45 } }}
+                            />
+                        </Grid>
+
+                        {/* To Date */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <TextField
+                                fullWidth
+                                type="date"
+                                label="To Date"
+                                value={filters.toDateFilter || ""}
+                                onChange={(e) => handleFilterChange("toDateFilter", e.target.value)}
+                                InputLabelProps={{ shrink: true }}
+                                size="small"
+                                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '5px', height: 45 } }}
+                            />
+                        </Grid>
+
+
+                        {/* Vehicle Type Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Vehicle Type</InputLabel>
+                                <Select
+                                    value={filters.vehicleTypeFilter}
+                                    label="Select Vehicle Type"
+                                    onChange={(e) => handleFilterChange('vehicleTypeFilter', e.target.value)}
+                                    startAdornment={<DirectionsCar sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    {VEHICLE_TYPES.map(type => (
+                                        <MenuItem key={type.value} value={type.value}>
+                                            {type.label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        {/* Status Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Select Status</InputLabel>
+                                <Select
+                                    value={filters.statusFilter}
+                                    label="Select Status"
+                                    onChange={(e) => handleFilterChange('statusFilter', e.target.value)}
+                                    startAdornment={<CameraAlt sx={{ mr: 1, fontSize: 16 }} />}
+                                >
+                                    <MenuItem value="all">All</MenuItem>
+                                    <MenuItem value="active">Active</MenuItem>
+                                    <MenuItem value="inactive">Expired</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+
+                        {/* Alert Filter */}
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormControl>
+                                <FormLabel>Alert</FormLabel>
+                                <RadioGroup
+                                    row
+                                    value={filters.alertFilter}
+                                    onChange={(e) =>
+                                        handleFilterChange("alertFilter", e.target.value === 'true')
+                                    }
+                                >
+                                    <FormControlLabel
+                                        value="true"
+                                        control={<Radio size="small" />}
+                                        label="Enabled"
+                                    />
+                                    <FormControlLabel
+                                        value="false"
+                                        control={<Radio size="small" />}
+                                        label="Disabled"
+                                    />
+                                </RadioGroup>
+                            </FormControl>
+                        </Grid>
+
+
+                    </Grid>
+
+                    {/* Active Filters Summary */}
+                    {getActiveFilterCount() > 0 && (
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                                Active Filters:
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                {filters.searchFilter && (
+                                    <Chip
+                                        label={`Search: ${filters.searchFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('searchFilter', '')}
+                                    />
+                                )}
+                                {(filters.fromDateFilter || filters.toDateFilter) && (
+                                    <Chip
+                                        label={`Date: ${filters.fromDateFilter ? new Date(filters.fromDateFilter).toLocaleDateString() : "Any"
+                                            } → ${filters.toDateFilter ? new Date(filters.toDateFilter).toLocaleDateString() : "Any"
+                                            }`}
+                                        size="small"
+                                        onDelete={() =>
+                                            setFilters(prev => ({ ...prev, fromDate: null, toDate: null }))
+                                        }
+                                    />
+                                )}
+
+                                {filters.vehicleTypeFilter !== "all" && (
+                                    <Chip
+                                        label={`Type: ${filters.vehicleTypeFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('vehicleTypeFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.statusFilter !== "all" && (
+                                    <Chip
+                                        label={`Status: ${filters.statusFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('statusFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
+                                {filters.alertFilter !== '' && (
+                                    <Chip
+                                        label={`Alert: ${filters.alertFilter ? "Enabled" : "Disabled"}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange("alertFilter", '')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30,
+                                        }}
+                                    />
+                                )}
+
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Action Buttons */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #e0e0e0' }}>
+                    <Button
+                        variant="outlined"
+                        onClick={handleReset}
+                        size="small"
+                        sx={{
+                            borderRadius: '5px',
+                        }}
+                    >
+                        Reset All
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button
+                            variant="outlined"
+                            onClick={onClose}
+                            size="small"
+                            sx={{
+                                borderRadius: '5px',
+                            }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="contained"
+                            onClick={handleApply}
+                            size="small"
+                            startIcon={<FilterList />}
+                            sx={{
+                                borderRadius: '5px',
+                            }}
+                        >
+                            Apply Filters
+                        </Button>
+                    </Stack>
+                </Box>
+            </Paper>
+        </Modal>
+    );
+};
+
+export const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = ({
+    open,
+    onClose,
+    onConfirm,
+    title = "Confirm Delete",
+    message = "Are you sure you want to delete this item? This action cannot be undone.",
+    itemName,
+    loading
+}) => {
+    return (
+        <Dialog
+            open={open}
+            onClose={onClose}
+            maxWidth="sm"
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: '5px',
+                    border: '1px solid rgba(255, 68, 68, 0.2)'
+                }
+            }}
+        >
+            <DialogTitle sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                bgcolor: 'rgba(255, 68, 68, 0.05)',
+                borderBottom: '1px solid rgba(255, 68, 68, 0.1)'
+            }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Warning sx={{ color: '#ff4444' }} />
+                    <Typography variant="h6" fontWeight={600}>
+                        {title}
+                    </Typography>
+                </Box>
+                <IconButton onClick={onClose} size="small">
+                    <Close />
+                </IconButton>
+            </DialogTitle>
+
+            <DialogContent sx={{ p: 3 }}>
+                <Box sx={{ textAlign: 'center', py: 2 }}>
+                    <Box sx={{
+                        width: 60,
+                        height: 60,
+                        borderRadius: '50%',
+                        bgcolor: 'rgba(255, 68, 68, 0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        mx: 'auto',
+                        mb: 2
+                    }}>
+                        <Delete sx={{ fontSize: 32, color: '#ff4444' }} />
+                    </Box>
+
+                    <Typography variant="body1" paragraph>
+                        {message}
+                    </Typography>
+
+                    {itemName && (
+                        <Box sx={{
+                            display: 'inline-flex',
+                            p: 1.5,
+                            bgcolor: 'rgba(0, 0, 0, 0.04)',
+                            borderRadius: 1,
+                            mb: 2
+                        }}>
+                            <Typography variant="body2" fontWeight={600} color="error">
+                                {itemName}
+                            </Typography>
+                        </Box>
+                    )}
+
+                    <Typography variant="body2" color="text.secondary">
+                        This action will permanently remove the item from your records.
+                    </Typography>
+                </Box>
+            </DialogContent>
+
+            <DialogActions sx={{ p: 3, pt: 0 }}>
+                <Button
+                    onClick={onClose}
+                    variant="outlined"
+                    disabled={loading}
+                    sx={{ borderRadius: '5px', }}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    onClick={onConfirm}
+                    variant="contained"
+                    color="error"
+                    startIcon={<Delete />}
+                    disabled={loading}
+                    sx={{ borderRadius: '5px', }}
+                >
+                    {loading ? 'Deleting...' : 'Delete'}
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
+
+
+
+
+
 

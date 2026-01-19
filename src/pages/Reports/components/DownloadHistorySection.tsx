@@ -18,7 +18,7 @@ import {
     Button
 } from "@mui/material";
 import { History, CloudDownload, FilterList } from "@mui/icons-material";
-import { DownloadHistory, FileFilterState } from './types';
+import { DownloadHistory, FileFilterState } from '../Types/types';
 import DownloadHistoryItem from './DownloadHistoryItem';
 
 interface DownloadHistorySectionProps {
@@ -65,7 +65,7 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
                 <Stack direction="row" alignItems="center" spacing={1}>
                     <History sx={{ color: "#0077ff" }} />
                     <Typography variant="subtitle1" fontWeight={600}>
-                        Download History
+                        Download History  
                     </Typography>
                     <Chip
                         label={`${downloadHistory.length} files`}

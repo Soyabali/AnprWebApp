@@ -1,5 +1,5 @@
 // components/MapPreview.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from "react";
 import {
     Box,
     Typography,
@@ -14,375 +14,257 @@ import {
     Select,
     MenuItem,
     Slider,
-    SelectChangeEvent
-} from '@mui/material';
+} from "@mui/material";
 import {
     Refresh,
     ZoomIn,
     ZoomOut,
     MyLocation,
     Layers,
-    Satellite,
-    Terrain,
-    Map as MapIcon
-} from '@mui/icons-material';
-import { MapConfiguration, MapLayer, Geofence } from '../types/maptypes';
+} from "@mui/icons-material";
+
+import {
+    GoogleMap,
+    LoadScript,
+    TrafficLayer,
+} from "@react-google-maps/api";
+
+import { MapContainer, TileLayer } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+
+import { MapConfiguration } from "../types/maptypes";
 
 interface MapPreviewProps {
     mapConfig: MapConfiguration;
-    layers: MapLayer[];
-    geofences: Geofence[];
+    onMapStyleChange: (style: MapConfiguration["map_style"]) => void;
 }
 
 const MapPreview: React.FC<MapPreviewProps> = ({
     mapConfig,
-    layers,
-    geofences
+    onMapStyleChange,
 }) => {
     const [zoom, setZoom] = useState(mapConfig.defaultZoom);
-    const [mapStyle, setMapStyle] = useState(mapConfig.mapStyle);
     const [isLoading, setIsLoading] = useState(true);
-    const [previewError, setPreviewError] = useState<string | null>(null);
 
     useEffect(() => {
-        // Simulate map loading
-        setIsLoading(true);
-        const timer = setTimeout(() => {
-            setIsLoading(false);
-            if (mapConfig.mapProvider === 'google' && !mapConfig.googleApiKey) {
-                setPreviewError('Google Maps API key is required. Please configure it in the Map Configuration tab.');
-            } else {
-                setPreviewError(null);
-            }
-        }, 1000);
-        
-        return () => clearTimeout(timer);
+        setZoom(mapConfig.defaultZoom);
+    }, [mapConfig.defaultZoom]);
+
+    useEffect(() => {
+        const t = setTimeout(() => setIsLoading(false), 600);
+        return () => clearTimeout(t);
     }, [mapConfig]);
 
-    const handleZoomIn = () => setZoom(prev => Math.min(prev + 1, 20));
-    const handleZoomOut = () => setZoom(prev => Math.max(prev - 1, 1));
+    const center = useMemo(
+        () => ({
+            lat: mapConfig.defaultCenter.lat,
+            lng: mapConfig.defaultCenter.lng,
+        }),
+        [mapConfig.defaultCenter]
+    );
+
+    const leafletTileUrl = useMemo(() => {
+        switch (mapConfig.map_style) {
+            case "satellite":
+                return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+            case "terrain":
+                return "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png";
+            case "dark":
+                return "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+            case "hybrid":
+                return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+            default:
+                return "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+        }
+    }, [mapConfig.map_style]);
+
     const handleReset = () => {
         setZoom(mapConfig.defaultZoom);
-        setMapStyle(mapConfig.mapStyle);
-    };
-
-    const getMapStyleName = (style: string) => {
-        switch (style) {
-            case 'roadmap': return 'Road Map';
-            case 'satellite': return 'Satellite';
-            case 'hybrid': return 'Hybrid';
-            case 'terrain': return 'Terrain';
-            default: return style;
-        }
-    };
-
-    const getMapStyleIcon = (style: string) => {
-        switch (style) {
-            case 'roadmap': return <MapIcon />;
-            case 'satellite': return <Satellite />;
-            case 'terrain': return <Terrain />;
-            default: return <Layers />;
-        }
+        onMapStyleChange(mapConfig.map_style);
     };
 
     return (
         <Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                <Typography variant="h6">
-                    Map Preview
-                </Typography>
-                
-                <Box sx={{ display: 'flex', gap: 2 }}>
-                    <Button
-                        variant="outlined"
-                        startIcon={<Refresh />}
-                        onClick={handleReset}
-                    >
-                        Reset View
-                    </Button>
-                </Box>
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    mb: 2,
+                }}
+            >
+                <Typography variant="h6">Map Preview</Typography>
+
+                <Button
+                    variant="outlined"
+                    startIcon={<Refresh />}
+                    onClick={handleReset}
+                    sx={{ borderRadius: '5px' }}
+                >
+                    Reset
+                </Button>
             </Box>
 
             <Grid container spacing={3}>
+                {/* MAP */}
                 <Grid size={{ xs: 12, md: 9 }}>
-                    <Paper 
-                        sx={{ 
-                            height: '500px', 
-                            position: 'relative',
-                            overflow: 'hidden',
-                            bgcolor: '#e0e0e0'
-                        }}
-                    >
+                    <Paper sx={{ height: 500, position: "relative" }}>
                         {isLoading ? (
-                            <Box sx={{ 
-                                display: 'flex', 
-                                flexDirection: 'column',
-                                alignItems: 'center', 
-                                justifyContent: 'center',
-                                height: '100%'
-                            }}>
-                                <CircularProgress size={60} />
-                                <Typography variant="body2" sx={{ mt: 2 }}>
-                                    Loading map preview...
+                            <Box
+                                sx={{
+                                    height: "100%",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    flexDirection: "column",
+                                }}
+                            >
+                                <CircularProgress />
+                                <Typography sx={{ mt: 2 }}>
+                                    Loading map preview…
                                 </Typography>
                             </Box>
-                        ) : previewError ? (
-                            <Box sx={{ 
-                                display: 'flex', 
-                                flexDirection: 'column',
-                                alignItems: 'center', 
-                                justifyContent: 'center',
-                                height: '100%',
-                                p: 3
-                            }}>
-                                <Alert severity="error" sx={{ width: '100%', mb: 2 }}>
-                                    {previewError}
-                                </Alert>
-                                <Button
-                                    variant="contained"
-                                    href="#map-configuration"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        // document.querySelector('[role="tab"][data-index="0"]')?.click();
-                                    }}
-                                >
-                                    Configure API Key
-                                </Button>
-                            </Box>
+                        ) : mapConfig.map_provider === "google" &&
+                            !mapConfig.api_key ? (
+                            <Alert severity="error" sx={{ m: 2 }}>
+                                Google Maps API key is required.
+                            </Alert>
                         ) : (
                             <>
-                                {/* Map Preview Content */}
-                                <Box sx={{ 
-                                    position: 'absolute', 
-                                    top: 0, 
-                                    left: 0, 
-                                    right: 0, 
-                                    bottom: 0,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center'
-                                }}>
-                                    <Box sx={{ 
-                                        bgcolor: 'white',
-                                        borderRadius: 2,
-                                        p: 4,
-                                        boxShadow: 3,
-                                        textAlign: 'center'
-                                    }}>
-                                        <MapIcon sx={{ fontSize: 80, color: 'primary.main', mb: 2 }} />
-                                        <Typography variant="h5" gutterBottom>
-                                            {mapConfig.mapProvider === 'google' ? 'Google Maps' : 'Leaflet Map'}
-                                        </Typography>
-                                        <Typography variant="body1" color="text.secondary" paragraph>
-                                            Interactive Map Preview
-                                        </Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            Zoom: {zoom} | Style: {getMapStyleName(mapStyle)}
-                                        </Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            Center: {mapConfig.defaultCenter.lat.toFixed(4)}, {mapConfig.defaultCenter.lng.toFixed(4)}
-                                        </Typography>
-                                    </Box>
-                                </Box>
-                                
-                                {/* Map Controls */}
-                                <Box sx={{ 
-                                    position: 'absolute', 
-                                    top: 16, 
-                                    right: 16,
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: 1
-                                }}>
-                                    <Paper sx={{ p: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                {/* GOOGLE MAP */}
+                                {mapConfig.map_provider === "google" && (
+                                    <LoadScript googleMapsApiKey={mapConfig.api_key || ""}>
+                                        <GoogleMap
+                                            mapContainerStyle={{
+                                                width: "100%",
+                                                height: "100%",
+                                            }}
+                                            center={center}
+                                            zoom={zoom}
+                                            mapTypeId={mapConfig.map_style}
+                                            options={{
+                                                fullscreenControl: false,
+                                                mapTypeControl: false,
+                                                streetViewControl: false,
+                                            }}
+                                        >
+                                            {mapConfig.features.traffic && <TrafficLayer />}
+                                        </GoogleMap>
+                                    </LoadScript>
+                                )}
+
+                                {/* LEAFLET MAP */}
+                                {mapConfig.map_provider === "leaflet" && (
+                                    <MapContainer
+                                        center={[center.lat, center.lng]}
+                                        zoom={zoom}
+                                        style={{ height: "100%", width: "100%" }}
+                                    >
+                                        <TileLayer url={leafletTileUrl} />
+                                    </MapContainer>
+                                )}
+
+                                {/* MAP CONTROLS */}
+                                <Box
+                                    sx={{
+                                        position: "absolute",
+                                        top: 16,
+                                        right: 16,
+                                        display: "flex",
+                                        flexDirection: "column",
+                                        gap: 1,
+                                    }}
+                                >
+                                    <Paper sx={{ p: 1 }}>
                                         <Button
-                                            variant="contained"
                                             size="small"
-                                            onClick={handleZoomIn}
+                                            onClick={() => setZoom((z) => Math.min(z + 1, 20))}
                                             startIcon={<ZoomIn />}
                                         >
                                             Zoom In
                                         </Button>
                                         <Button
-                                            variant="contained"
                                             size="small"
-                                            onClick={handleZoomOut}
+                                            onClick={() => setZoom((z) => Math.max(z - 1, 1))}
                                             startIcon={<ZoomOut />}
                                         >
                                             Zoom Out
                                         </Button>
-                                        <Button
-                                            variant="contained"
-                                            size="small"
-                                            startIcon={<MyLocation />}
-                                        >
-                                            My Location
+                                        <Button size="small" startIcon={<MyLocation />}>
+                                            Center
                                         </Button>
                                     </Paper>
                                 </Box>
-                                
-                                {/* Layer Indicators */}
-                                {/* <Box sx={{ position: 'absolute', bottom: 16, left: 16 }}>
-                                    <Paper sx={{ p: 2 }}>
-                                        <Typography variant="subtitle2" gutterBottom>
-                                            Active Layers:
-                                        </Typography>
-                                        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                                            {layers
-                                                .filter(layer => layer.visible)
-                                                .map(layer => (
-                                                    <Chip
-                                                        key={layer.id}
-                                                        label={layer.name}
-                                                        size="small"
-                                                        variant="outlined"
-                                                    />
-                                                ))}
-                                        </Box>
-                                    </Paper>
-                                </Box> */}
-                                
-                                {/* Geofence Indicators */}
-                                {/* {geofences.length > 0 && (
-                                    <Box sx={{ position: 'absolute', bottom: 16, right: 16 }}>
-                                        <Paper sx={{ p: 2 }}>
-                                            <Typography variant="subtitle2" gutterBottom>
-                                                Geofences: {geofences.length}
-                                            </Typography>
-                                            <Box sx={{ display: 'flex', gap: 1 }}>
-                                                {geofences.slice(0, 3).map(g => (
-                                                    <Box
-                                                        key={g.id}
-                                                        sx={{
-                                                            width: 20,
-                                                            height: 20,
-                                                            borderRadius: '50%',
-                                                            backgroundColor: g.color,
-                                                            border: '2px solid white',
-                                                            boxShadow: 1
-                                                        }}
-                                                        title={g.name}
-                                                    />
-                                                ))}
-                                                {geofences.length > 3 && (
-                                                    <Chip
-                                                        label={`+${geofences.length - 3}`}
-                                                        size="small"
-                                                    />
-                                                )}
-                                            </Box>
-                                        </Paper>
-                                    </Box>
-                                )} */}
                             </>
                         )}
                     </Paper>
                 </Grid>
-                
+
+                {/* SETTINGS */}
                 <Grid size={{ xs: 12, md: 3 }}>
-                    <Paper sx={{ p: 3, height: '500px', overflow: 'auto' }}>
-                        <Typography variant="h6" gutterBottom>
-                            Preview Settings
-                        </Typography>
-                        
-                        <Box sx={{ mb: 3 }}>
-                            <Typography gutterBottom>
-                                Map Style
-                            </Typography>
+                    <Paper sx={{ p: 2, height: 500, borderRadius: '5px', border: "1px solid #3BC1A8" }}>
+                        <Typography variant="h6">Preview Settings</Typography>
+
+                        <Box sx={{ mt: 2 }}>
                             <FormControl fullWidth size="small">
-                                <InputLabel>Style</InputLabel>
+                                <InputLabel>Map Style</InputLabel>
                                 <Select
-                                    value={mapStyle}
-                                    label="Style"
-                                    onChange={(e: SelectChangeEvent) => setMapStyle(e.target.value as any)}
+                                    value={mapConfig.map_style}
+                                    label="Map Style"
+                                    onChange={(e) =>
+                                        onMapStyleChange(
+                                            e.target.value as MapConfiguration["map_style"]
+                                        )
+                                    }
+                                    sx={{ borderRadius: '5px' }}
                                 >
-                                    <MenuItem value="roadmap">Road Map</MenuItem>
+                                    <MenuItem value="roadmap">Roadmap</MenuItem>
                                     <MenuItem value="satellite">Satellite</MenuItem>
                                     <MenuItem value="hybrid">Hybrid</MenuItem>
                                     <MenuItem value="terrain">Terrain</MenuItem>
+                                    {mapConfig.map_provider === 'leaflet' &&
+                                        <MenuItem value="dark">Dark</MenuItem>}
                                 </Select>
                             </FormControl>
                         </Box>
-                        
-                        <Box sx={{ mb: 3 }}>
-                            <Typography gutterBottom>
-                                Zoom Level: {zoom}
-                            </Typography>
+
+                        <Box sx={{ mt: 3 }}>
+                            <Typography gutterBottom>Zoom: {zoom}</Typography>
                             <Slider
-                                value={zoom}
-                                onChange={(_, value) => setZoom(value as number)}
                                 min={1}
                                 max={20}
-                                marks
+                                value={zoom}
+                                onChange={(_, v) => setZoom(v as number)}
                                 valueLabelDisplay="auto"
                             />
                         </Box>
-                        
-                        <Box sx={{ mb: 3 }}>
-                            <Typography gutterBottom>
-                                Map Features
-                            </Typography>
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+
+                        <Box sx={{ mt: 3 }}>
+                            <Typography gutterBottom>Features</Typography>
+                            {["traffic", "heatmaps", "geofencing"].map((f) => (
                                 <Chip
-                                    icon={mapConfig.enableTraffic ? <Layers /> : undefined}
-                                    label={`Traffic: ${mapConfig.enableTraffic ? 'On' : 'Off'}`}
-                                    color={mapConfig.enableTraffic ? 'primary' : 'default'}
-                                    variant="outlined"
+                                    key={f}
+                                    icon={<Layers />}
+                                    label={`${f}: ${mapConfig.features[f as keyof typeof mapConfig.features]
+                                        ? "On"
+                                        : "Off"
+                                        }`}
+                                    color={
+                                        mapConfig.features[f as keyof typeof mapConfig.features]
+                                            ? "primary"
+                                            : "default"
+                                    }
                                     size="small"
+                                    sx={{ mb: 1, ml: 1 }}
                                 />
-                                <Chip
-                                    icon={mapConfig.enableHeatmaps ? <Layers /> : undefined}
-                                    label={`Heatmaps: ${mapConfig.enableHeatmaps ? 'On' : 'Off'}`}
-                                    color={mapConfig.enableHeatmaps ? 'primary' : 'default'}
-                                    variant="outlined"
-                                    size="small"
-                                />
-                                <Chip
-                                    icon={mapConfig.enableGeofencing ? <Layers /> : undefined}
-                                    label={`Geofencing: ${mapConfig.enableGeofencing ? 'On' : 'Off'}`}
-                                    color={mapConfig.enableGeofencing ? 'primary' : 'default'}
-                                    variant="outlined"
-                                    size="small"
-                                />
-                            </Box>
+                            ))}
                         </Box>
-                        
-                        {/* <Box>
-                            <Typography gutterBottom>
-                                Active Layers ({layers.filter(l => l.visible).length})
-                            </Typography>
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, maxHeight: '200px', overflow: 'auto' }}>
-                                {layers
-                                    .filter(layer => layer.visible)
-                                    .map(layer => (
-                                        <Box
-                                            key={layer.id}
-                                            sx={{
-                                                display: 'flex',
-                                                justifyContent: 'space-between',
-                                                alignItems: 'center',
-                                                p: 1,
-                                                bgcolor: 'action.hover',
-                                                borderRadius: 1
-                                            }}
-                                        >
-                                            <Typography variant="body2">
-                                                {layer.name}
-                                            </Typography>
-                                            <Chip
-                                                label={`${Math.round(layer.opacity * 100)}%`}
-                                                size="small"
-                                            />
-                                        </Box>
-                                    ))}
-                            </Box>
-                        </Box> */}
                     </Paper>
                 </Grid>
             </Grid>
-            
-            <Alert severity="info" sx={{ mt: 3 }}>
-                This is a static preview. In production, this would show an actual interactive map using {mapConfig.mapProvider === 'google' ? 'Google Maps JavaScript API' : 'Leaflet.js'}.
+
+            <Alert severity="info" sx={{ mt: 2 }}>
+                This preview reflects the selected provider, style, zoom, and enabled
+                features.
             </Alert>
         </Box>
     );

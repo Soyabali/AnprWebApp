@@ -15,26 +15,25 @@ import {
     TableCell,
     TablePagination,
     IconButton,
-    Snackbar,
-    Alert,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Add } from "@mui/icons-material";
 import { useCallback, useEffect, useState } from "react";
-import { CreateUserPayload, NotificationState, User, UserFilterState } from "./Types/user";
+import { CreateUserPayload, User, UserFilterState, UsersListResponse } from "./Types/user";
 import TableHeader from "./components/TableHeader";
 import { INITIAL_USER_FILTERS } from "./data/userData";
-import { useFilteredUsers } from "./hooks/useUserFilters";
 import UserTableRow from "./components/UserTableRow";
 import { AddEditUserModal, UserDetailsModal, UserFiltersModal } from "../../../components/Modals";
 import { deleteApi, getApi, postApi, putApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
+import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
 
 
 const UserManagement = () => {
     const navigate = useNavigate()
     const [page, setPage] = useState<number>(0);
     const [rowsPerPage, setRowsPerPage] = useState<number>(10);
+    const [total, setTotal] = useState<number>(0);
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
     const [addEditModalOpen, setAddEditModalOpen] = useState<boolean>(false);
     const [userDetailsOpen, setUserDetailsOpen] = useState<boolean>(false);
@@ -42,23 +41,22 @@ const UserManagement = () => {
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<UserFilterState>(INITIAL_USER_FILTERS);
     const [userData, setUserData] = useState<User[]>([]);
-    // const [detailsModalOpen, setDetailsModalOpen] = useState<boolean>(false);
-    const [notification, setNotification] = useState<NotificationState>({
-        open: false,
-        message: '',
-        severity: 'success'
-    });
+
 
     const [loading, setLoading] = useState(false);
+    const [deleteloading, setDeleteLoading] = useState(false);
+    const [addloading, setAddLoading] = useState(false);
+    const [editloading, setEditLoading] = useState(false);
 
     const FetchUsers = async () => {
-        await getApi<{ data: User[] }>(endPoints.getallUserData, {
+        await getApi<UsersListResponse>(endPoints.getallUserData, {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Users!",
             additionalFunctions: [
                 (res) => {
                     setUserData(res.data);
+                    setTotal(res.pagination.total);
                 },
             ],
         });
@@ -67,67 +65,6 @@ const UserManagement = () => {
     useEffect(() => {
         FetchUsers();
     }, []);
-
-
-    const userRecords: User[] = userData;
-
-    // Custom hooks for optimized calculations
-    const filteredUser = useFilteredUsers(userRecords, appliedFilters);
-
-
-
-    const handleAddUser = useCallback(() => {
-        setSelectedUser(null);
-        setIsEditing(false);
-        setAddEditModalOpen(true);
-    }, []);
-
-
-    const handleExport = useCallback(() => {
-        alert("Export functionality would be implemented here");
-    }, []);
-
-
-    const handleOpenFilters = useCallback(() => {
-        setFiltersModalOpen(true);
-    }, []);
-
-
-
-    const handleViewDetails = useCallback((user: User) => {
-        setSelectedUser(user);
-        setUserDetailsOpen(true);
-    }, []);
-
-    const handleEditCamera = useCallback((user: User) => {
-        setSelectedUser(user);
-        setIsEditing(true);
-        setAddEditModalOpen(true);
-    }, []);
-
-
-
-    const handleDelete = useCallback(
-        async (id: number) => {
-            const res = await deleteApi(
-                endPoints.deleteUser(id),
-                {
-                    setLoading,
-                    useAuth: true,
-                    successMsg: "User deleted successfully",
-                    errorMsg: "Failed to delete user",
-                }
-            );
-
-            if (res !== null) {
-                FetchUsers();
-            }
-        },
-        []
-    );
-
-
-
 
 
     const handleChangePage = useCallback(
@@ -142,10 +79,58 @@ const UserManagement = () => {
         setPage(0);
     }, []);
 
-    const handleCloseNotification = useCallback(() => {
-        setNotification(prev => ({ ...prev, open: false }));
+
+    const handleOpenFilters = useCallback(() => {
+        setFiltersModalOpen(true);
     }, []);
 
+
+    const handleApplyFilters = useCallback((newFilters: UserFilterState) => {
+        setAppliedFilters(newFilters);
+        setPage(0);
+        setFiltersModalOpen(false);
+    }, []);
+
+
+
+    const handleAddUser = useCallback(() => {
+        setSelectedUser(null);
+        setIsEditing(false);
+        setAddEditModalOpen(true);
+    }, []);
+
+
+    const handleEditCamera = useCallback((user: User) => {
+        setSelectedUser(user);
+        setIsEditing(true);
+        setAddEditModalOpen(true);
+    }, []);
+
+    const handleViewDetails = useCallback((user: User) => {
+        setSelectedUser(user);
+        setUserDetailsOpen(true);
+    }, []);
+
+
+
+    const handleDelete = useCallback(
+        async (id: number) => {
+            const res = await deleteApi(
+                endPoints.deleteUser(id),
+                {
+                    setLoading: setDeleteLoading,
+                    useAuth: true,
+                    successMsg: "User deleted successfully",
+                    errorMsg: "Failed to delete user",
+                }
+            );
+
+            if (res !== null) {
+                FetchUsers();
+            }
+        },
+        []
+    );
 
 
     const handleSaveUser = useCallback(
@@ -156,7 +141,7 @@ const UserManagement = () => {
                     `${endPoints.editUser(selectedUser.id)}`,
                     payload,
                     {
-                        setLoading,
+                        setLoading: setEditLoading,
                         useAuth: true,
                         successMsg: "User updated successfully",
                         errorMsg: "Failed to update user",
@@ -177,7 +162,7 @@ const UserManagement = () => {
                     endPoints.createUser,
                     payload,
                     {
-                        setLoading,
+                        setLoading: setAddLoading,
                         useAuth: true,
                         successMsg: "User created successfully",
                         errorMsg: "Failed to create user",
@@ -188,7 +173,7 @@ const UserManagement = () => {
                     setUserData(prev => [...prev, newUser]);
                     FetchUsers();
                 }
-                
+
             }
 
             setAddEditModalOpen(false);
@@ -197,10 +182,11 @@ const UserManagement = () => {
     );
 
 
-    const handleApplyFilters = useCallback((newFilters: UserFilterState) => {
-        setAppliedFilters(newFilters);
-        setPage(0);
+    const handleExport = useCallback(() => {
+        alert("Export functionality would be implemented here");
     }, []);
+
+
 
     return (
         <DashboardLayout>
@@ -260,104 +246,99 @@ const UserManagement = () => {
                         onExport={handleExport}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
-                        filteredCount={filteredUser.length}
-                        totalCount={userRecords.length}
+                        filteredCount={userData.length}
+                        totalCount={userData.length}
                     />
 
                     {/* Table */}
-                    <TableContainer sx={{
-                        border: '1px solid rgba(0, 119, 255, 0.2)',
-                        '& .MuiTable-root': {
-                            borderCollapse: 'collapse',
-                        }
-                    }}>
-                        <Table sx={{ minWidth: 650 }} size="small">
-                            <TableHead sx={{
-                                background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
-                                '& .MuiTableCell-root': {
-                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                    '&:last-child': {
-                                        borderRight: 'none',
+                    {loading ?
+                        <CameraTableSkeleton rows={rowsPerPage} header={5} />
+                        :
+                        <TableContainer sx={{
+                            border: '1px solid rgba(0, 119, 255, 0.2)',
+                            '& .MuiTable-root': {
+                                borderCollapse: 'collapse',
+                            }
+                        }}>
+                            <Table sx={{ minWidth: 650 }} size="small">
+                                <TableHead sx={{
+                                    background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
+                                    '& .MuiTableCell-root': {
+                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                        '&:last-child': {
+                                            borderRight: 'none',
+                                        }
                                     }
-                                }
-                            }}>
-                                <TableRow>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
-                                    {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User ID</TableCell> */}
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User Name</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User Role</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User Created at</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody sx={{
-                                '& .MuiTableCell-root': {
-                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                    '&:last-child': {
-                                        borderRight: 'none',
-                                    }
-                                }
-                            }}>
-                                {loading ? (
+                                }}>
                                     <TableRow>
-                                        <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
-                                            <Typography variant="body1">Loading users...</Typography>
-                                        </TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
+                                        {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User ID</TableCell> */}
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User Name</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User Role</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User Created at</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
                                     </TableRow>
-                                ) :
-                                    filteredUser.length > 0 ? (
-                                        filteredUser
-                                            .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                                            .map((user, index) => (
-                                                <UserTableRow
-                                                    key={user.id}
-                                                    index={index}
-                                                    page={page}
-                                                    rowsPerPage={rowsPerPage}
-                                                    user={user}
-                                                    onViewDetails={handleViewDetails}
-                                                    onEditUser={handleEditCamera}
-                                                    onDelete={handleDelete}
-                                                />
-                                            ))
-                                    ) : (
-                                        <TableRow>
-                                            <TableCell
-                                                colSpan={9}
-                                                align="center"
-                                                sx={{
-                                                    py: 6,
-                                                    borderRight: "none",
-                                                }}
-                                            >
-                                                <Box
+                                </TableHead>
+                                <TableBody sx={{
+                                    '& .MuiTableCell-root': {
+                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                        '&:last-child': {
+                                            borderRight: 'none',
+                                        }
+                                    }
+                                }}>
+                                    {userData.length > 0 ? (
+                                            userData.map((user, index) => (
+                                                    <UserTableRow
+                                                        key={user.id}
+                                                        index={index}
+                                                        page={page}
+                                                        rowsPerPage={rowsPerPage}
+                                                        user={user}
+                                                        onViewDetails={handleViewDetails}
+                                                        onEditUser={handleEditCamera}
+                                                        onDelete={handleDelete}
+                                                    />
+                                                ))
+                                        ) : (
+                                            <TableRow>
+                                                <TableCell
+                                                    colSpan={9}
+                                                    align="center"
                                                     sx={{
-                                                        display: "flex",
-                                                        flexDirection: "column",
-                                                        alignItems: "center",
-                                                        gap: 1,
-                                                        color: "text.secondary",
+                                                        py: 6,
+                                                        borderRight: "none",
                                                     }}
                                                 >
-                                                    <Typography variant="h6" fontWeight={600}>
-                                                        No records found
-                                                    </Typography>
-                                                    <Typography variant="body2">
-                                                        Try adjusting your filters or search keywords.
-                                                    </Typography>
-                                                </Box>
-                                            </TableCell>
-                                        </TableRow>
-                                    )}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
+                                                    <Box
+                                                        sx={{
+                                                            display: "flex",
+                                                            flexDirection: "column",
+                                                            alignItems: "center",
+                                                            gap: 1,
+                                                            color: "text.secondary",
+                                                        }}
+                                                    >
+                                                        <Typography variant="h6" fontWeight={600}>
+                                                            No records found
+                                                        </Typography>
+                                                        <Typography variant="body2">
+                                                            Try adjusting your filters or search keywords.
+                                                        </Typography>
+                                                    </Box>
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    }
 
                     {/* Pagination */}
                     <TablePagination
                         rowsPerPageOptions={[10, 15, 20]}
                         component="div"
-                        count={filteredUser.length}
+                        count={total}
                         rowsPerPage={rowsPerPage}
                         page={page}
                         onPageChange={handleChangePage}
@@ -374,7 +355,7 @@ const UserManagement = () => {
                         alignItems: "center"
                     }}>
                         <Typography variant="caption" color="text.secondary">
-                            Showing {Math.min(rowsPerPage, filteredUser.length - page * rowsPerPage)} of {filteredUser.length} users
+                            Showing {Math.min(rowsPerPage, userData.length - page * rowsPerPage)} of {userData.length} users
                         </Typography>
                     </Box>
                 </Card>
@@ -402,22 +383,6 @@ const UserManagement = () => {
                 onApplyFilters={handleApplyFilters}
                 initialFilters={appliedFilters}
             />
-
-            {/* Notification Snackbar */}
-            <Snackbar
-                open={notification.open}
-                autoHideDuration={4000}
-                onClose={handleCloseNotification}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            >
-                <Alert
-                    onClose={handleCloseNotification}
-                    severity={notification.severity}
-                    sx={{ width: '100%' }}
-                >
-                    {notification.message}
-                </Alert>
-            </Snackbar>
         </DashboardLayout>
     );
 };

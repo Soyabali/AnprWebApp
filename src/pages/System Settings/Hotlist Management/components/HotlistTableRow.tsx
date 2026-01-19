@@ -16,17 +16,20 @@ import {
     NotificationsActive,
     NotificationsOff,
 } from "@mui/icons-material";
-import { HotlistVehicle } from "../Types/hotlist";
 import { STATUS_OPTIONS } from "../data/hotlistData";
+import { HotlistVehicleRecord } from "../Types/hotlist";
+import { useState } from "react";
+import { DeleteConfirmationModal } from "../../../../components/Modals";
 
 interface HotlistTableRowProps {
     index: number;
     page: number;
     rowsPerPage: number;
-    vehicle: HotlistVehicle;
-    onViewDetails: (vehicle: HotlistVehicle) => void;
-    onEditVehicle: (vehicle: HotlistVehicle) => void;
-    onDelete: (id: number) => void;
+    vehicle: HotlistVehicleRecord;
+    onViewDetails: (vehicle: HotlistVehicleRecord) => void;
+    onEditVehicle: (vehicle: HotlistVehicleRecord) => void;
+    onToggle: (id: string, enabled: boolean) => void;
+    onDelete: (id: string) => void;
 }
 
 const HotlistTableRow = ({
@@ -37,8 +40,13 @@ const HotlistTableRow = ({
     onViewDetails,
     onEditVehicle,
     onDelete,
+    onToggle,
 }: HotlistTableRowProps) => {
+
+
     const serialNumber = page * rowsPerPage + index + 1;
+    const [deleteModalOpen, setDeleteModalOpen] = useState<boolean>(false);
+    const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
 
     const getStatusInfo = (status: string) => {
@@ -47,146 +55,164 @@ const HotlistTableRow = ({
 
     const statusInfo = getStatusInfo(vehicle.status);
 
-    const formatDate = (dateString: string | null) => {
-        if (!dateString) return 'No expiry';
-        return new Date(dateString).toLocaleDateString();
+
+
+    const handleDeleteClick = () => {
+        setDeleteModalOpen(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        setIsDeleting(true);
+        try {
+            await onDelete(vehicle.id);
+        } finally {
+            setIsDeleting(false);
+            setDeleteModalOpen(false);
+        }
+    };
+
+    const handleCloseDeleteModal = () => {
+        if (!isDeleting) {
+            setDeleteModalOpen(false);
+        }
     };
 
     return (
-        <TableRow
-            hover
-            sx={{
-                '&:hover': {
-                    backgroundColor: 'rgba(0, 119, 255, 0.02)'
-                }
-            }}
-        >
-            <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                {serialNumber}
-            </TableCell>
+        <>
+            <DeleteConfirmationModal
+                open={deleteModalOpen}
+                onClose={handleCloseDeleteModal}
+                onConfirm={handleConfirmDelete}
+                title="Delete Camera"
+                message="Are you sure you want to delete this camera?"
+                itemName={vehicle.id}
+                loading={isDeleting}
+            />
+            <TableRow
+                hover
+                sx={{
+                    '&:hover': {
+                        backgroundColor: 'rgba(0, 119, 255, 0.02)'
+                    }
+                }}
+            >
+                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                    {serialNumber}
+                </TableCell>
 
-            <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                UP 80 HW 4424
-            </TableCell>
-
-
-            <TableCell sx={{ p: 1.5 }}>
-                <Box>
-                    <Typography variant="body2" noWrap>
-                        {vehicle.vehicle_type}
-                    </Typography>
-                </Box>
-            </TableCell>
-
-            <TableCell sx={{ p: 1.5 }}>
-                <Box>
-                    <Typography variant="body2" noWrap>
-                        {vehicle.last_seen}
-                    </Typography>
-                </Box>
-            </TableCell>
-
-            <TableCell sx={{ p: 1.5 }}>
-                <Box>
-                    <Typography variant="body2" noWrap>
-                        {vehicle.last_seen_location}
-                    </Typography>
-                </Box>
-            </TableCell>
-
-            <TableCell sx={{ p: 1.5 }}>
-                <Box>
-                    <Typography variant="body2" noWrap>
-                        {vehicle.reason}
-                    </Typography>
-                </Box>
-            </TableCell>
-
-            <TableCell sx={{ p: 1.5 }}>
-                <Typography variant="body2">
-                    {formatDate(vehicle.added_date)}
-                </Typography>
-            </TableCell>
-            <TableCell sx={{ p: 1.5 }}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                    <Chip
-                        label={statusInfo.label}
-                        size="small"
-                        sx={{
-                            background: `${statusInfo.color}20`,
-                            color: statusInfo.color,
-                            fontWeight: 600,
-                            border: `1px solid ${statusInfo.color}40`,
-                        }}
-                    />
-                </Box>
-            </TableCell>
+                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                    {vehicle.registration_number}
+                </TableCell>
 
 
+                <TableCell sx={{ p: 1.5 }}>
+                    <Box>
+                        <Typography variant="body2" noWrap>
+                            {vehicle.vehicle_type}
+                        </Typography>
+                    </Box>
+                </TableCell>
 
-            <TableCell sx={{ p: 1.5 }}>
-                <Typography variant="body2" align="center">
-                    {vehicle.detection_count}
-                </Typography>
-            </TableCell>
+                <TableCell sx={{ p: 1.5 }}>
+                    {vehicle.last_seen || '-'}
+                </TableCell>
 
-            <TableCell align="center" sx={{ p: 1.5 }}>
-                <Box sx={{ display: "flex", justifyContent: "center", gap: 0.5 }}>
-                    <Tooltip title="View Details">
-                        <IconButton
+                <TableCell sx={{ p: 1.5 }}>
+                    {vehicle.last_seen_location || '-'}
+                </TableCell>
+
+                <TableCell sx={{ p: 1.5 }}>
+                    <Box>
+                        <Typography variant="body2" noWrap>
+                            {vehicle.reason}
+                        </Typography>
+                    </Box>
+                </TableCell>
+
+                <TableCell sx={{ p: 1.5 }}>
+                    {vehicle.added_date}
+                </TableCell>
+                <TableCell sx={{ p: 1.5 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                        <Chip
+                            label={statusInfo.label}
                             size="small"
-                            onClick={() => onViewDetails(vehicle)}
                             sx={{
-                                color: "#0077ff",
-                                "&:hover": { background: "rgba(0, 119, 255, 0.1)" },
+                                background: `${statusInfo.color}20`,
+                                color: statusInfo.color,
+                                fontWeight: 600,
+                                border: `1px solid ${statusInfo.color}40`,
                             }}
-                        >
-                            <Visibility fontSize="small" />
-                        </IconButton>
-                    </Tooltip>
+                        />
+                    </Box>
+                </TableCell>
+                <TableCell sx={{ p: 1.5 }}>
+                    <Typography variant="body2" align="center">
+                        {vehicle.detections_count}
+                    </Typography>
+                </TableCell>
 
-                    <Tooltip title="Edit Vehicle">
-                        <IconButton
-                            size="small"
-                            onClick={() => onEditVehicle(vehicle)}
-                        >
-                            <Edit fontSize="small" />
-                        </IconButton>
-                    </Tooltip>
+                <TableCell align="center" sx={{ p: 1.5 }}>
+                    <Box sx={{ display: "flex", justifyContent: "center", gap: 0.5 }}>
+                        <Tooltip title="View Details">
+                            <IconButton
+                                size="small"
+                                onClick={() => onViewDetails(vehicle)}
+                                sx={{
+                                    color: "#0077ff",
+                                    "&:hover": { background: "rgba(0, 119, 255, 0.1)" },
+                                }}
+                            >
+                                <Visibility fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
 
-                    <Tooltip title={vehicle.is_alert_enabled ? "Alerts Enabled" : "Alerts Disabled"}>
-                        <IconButton
-                            size="small"
-                            sx={{
-                                color: vehicle.is_alert_enabled ? "#4caf50" : "#9e9e9e",
-                                "&:hover": { background: "rgba(0, 0, 0, 0.04)" },
-                            }}
-                        >
-                            {vehicle.is_alert_enabled ? (
-                                <NotificationsActive fontSize="small" />
-                            ) : (
-                                <NotificationsOff fontSize="small" />
-                            )}
-                        </IconButton>
-                    </Tooltip>
+                        <Tooltip title="Edit Vehicle">
+                            <IconButton
+                                size="small"
+                                onClick={() => onEditVehicle(vehicle)}
+                            >
+                                <Edit fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
 
-                    <Tooltip title="Delete">
-                        <IconButton
-                            size="small"
-                            onClick={() => onDelete(vehicle.id)}
-                            color="error"
-                            sx={{
-                                '&:hover': {
-                                    backgroundColor: 'rgba(255, 68, 68, 0.1)'
+                        <Tooltip title={vehicle.alert_enabled ? "Alerts Enabled" : "Alerts Disabled"}>
+                            <IconButton
+                                size="small"
+                                sx={{
+                                    color: vehicle.alert_enabled ? "#4caf50" : "#9e9e9e",
+                                    "&:hover": { background: "rgba(0, 0, 0, 0.04)" },
+                                }}
+                                onClick={() =>
+                                    onToggle(vehicle.id, !vehicle.alert_enabled)
                                 }
-                            }}
-                        >
-                            <Delete fontSize="small" />
-                        </IconButton>
-                    </Tooltip>
-                </Box>
-            </TableCell>
-        </TableRow>
+                            >
+                                {vehicle.alert_enabled ? (
+                                    <NotificationsActive fontSize="small" />
+                                ) : (
+                                    <NotificationsOff fontSize="small" />
+                                )}
+                            </IconButton>
+                        </Tooltip>
+
+                        <Tooltip title="Delete">
+                            <IconButton
+                                size="small"
+                                onClick={handleDeleteClick}
+                                color="error"
+                                sx={{
+                                    '&:hover': {
+                                        backgroundColor: 'rgba(255, 68, 68, 0.1)'
+                                    }
+                                }}
+                            >
+                                <Delete fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                </TableCell>
+            </TableRow>
+        </>
     );
 };
 

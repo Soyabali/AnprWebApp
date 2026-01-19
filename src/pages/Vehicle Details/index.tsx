@@ -1,6 +1,6 @@
 /** @format */
 
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import {
     Box,
@@ -25,68 +25,112 @@ import VehicleCounts from './components/VehicleCounts'
 import VehicleDetailsLeft from './components/VehicleDetailsLeft'
 import TableHeader from './components/TableHeader';
 import VehicleDetailsRow from './components/VehicleDetailsRow';
-import { VehicleFiltersModal } from '../../components/Modals/index';
+import { RegistrationNumberUpdate, VehicleFiltersModal } from '../../components/Modals/index';
 
 
 // Hooks
-import { useFilteredRecords, useUniqueValues } from './hooks/useQueryFilters';
 
 // Types & Data
-import { Vehicledetailstype, VehicleFilterState } from './types/vehicleDetailsType';
-import { SAMPLE_QUERY_RECORDS, INITIAL_FILTER_STATE } from './constants/vehicleDetails';
+import { DetectionApiResponse, DetectionSummary, UpdateRegistrationPayload, VehicledetailsRecords, VehicleFilterState } from './types/vehicleDetailsType';
+import { INITIAL_FILTER_STATE } from './constants/vehicleDetails';
 import { useCallback, useEffect, useState } from 'react';
+import { getApi, putApi } from '../../Repository/Api';
+import endPoints from '../../Repository/apiConfig';
+import { StatCardItem } from '../Dashboard/type/dashboard';
 
-const monitoringCount = [
-    {
-        label: "Today",
-        value: "5",
-        gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
-        description: "Captured today",
-    },
-    {
-        label: "This Week",
-        value: "30",
-        gradient: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
-        description: "Captured this week",
-    },
-    {
-        label: "This Month",
-        value: "100",
-        gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
-        description: "Captured this month",
-    },
-    {
-        label: "This Year",
-        value: "1000",
-        gradient: "linear-gradient(135deg, #ff4081 0%, #ff6b6b 100%)",
-        description: "Captured this year",
-    },
-    {
-        label: "Total Records",
-        value: "1050",
-        gradient: "linear-gradient(135deg, #009688 0%, #4db6ac 100%)",
-        description: "All-time captured count",
-    },
-];
+const mapCountSummaryToStats = (
+    summary: DetectionSummary
+): StatCardItem[] => {
+    return [
+        {
+            label: "Today",
+            value: summary.today,
+            gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+            description: "Captured today",
+        },
+        {
+            label: "This Week",
+            value: summary.this_week,
+            gradient: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
+            description: "Captured this week",
+        },
+        {
+            label: "This Month",
+            value: summary.this_month,
+            gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
+            description: "Captured this month",
+        },
+        {
+            label: "This Year",
+            value: summary.this_year,
+            gradient: "linear-gradient(135deg, #ff4081 0%, #ff6b6b 100%)",
+            description: "Captured this year",
+        },
+        {
+            label: "Total Records",
+            value: summary.total_records,
+            gradient: "linear-gradient(135deg, #009688 0%, #4db6ac 100%)",
+            description: "All-time captured count",
+        },
+    ];
+};
 
 const Vehicledetails = () => {
     const navigate = useNavigate()
+    const { id } = useParams()
 
 
     // State
     const [page, setPage] = useState<number>(0);
     const [rowsPerPage, setRowsPerPage] = useState<number>(10);
+    const [total, setTotal] = useState<number>(0);
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<VehicleFilterState>(INITIAL_FILTER_STATE);
+    const [currentDetection, setCurrentDetection] = useState<VehicledetailsRecords | null>(null);
+    const [monitoringData, setMonitoringData] = useState<VehicledetailsRecords[]>([]);
+    const [stats, setStats] = useState<StatCardItem[]>([]);
+    const [loading, setLoading] = useState(false);
 
-    // Data
-    const queryRecords: Vehicledetailstype[] = SAMPLE_QUERY_RECORDS.map(record => ({
-        ...record,
-    }));
+    const [EditingModal, setEditingModal] = useState(false);
 
-    // Hooks
-    const filteredRecords = useFilteredRecords(queryRecords, appliedFilters);
-    const uniqueValues = useUniqueValues(queryRecords);
+
+    const fetchMonitoring = async (id: any) => {
+        if (!id) return;
+        await getApi<DetectionApiResponse>(
+            endPoints.getVehicleDetailsData(
+                {
+                    search: appliedFilters.searchTerm,
+                    duration: appliedFilters.durationFilter,
+                    from_date: appliedFilters.fromDateFilter ?? undefined,
+                    to_date: appliedFilters.toDateFilter ?? undefined,
+                    location_name: appliedFilters.locationFilter,
+                    site_name: appliedFilters.siteFilter,
+                    camera_id: appliedFilters.cameraFilter,
+                },
+                id
+            ),
+            {
+                setLoading,
+                useAuth: true,
+                errorMsg: "Failed to fetch vehicle data!",
+                additionalFunctions: [
+                    (res) => {
+                        setCurrentDetection(res.data.detection_records.records[0] ?? null);
+                        setMonitoringData(res.data.detection_records.records);
+                        setStats(mapCountSummaryToStats(res.data.detection_summary));
+                        setTotal(res.data?.detection_summary?.total_records ?? 0);
+                    },
+
+                ],
+            }
+        );
+    };
+
+    useEffect(() => {
+        fetchMonitoring(id);
+    }, [page, rowsPerPage, appliedFilters, id]);
+
+
 
     // Event Handlers
     const handleChangePage = useCallback(
@@ -110,10 +154,49 @@ const Vehicledetails = () => {
         setPage(0); // Reset to first page when filters change
     }, []);
 
-    // Reset page when filters change
     useEffect(() => {
         setPage(0);
     }, [appliedFilters]);
+
+
+    const handleUpdateRegistrationNumber = useCallback(
+        async (payload: Partial<UpdateRegistrationPayload>) => {
+            if (!currentDetection) return;
+
+            const updatedRecord = await putApi<VehicledetailsRecords>(
+                endPoints.Updateregistrationnumber(currentDetection.registration_number),
+                payload,
+                {
+                    setLoading,
+                    useAuth: true,
+                    successMsg: "Vehicle number updated successfully",
+                    errorMsg: "Failed to update vehicle number",
+                }
+            );
+
+            if (updatedRecord) {
+                setEditingModal(false);
+
+                const timeoutId = setTimeout(() => {
+                    navigate(
+                        `/vehicle-details/${payload.new_plate_text}`,
+                        { replace: true }
+                    );
+                    fetchMonitoring(payload.new_plate_text);
+                }, 2000);
+
+                // 🧹 optional cleanup if component unmounts
+                return () => clearTimeout(timeoutId);
+            }
+        },
+        [currentDetection, navigate]
+    );
+
+
+
+    const start = page * rowsPerPage + 1;
+    const end = Math.min(start + monitoringData?.length - 1, total);
+
 
 
     return (
@@ -133,8 +216,9 @@ const Vehicledetails = () => {
                     </IconButton>
                     <Box>
                         <Typography variant="h5" fontWeight={700}>
-                            Vehicle Details   <Chip
-                                label="MH 46 X 9996"
+                            Vehicle Details
+                            <Chip
+                                label={id}
                                 size="small"
                                 color="primary"
                                 sx={{
@@ -142,34 +226,38 @@ const Vehicledetails = () => {
                                     fontWeight: 600,
                                     fontSize: '1rem',
                                     height: 30,
-                                    borderRadius: 0
+                                    borderRadius: 0,
+                                    letterSpacing: 2
                                 }}
                             />
                         </Typography>
                     </Box>
                 </Box>
                 <Box sx={{ mt: 2 }}>
-                    <VehicleCounts data={monitoringCount} />
+                    <VehicleCounts data={stats} />
                 </Box>
 
                 <Grid container spacing={1} alignItems="stretch" sx={{ mt: 2 }} >
-                    <Grid size={{ xs: 12, lg: 6 }}  >
-                        <VehicleDetailsLeft />
+                    <Grid size={{ xs: 12, lg: 5 }}  >
+                        <VehicleDetailsLeft
+                            currentDetection={currentDetection}
+                            loading={loading}
+                            openModal={() => setEditingModal(true)}
+                        />
                     </Grid>
 
-                    <Grid size={{ xs: 12, lg: 6 }}>
+                    <Grid size={{ xs: 12, lg: 7 }}>
                         <Card sx={{
                             borderRadius: 0,
                             border: "1px solid rgba(0, 119, 255, 0.1)",
                             boxShadow: "0 4px 12px rgba(0, 119, 255, 0.05)",
                             overflow: "hidden"
                         }}>
-                            {/* Table Header with Filter Button */}
                             <TableHeader
                                 onOpenFilters={handleOpenFilters}
                                 appliedFilters={appliedFilters}
-                                filteredCount={filteredRecords.length}
-                                totalCount={queryRecords.length}
+                                filteredCount={monitoringData.length}
+                                totalCount={monitoringData.length}
                             />
 
                             {/* Table */}
@@ -210,9 +298,8 @@ const Vehicledetails = () => {
                                             },
                                         }}
                                     >
-                                        {filteredRecords.length > 0 ? (
-                                            filteredRecords
-                                                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                                        {monitoringData.length > 0 ? (
+                                            monitoringData
                                                 .map((record, index) => (
                                                     <VehicleDetailsRow
                                                         key={record.id}
@@ -220,12 +307,14 @@ const Vehicledetails = () => {
                                                         index={index}
                                                         page={page}
                                                         rowsPerPage={rowsPerPage}
+                                                        selected={currentDetection?.id === record.id}
+                                                        onSelect={() => setCurrentDetection(record)}
                                                     />
                                                 ))
                                         ) : (
                                             <TableRow>
                                                 <TableCell
-                                                    colSpan={8} // ⚠️ set this to TOTAL NUMBER OF COLUMNS
+                                                    colSpan={6}
                                                     align="center"
                                                     sx={{
                                                         py: 6,
@@ -259,15 +348,15 @@ const Vehicledetails = () => {
                             {/* Pagination */}
                             <Grid container spacing={2} alignItems="center" sx={{ p: 1 }}>
                                 <Grid size={{ xs: 12, md: 6 }}>
-                                    <Typography variant="body2" color="text.secondary" align="left">
-                                        Last updated: Today at 15:45 IST
+                                    <Typography variant="caption" color="text.secondary">
+                                        Showing {monitoringData?.length === 0 ? 0 : start}–{end} of {total} records
                                     </Typography>
                                 </Grid>
                                 <Grid size={{ xs: 12, md: 6 }}>
                                     <TablePagination
                                         rowsPerPageOptions={[10, 25, 50]}
                                         component="div"
-                                        count={filteredRecords.length}
+                                        count={monitoringData.length}
                                         rowsPerPage={rowsPerPage}
                                         page={page}
                                         onPageChange={handleChangePage}
@@ -289,8 +378,12 @@ const Vehicledetails = () => {
                 onClose={() => setFiltersModalOpen(false)}
                 onApplyFilters={handleApplyFilters}
                 initialFilters={appliedFilters}
-                uniqueSites={uniqueValues.sites}
-                uniqueLocations={uniqueValues.locations}
+            />
+            <RegistrationNumberUpdate
+                open={EditingModal}
+                onClose={() => setEditingModal(false)}
+                onSave={handleUpdateRegistrationNumber}
+                vehicle={currentDetection}
             />
         </DashboardLayout>
     );

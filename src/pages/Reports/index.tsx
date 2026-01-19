@@ -3,64 +3,68 @@
 import { useState, useCallback } from "react";
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import { Box, Grid, Typography, Snackbar, Alert } from "@mui/material";
-import FiltersSection from './FiltersSection';
-import DownloadHistorySection from './DownloadHistorySection';
-import { downloadFilteredRecords, useActiveFiltersCount, useFilteredRecords } from './useFilters';
-import { FilterState, DownloadHistory, NotificationState, FileFilterState } from './types';
-import { SAMPLE_REPORT_RECORDS, INITIAL_DOWNLOAD_HISTORY } from './sampleData';
-import { INITIAL_FILTER_STATE } from "./constants";
+import FiltersSection from './components/FiltersSection';
+import DownloadHistorySection from './components/DownloadHistorySection';
+import { downloadFilteredRecords } from './constants/useFilters';
+import { FilterState, DownloadHistory, FileFilterState, ReportFormData, FilterPreviewResponse } from './Types/types';
+import { INITIAL_DOWNLOAD_HISTORY } from './constants/sampleData';
 import { DonwloadFiltersModal } from "../../components/Modals";
+import { INITIAL_FILTER_STATE } from "./constants/constants";
+import { postApi } from "../../Repository/Api";
+import endPoints from "../../Repository/apiConfig";
 
 const ReportsPage = () => {
     const [showExportButtons, setShowExportButtons] = useState<boolean>(false);
     const [downloadHistory, setDownloadHistory] = useState<DownloadHistory[]>(INITIAL_DOWNLOAD_HISTORY);
-    
-    const [filters, setFilters] = useState<FilterState>({
-        searchTerm: "",
-        startDate: "",
-        endDate: "",
-        vehicleType: "all",
-        siteFilter: "all",
-        cameraFilter: "all",
-    });
+    const [appliedFilters, setAppliedFilters] = useState<FilterState>(INITIAL_FILTER_STATE);
+    const [data, setData] = useState<FilterPreviewResponse>()
+
+    const [loading, setLoading] = useState(false);
+    const [filters, setFilters] = useState<FilterState>(appliedFilters);
 
 
-    const [appliedFilters, setAppliedFilters] = useState<FilterState>({ ...filters });
-    const [notification, setNotification] = useState<NotificationState>({
-        open: false,
-        message: '',
-        severity: 'success'
-    });
+    const handleSaveCamera = useCallback(
+        async (payload: Partial<ReportFormData>) => {
+            await postApi<FilterPreviewResponse>(
+                endPoints.reportPreview,
+                payload,
+                {
+                    setLoading,
+                    useAuth: true,
+                    successMsg: "Filters applied successfully",
+                    errorMsg: "Failed to applied filters",
+                    additionalFunctions: [
+                        (res) => {
+                            setData(res);
+                        },
+                    ],
 
-    const uniqueSites = Array.from(new Set(SAMPLE_REPORT_RECORDS.map(record => record.siteName)));
-    const uniqueCameras = Array.from(new Set(SAMPLE_REPORT_RECORDS.map(record => record.cameraLocation)));
-
-    // Use custom hooks for optimized calculations
-    const filteredRecords = useFilteredRecords(SAMPLE_REPORT_RECORDS, appliedFilters);
-    const activeFiltersCount = useActiveFiltersCount(appliedFilters);
-
+                }
+            );
+        },
+        []
+    );
 
 
 
-
-    const handleFilterChange = useCallback((key: keyof FilterState, value: string) => {
+    const handleFilterChange = (key: keyof FilterState, value: string) => {
         setFilters(prev => ({ ...prev, [key]: value }));
-    }, []);
+    };
 
-    const handleResetFilters = useCallback(() => {
-        const resetFilters: FilterState = {
-            searchTerm: "",
-            startDate: "",
-            endDate: "",
-            vehicleType: "all",
-            siteFilter: "all",
-            cameraFilter: "all",
-        };
+    // const handleResetFilters = useCallback(() => {
+    //     const resetFilters: FilterState = {
+    //         searchTerm: "",
+    //         startDate: "",
+    //         endDate: "",
+    //         vehicleType: "all",
+    //         siteFilter: "all",
+    //         cameraFilter: "all",
+    //     };
 
-        setFilters(resetFilters);
-        setAppliedFilters(resetFilters);
-        setShowExportButtons(false);
-    }, []);
+    //     setFilters(resetFilters);
+    //     setAppliedFilters(resetFilters);
+    //     setShowExportButtons(false);
+    // }, []);
 
     const handleApplyFilters = useCallback(() => {
         setAppliedFilters(filters);
@@ -68,26 +72,23 @@ const ReportsPage = () => {
     }, [filters]);
 
 
-    const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
-    const [appliedFilters1, setAppliedFilters1] = useState<FileFilterState>(INITIAL_FILTER_STATE);
+    // const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
+    // const [appliedFilters1, setAppliedFilters1] = useState<FileFilterState>(INITIAL_FILTER_STATE);
+    // const fileRecords: DownloadHistory[] = INITIAL_DOWNLOAD_HISTORY.map(record => ({
+    //     ...record,
+    // }));
 
-    // Data
-    const fileRecords: DownloadHistory[] = INITIAL_DOWNLOAD_HISTORY.map(record => ({
-        ...record,
-    }));
-
-    // Hooks
-    const filteredfileRecords = downloadFilteredRecords(fileRecords, appliedFilters1);
+    // const filteredfileRecords = downloadFilteredRecords(fileRecords, appliedFilters1);
 
 
 
-    const handleOpenFilters = useCallback(() => {
-        setFiltersModalOpen(true);
-    }, []);
+    // const handleOpenFilters = useCallback(() => {
+    //     setFiltersModalOpen(true);
+    // }, []);
 
-    const handleApplydownloadFilters = useCallback((newFilters: FileFilterState) => {
-        setAppliedFilters1(newFilters);
-    }, []);
+    // const handleApplydownloadFilters = useCallback((newFilters: FileFilterState) => {
+    //     setAppliedFilters1(newFilters);
+    // }, []);
 
 
 
@@ -115,7 +116,7 @@ const ReportsPage = () => {
                 }`,
             fileType,
             filtersApplied: activeFilters,
-            recordCount: filteredRecords.length,
+            recordCount: data?.record_count ?? 0,
             generatedAt: new Date(),
             status: 'Processing',
             progress: 0
@@ -144,22 +145,16 @@ const ReportsPage = () => {
                         item.id === newDownload.id
                             ? {
                                 ...item,
-                                size: `${(filteredRecords.length * 0.002).toFixed(1)} MB`,
+                                size: `${(data?.record_count ?? 0 * 0.002).toFixed(1)} MB`,
                                 downloadUrl: '#',
                                 status: 'Completed'
                             }
                             : item
                     ));
                 }, 500);
-
-                setNotification({
-                    open: true,
-                    message: `${fileType} report generated successfully!`,
-                    severity: 'success'
-                });
             }
         }, 200);
-    }, [appliedFilters, filteredRecords.length]);
+    }, [appliedFilters, data]);
 
     const handleExportExcel = useCallback(() => simulateFileGeneration('Excel'), [simulateFileGeneration]);
     const handleExportPDF = useCallback(() => simulateFileGeneration('PDF'), [simulateFileGeneration]);
@@ -167,11 +162,6 @@ const ReportsPage = () => {
 
     const handleDownload = useCallback((item: DownloadHistory) => {
         if (item.status === 'Completed' && item.downloadUrl) {
-            setNotification({
-                open: true,
-                message: `Downloading ${item.fileName}...`,
-                severity: 'info'
-            });
             // In real app, trigger actual download
             alert(`Downloading: ${item.fileName}`);
         }
@@ -179,16 +169,21 @@ const ReportsPage = () => {
 
     const handleDelete = useCallback((id: string) => {
         setDownloadHistory(prev => prev.filter(item => item.id !== id));
-        setNotification({
-            open: true,
-            message: 'Download history item deleted',
-            severity: 'info'
-        });
     }, []);
 
-    const handleCloseNotification = useCallback(() => {
-        setNotification(prev => ({ ...prev, open: false }));
-    }, []);
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (appliedFilters.searchTerm) count++;
+        if (appliedFilters.fromDateFilter || appliedFilters.toDateFilter) count++;
+        if (appliedFilters.vehicleTypeFilter !== "all") count++;
+        if (appliedFilters.siteFilter !== "all") count++;
+        if (appliedFilters.locationFilter !== "all") count++;
+        if (appliedFilters.cameraFilter !== "all") count++;
+        if (appliedFilters.reportTypeFilter !== "all") count++;
+        return count;
+    };
+    const activeFilterCount = getActiveFilterCount();
 
 
     return (
@@ -206,13 +201,11 @@ const ReportsPage = () => {
                     <Grid size={{ xs: 12, lg: 6 }}>
                         <FiltersSection
                             filters={filters}
-                            uniqueSites={uniqueSites}
-                            uniqueCameras={uniqueCameras}
                             showExportButtons={showExportButtons}
-                            filteredRecordsCount={filteredRecords.length}
-                            activeFiltersCount={activeFiltersCount}
+                            filteredRecordsCount={data?.record_count ?? 0}
+                            activeFiltersCount={activeFilterCount}
                             onFilterChange={handleFilterChange}
-                            onResetFilters={handleResetFilters}
+                            // onResetFilters={handleResetFilters}
                             onApplyFilters={handleApplyFilters}
 
 
@@ -223,7 +216,7 @@ const ReportsPage = () => {
                     </Grid>
 
                     {/* Right Column - Download History */}
-                    <Grid size={{ xs: 12, lg: 6 }}>
+                    {/* <Grid size={{ xs: 12, lg: 6 }}>
                         <DownloadHistorySection
                             downloadHistory={downloadHistory}
                             onDownload={handleDownload}
@@ -233,34 +226,16 @@ const ReportsPage = () => {
                             filteredCount={filteredfileRecords.length}
                             totalCount={fileRecords.length}
                         />
-                    </Grid>
+                    </Grid> */}
                 </Grid>
             </Box>
 
-            {/* Notification Snackbar */}
-            <Snackbar
-                open={notification.open}
-                autoHideDuration={4000}
-                onClose={handleCloseNotification}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            >
-                <Alert
-                    onClose={handleCloseNotification}
-                    severity={notification.severity}
-                    sx={{ width: '100%' }}
-                >
-                    {notification.message}
-                </Alert>
-            </Snackbar>
-
-            <DonwloadFiltersModal
+            {/* <DonwloadFiltersModal
                 open={filtersModalOpen}
                 onClose={() => setFiltersModalOpen(false)}
                 onApplyFilters={handleApplydownloadFilters}
                 initialFilters={appliedFilters1}
-            // uniqueSites={uniqueValues.sites}
-            // uniqueLocations={uniqueValues.locations}
-            />
+            /> */}
         </DashboardLayout>
     );
 };

@@ -33,6 +33,7 @@ interface CameraTableRowProps {
     onViewVideo: (camera: Camera) => void;
     onEditCamera: (camera: Camera) => void;
     onDelete: (id: string) => void;
+    loading:boolean
 }
 
 
@@ -44,30 +45,26 @@ const CameraTableRow: React.FC<CameraTableRowProps> = ({
     onViewDetails,
     onViewVideo,
     onEditCamera,
-    onDelete
+    onDelete,
+    loading
 }) => {
 
     const [deleteModalOpen, setDeleteModalOpen] = useState<boolean>(false);
-    const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
     const handleDeleteClick = () => {
         setDeleteModalOpen(true);
     };
 
     const handleConfirmDelete = async () => {
-        setIsDeleting(true);
         try {
             await onDelete(camera.camera_id);
         } finally {
-            setIsDeleting(false);
             setDeleteModalOpen(false);
         }
     };
 
     const handleCloseDeleteModal = () => {
-        if (!isDeleting) {
             setDeleteModalOpen(false);
-        }
     };
 
 
@@ -80,7 +77,7 @@ const CameraTableRow: React.FC<CameraTableRowProps> = ({
                 title="Delete Camera"
                 message="Are you sure you want to delete this camera?"
                 itemName={camera.camera_id}
-                loading={isDeleting}
+                loading={loading}
             />
             <TableRow
                 key={camera.camera_id}

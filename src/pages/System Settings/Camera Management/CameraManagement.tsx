@@ -15,8 +15,6 @@ import {
     TableCell,
     TablePagination,
     IconButton,
-    Snackbar,
-    Alert
 } from "@mui/material";
 import { Add } from "@mui/icons-material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -27,16 +25,13 @@ import TableHeader from "./components/TableHeader";
 import CameraTableRow from "./components/CameraTableRow";
 import { AddEditCameraModal, CameraDetailsModal, CameraFiltersModal, VideoFeedModal } from "../../../components/Modals";
 
-
-// Hooks
-import { useFilteredCameras, useCameraStatistics, useUniqueValues } from "./hooks/useCameraFilters";
-
 // Types & Data
-import { Camera, CameraFilterState, CameraFormData } from "./types/camera";
+import { Camera, CameraFilterState, CameraFormData, CameraListApiResponse } from "./types/camera";
 import { INITIAL_CAMERA_FILTERS } from "./data/cameraData";
-import { NotificationState } from "../../Reports/types";
-import { deleteApi, getApi, patchApi, postApi, putApi } from "../../../Repository/Api";
+import { deleteApi, getApi, patchApi, postApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
+import { CameraStreamData, CameraStreamInfo, CameraStreamResponse } from "../../Dashboard/type/dashboard";
+import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
 
 
 
@@ -56,49 +51,102 @@ const CameraManagement = () => {
     const [cameraData, setCameraData] = useState<Camera[]>([]);
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<CameraFilterState>(INITIAL_CAMERA_FILTERS);
-    const [notification, setNotification] = useState<NotificationState>({
-        open: false,
-        message: '',
-        severity: 'success'
-    });
+    const [streamInfo, setStreamInfo] = useState<CameraStreamInfo | null>(null);
 
-    const [loading, setLoading] = useState(false);
 
-    const FetchCameras = async () => {
-        await getApi<{
-            data: Camera[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallCameraData(page + 1, rowsPerPage), {
-            setLoading,
-            useAuth: true,
-            errorMsg: "Failed to Fetch Cameras!",
-            additionalFunctions: [
-                (res) => {
-                    setCameraData(res.data);
-                    setTotal(res.meta.total);
-                },
-            ],
-        });
-    };
+    const [cameraloading, setCameraLoading] = useState(false);
+    const [cameradeleteloading, setCameraDeleteLoading] = useState(false);
+    const [addcameraloading, setAddCameraLoading] = useState(false);
+    const [updatecameraloading, setUpdateCameraLoading] = useState(false);
+
+    const [streamingonloading, setStreamingOnLoading] = useState(false);
+    const [streamingoffloading, setStreamingOffLoading] = useState(false);
+
+    const FetchCameras = useCallback(async () => {
+        await getApi<CameraListApiResponse>
+            (endPoints.getallCameraData(
+                {
+                    page: page + 1,
+                    page_size: rowsPerPage,
+                    location_id: appliedFilters.locationFilter,
+                    site_id: appliedFilters.siteFilter,
+                    ip_address: appliedFilters?.searchTerm ?? undefined,
+                    health_status: appliedFilters.statusFilter,
+                }
+            ),
+                {
+                    setLoading: setCameraLoading,
+                    useAuth: true,
+                    errorMsg: "Failed to Fetch Cameras!",
+                    additionalFunctions: [
+                        (res) => {
+                            setCameraData(res.data);
+                            setTotal(res.meta.total);
+                        },
+                    ],
+                });
+    }, [page, rowsPerPage, appliedFilters]);
 
 
     useEffect(() => {
         FetchCameras();
-    }, [page, rowsPerPage]);
-
-    const queryRecords: Camera[] = cameraData;
+    }, [FetchCameras]);
 
 
-    // Custom hooks for optimized calculations
-    const filteredCameras = useFilteredCameras(queryRecords, appliedFilters);
-    const statistics = useCameraStatistics(filteredCameras);
-    // const uniqueValues = useUniqueValues(queryRecords);
 
 
-    const handleOpenFilters = useCallback(() => {
-        setFiltersModalOpen(true);
-    }, []);
+    const handleOpenStreming = useCallback(
+        async (payload: Partial<CameraStreamData>) => {
+            if (!payload.camera_id) return;
+
+            await postApi<CameraStreamResponse>(
+                endPoints.streamUrl(payload.camera_id),
+                payload,
+                {
+                    setLoading: setStreamingOnLoading,
+                    useAuth: true,
+                    successMsg: "Camera streaming successfully",
+                    errorMsg: "Failed to streaming camera",
+                    additionalFunctions: [
+                        (res) => {
+                            setStreamInfo(res?.data ?? null);
+                        },
+                    ],
+                }
+            );
+        },
+        []
+    );
+
+    const handleCloseStreming = useCallback(
+        async (payload: Partial<CameraStreamData>) => {
+            try {
+                if (payload?.camera_id) {
+
+                    await postApi<CameraStreamResponse>(
+                        endPoints.stopStreamUrl(payload.camera_id),
+                        payload,
+                        {
+                            setLoading: setStreamingOffLoading,
+                            useAuth: true,
+                            successMsg: "Camera streaming stopped",
+                            errorMsg: "Failed to stop camera streaming",
+                            additionalFunctions: [
+                                (res) => {
+                                    setStreamInfo(res?.data ?? null);
+                                },
+                            ],
+                        }
+                    );
+                }
+            } finally {
+                setStreamInfo(null);
+                setVideoModalOpen(false);
+                setSelectedCamera(null);
+            }
+        },
+        []
+    );
 
 
     const handleChangePage = useCallback(
@@ -108,10 +156,15 @@ const CameraManagement = () => {
         []
     );
 
+    const handleOpenFilters = useCallback(() => {
+        setFiltersModalOpen(true);
+    }, []);
+
     // Event Handlers
     const handleApplyFilters = useCallback((newFilters: CameraFilterState) => {
         setAppliedFilters(newFilters);
         setPage(0);
+        setFiltersModalOpen(false);
     }, []);
 
     const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
@@ -123,6 +176,7 @@ const CameraManagement = () => {
     const handleViewVideo = useCallback((camera: Camera) => {
         setSelectedCamera(camera);
         setVideoModalOpen(true);
+        handleOpenStreming({ camera_id: camera.camera_id })
     }, []);
 
     const handleViewDetails = useCallback((camera: Camera) => {
@@ -152,7 +206,7 @@ const CameraManagement = () => {
                     `${endPoints.editCamera(selectedCamera.camera_id)}`,
                     payload,
                     {
-                        setLoading,
+                        setLoading: setUpdateCameraLoading,
                         useAuth: true,
                         successMsg: "Camera updated successfully",
                         errorMsg: "Failed to update camera",
@@ -173,7 +227,7 @@ const CameraManagement = () => {
                     endPoints.createcamera,
                     payload,
                     {
-                        setLoading,
+                        setLoading: setAddCameraLoading,
                         useAuth: true,
                         successMsg: "Camera created successfully",
                         errorMsg: "Failed to create camera",
@@ -196,7 +250,7 @@ const CameraManagement = () => {
             const res = await deleteApi(
                 endPoints.deleteCamera(id),
                 {
-                    setLoading,
+                    setLoading: setCameraDeleteLoading,
                     useAuth: true,
                     successMsg: "Camera deleted successfully",
                     errorMsg: "Failed to delete camera",
@@ -210,9 +264,6 @@ const CameraManagement = () => {
         []
     );
 
-    const handleCloseNotification = useCallback(() => {
-        setNotification(prev => ({ ...prev, open: false }));
-    }, []);
 
 
     const handleExport = useCallback(() => {
@@ -220,12 +271,11 @@ const CameraManagement = () => {
     }, []);
 
     const start = page * rowsPerPage + 1;
-    const end = Math.min(start + filteredCameras?.length - 1, total);
+    const end = Math.min(start + cameraData?.length - 1, total);
 
 
     return (
         <DashboardLayout>
-            {/* Filters Modal */}
             <CameraFiltersModal
                 open={filtersModalOpen}
                 onClose={() => setFiltersModalOpen(false)}
@@ -278,54 +328,50 @@ const CameraManagement = () => {
                         onExport={handleExport}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
-                        filteredCount={filteredCameras?.length}
-                        totalCount={queryRecords?.length}
+                        filteredCount={cameraData?.length}
+                        totalCount={cameraData?.length}
                     />
 
                     {/* Table */}
-                    <TableContainer sx={{
-                        border: '1px solid rgba(0, 119, 255, 0.2)',
-                        '& .MuiTable-root': {
-                            borderCollapse: 'collapse',
-                        }
-                    }}>
-                        <Table sx={{ minWidth: 650 }} size="small">
-                            <TableHead sx={{
-                                background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
-                                '& .MuiTableCell-root': {
-                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                    '&:last-child': {
-                                        borderRight: 'none',
+                    {cameraloading ?
+                        <CameraTableSkeleton header={7} rows={rowsPerPage} />
+                        :
+                        <TableContainer sx={{
+                            border: '1px solid rgba(0, 119, 255, 0.2)',
+                            '& .MuiTable-root': {
+                                borderCollapse: 'collapse',
+                            }
+                        }}>
+                            <Table sx={{ minWidth: 650 }} size="small">
+                                <TableHead sx={{
+                                    background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
+                                    '& .MuiTableCell-root': {
+                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                        '&:last-child': {
+                                            borderRight: 'none',
+                                        }
                                     }
-                                }
-                            }}>
-                                <TableRow>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Camera ID</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>IP Address</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Status</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody sx={{
-                                '& .MuiTableCell-root': {
-                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                    '&:last-child': {
-                                        borderRight: 'none',
-                                    }
-                                }
-                            }}>
-                                {loading ? (
+                                }}>
                                     <TableRow>
-                                        <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
-                                            <Typography variant="body1">Loading cameras...</Typography>
-                                        </TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Camera ID</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>IP Address</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Status</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
                                     </TableRow>
-                                ) :
-                                    filteredCameras?.length > 0 ? (
-                                        filteredCameras?.map((camera, index) => (
+                                </TableHead>
+                                <TableBody sx={{
+                                    '& .MuiTableCell-root': {
+                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                        '&:last-child': {
+                                            borderRight: 'none',
+                                        }
+                                    }
+                                }}>
+                                    {cameraData?.length > 0 ? (
+                                        cameraData?.map((camera, index) => (
                                             <CameraTableRow
                                                 key={camera.camera_id}
                                                 index={index}
@@ -336,12 +382,13 @@ const CameraManagement = () => {
                                                 onViewVideo={handleViewVideo}
                                                 onEditCamera={handleEditCamera}
                                                 onDelete={handleDelete}
+                                                loading={cameradeleteloading}
                                             />
                                         ))
                                     ) : (
                                         <TableRow>
                                             <TableCell
-                                                colSpan={9}
+                                                colSpan={7}
                                                 align="center"
                                                 sx={{
                                                     py: 6,
@@ -367,9 +414,10 @@ const CameraManagement = () => {
                                             </TableCell>
                                         </TableRow>
                                     )}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    }
 
                     {/* Pagination */}
                     <TablePagination
@@ -392,10 +440,7 @@ const CameraManagement = () => {
                         alignItems: "center"
                     }}>
                         <Typography variant="caption" color="text.secondary">
-                            Showing {filteredCameras?.length === 0 ? 0 : start}–{end} of {total} cameras
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                            {statistics.onlineCount} online
+                            Showing {cameraData?.length === 0 ? 0 : start}–{end} of {total} cameras
                         </Typography>
                     </Box>
                 </Card>
@@ -407,6 +452,7 @@ const CameraManagement = () => {
                     onSave={handleSaveCamera}
                     camera={selectedCamera}
                     isEdit={isEditing}
+                    loading={!isEditing ? addcameraloading : updatecameraloading}
                 />
 
                 <CameraDetailsModal
@@ -418,24 +464,16 @@ const CameraManagement = () => {
 
                 <VideoFeedModal
                     open={videoModalOpen}
-                    onClose={() => setVideoModalOpen(false)}
+                    onClose={() =>
+                        handleCloseStreming({
+                            camera_id: selectedCamera?.camera_id,
+                        })
+                    }
                     camera={selectedCamera}
+                    streamurl={streamInfo}
+                    streamingonloading={streamingonloading}
+                    streamingoffloading={streamingoffloading}
                 />
-                {/* Notification Snackbar */}
-                <Snackbar
-                    open={notification.open}
-                    autoHideDuration={4000}
-                    onClose={handleCloseNotification}
-                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                >
-                    <Alert
-                        onClose={handleCloseNotification}
-                        severity={notification.severity}
-                        sx={{ width: '100%' }}
-                    >
-                        {notification.message}
-                    </Alert>
-                </Snackbar>
             </Box>
         </DashboardLayout>
     );

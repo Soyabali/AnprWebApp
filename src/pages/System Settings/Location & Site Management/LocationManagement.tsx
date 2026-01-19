@@ -22,7 +22,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CreateLocationPayload, LocationResponse, LocationFilterState } from "./types/locationType";
 import TableHeader from "./components/TableHeader";
 import { INITIAL_LOCATION_FILTERS } from "./data/locationData";
-import { useLocationFilters } from "./hooks/useLocationFilters";
+// import { useLocationFilters } from "./hooks/useLocationFilters";
 import LocationTableRow from "./components/LocationTableRow";
 import { AddEditLocationModal, LocationFiltersModal } from "../../../components/Modals";
 import { deleteApi, getApi, postApi, putApi } from "../../../Repository/Api";
@@ -69,7 +69,7 @@ const LocationManagement = () => {
     const locationRecords: LocationResponse[] = locationData;
 
     // Custom hooks for optimized calculations
-    const filteredLocation = useLocationFilters(locationRecords, appliedFilters);
+    // const filteredLocation = useLocationFilters(locationRecords, appliedFilters);
 
 
 
@@ -115,7 +115,7 @@ const LocationManagement = () => {
 
 
     const handleDelete = useCallback(
-        async (id: number) => {
+        async (id: string) => {
             const res = await deleteApi(
                 endPoints.deleteLocation(id),
                 {
@@ -138,7 +138,7 @@ const LocationManagement = () => {
         async (payload: Partial<CreateLocationPayload>) => {
             if (isEditing && selectedLocation) {
                 const updatedLocation = await putApi<LocationResponse>(
-                    `${endPoints.editLocation(selectedLocation.location.location_id)}`,
+                    `${endPoints.editLocation(selectedLocation.id)}`,
                     payload,
                     {
                         setLoading,
@@ -151,7 +151,7 @@ const LocationManagement = () => {
                 if (updatedLocation) {
                     setLocationData(prev =>
                         prev.map(location =>
-                            location.location.location_id === selectedLocation.location.location_id ? updatedLocation : location
+                            location.id === selectedLocation.id ? updatedLocation : location
                         )
                     );
                     FetchLocations();
@@ -182,7 +182,7 @@ const LocationManagement = () => {
 
 
     const start = page * rowsPerPage + 1;
-    const end = Math.min(start + filteredLocation.length - 1, total);
+    const end = Math.min(start + locationData.length - 1, total);
 
 
     return (
@@ -243,7 +243,7 @@ const LocationManagement = () => {
                         onExport={handleExport}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
-                        filteredCount={filteredLocation.length}
+                        filteredCount={locationData.length}
                         totalCount={locationRecords.length}
                     />
 
@@ -266,7 +266,7 @@ const LocationManagement = () => {
                             }}>
                                 <TableRow>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location ID</TableCell>
+                                    {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location ID</TableCell> */}
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location Name</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Project Name</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Create at</TableCell>
@@ -288,10 +288,10 @@ const LocationManagement = () => {
                                         </TableCell>
                                     </TableRow>
                                 ) :
-                                    filteredLocation.length > 0 ? (
-                                        filteredLocation.map((location, index) => (
+                                    locationData.length > 0 ? (
+                                        locationData.map((location, index) => (
                                             <LocationTableRow
-                                                key={location.location.location_id}
+                                                key={location.id}
                                                 index={index}
                                                 page={page}
                                                 rowsPerPage={rowsPerPage}
@@ -354,7 +354,7 @@ const LocationManagement = () => {
                         alignItems: "center"
                     }}>
                         <Typography variant="caption" color="text.secondary">
-                            Showing {filteredLocation.length === 0 ? 0 : start}–{end} of {total} locations
+                            Showing {locationData.length === 0 ? 0 : start}–{end} of {total} locations
                         </Typography>
                     </Box>
                 </Card>

@@ -1,13 +1,10 @@
 // components/MapProviderConfig.tsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Box,
     Card,
     CardContent,
     Typography,
-    RadioGroup,
-    FormControlLabel,
-    Radio,
     TextField,
     Button,
     Alert,
@@ -15,7 +12,6 @@ import {
     Paper,
     IconButton,
     InputAdornment,
-    Tooltip,
     Divider
 } from '@mui/material';
 import {
@@ -41,16 +37,21 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
     onApiKeySave
 }) => {
     const [showApiKey, setShowApiKey] = useState(false);
-    const [apiKey, setApiKey] = useState(mapConfig.googleApiKey || '');
+    const [apiKey, setApiKey] = useState(mapConfig.api_key || '');
     const [isSaving, setIsSaving] = useState(false);
     const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle');
+
+    // 🔥 IMPORTANT FIX
+    useEffect(() => {
+        setApiKey(mapConfig.api_key || '');
+    }, [mapConfig.api_key]);
 
     const handleSaveApiKey = async () => {
         if (!apiKey.trim()) {
             setSaveStatus('error');
             return;
         }
-        
+
         setIsSaving(true);
         try {
             // Simulate API call
@@ -70,12 +71,12 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
             <Typography variant="h6" gutterBottom>
                 Select Map Provider
             </Typography>
-            
+
             <Grid container spacing={3}>
-                <Grid  size={{ xs: 12, md: 6 }}>
-                    <Card 
-                        sx={{ 
-                            border: mapConfig.mapProvider === 'google' ? '2px solid #4285F4' : '1px solid #e0e0e0',
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <Card
+                        sx={{
+                            border: mapConfig.map_provider === 'google' ? '2px solid #4285F4' : '1px solid #e0e0e0',
                             cursor: 'pointer',
                             transition: 'all 0.2s',
                             '&:hover': {
@@ -95,7 +96,7 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                                     </Typography>
                                 </Box>
                             </Box>
-                            
+
                             <Typography variant="body2" paragraph>
                                 • High-resolution satellite imagery
                                 • Street View integration
@@ -103,8 +104,8 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                                 • Advanced geocoding
                                 • Requires API key
                             </Typography>
-                            
-                            {mapConfig.mapProvider === 'google' && (
+
+                            {mapConfig.map_provider === 'google' && (
                                 <Alert severity="info" sx={{ mt: 2 }}>
                                     Selected as primary map provider
                                 </Alert>
@@ -112,11 +113,11 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                         </CardContent>
                     </Card>
                 </Grid>
-                
+
                 <Grid size={{ xs: 12, md: 6 }}>
-                    <Card 
-                        sx={{ 
-                            border: mapConfig.mapProvider === 'leaflet' ? '2px solid #1EB300' : '1px solid #e0e0e0',
+                    <Card
+                        sx={{
+                            border: mapConfig.map_provider === 'leaflet' ? '2px solid #1EB300' : '1px solid #e0e0e0',
                             cursor: 'pointer',
                             transition: 'all 0.2s',
                             '&:hover': {
@@ -136,7 +137,7 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                                     </Typography>
                                 </Box>
                             </Box>
-                            
+
                             <Typography variant="body2" paragraph>
                                 • Completely free & open-source
                                 • No API key required
@@ -144,8 +145,8 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                                 • Custom tile layers
                                 • Lightweight
                             </Typography>
-                            
-                            {mapConfig.mapProvider === 'leaflet' && (
+
+                            {mapConfig.map_provider === 'leaflet' && (
                                 <Alert severity="info" sx={{ mt: 2 }}>
                                     Selected as primary map provider
                                 </Alert>
@@ -155,19 +156,19 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                 </Grid>
             </Grid>
 
-            {mapConfig.mapProvider === 'google' && (
+            {mapConfig.map_provider === 'google' && (
                 <Box sx={{ mt: 4 }}>
                     <Divider sx={{ mb: 3 }} />
-                    
+
                     <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <Key />
                         Google Maps API Configuration
                     </Typography>
-                    
+
                     <Alert severity="warning" sx={{ mb: 3 }}>
                         Google Maps requires a valid API key. Make sure you have enabled the Maps JavaScript API in your Google Cloud Console.
                     </Alert>
-                    
+
                     <Paper sx={{ p: 3, bgcolor: 'background.default' }}>
                         <TextField
                             fullWidth
@@ -181,7 +182,11 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                                     <InputAdornment position="start">
                                         <Key />
                                     </InputAdornment>
+
                                 ),
+                                sx: {
+                                    borderRadius: "5px"
+                                },
                                 endAdornment: (
                                     <InputAdornment position="end">
                                         <IconButton
@@ -201,7 +206,7 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                             }
                             sx={{ mb: 2 }}
                         />
-                        
+
                         <Box sx={{ display: 'flex', gap: 2 }}>
                             <Button
                                 variant="contained"
@@ -211,7 +216,7 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                             >
                                 {isSaving ? 'Saving...' : 'Save API Key'}
                             </Button>
-                            
+
                             <Button
                                 variant="outlined"
                                 href="https://console.cloud.google.com/google/maps-apis"
@@ -220,7 +225,7 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                             >
                                 Get API Key
                             </Button>
-                            
+
                             <Button
                                 variant="outlined"
                                 href="https://developers.google.com/maps/documentation/javascript/get-api-key"
@@ -230,20 +235,20 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                                 Documentation
                             </Button>
                         </Box>
-                        
+
                         {saveStatus === 'success' && (
                             <Alert severity="success" sx={{ mt: 2 }}>
                                 API key saved successfully!
                             </Alert>
                         )}
-                        
+
                         {saveStatus === 'error' && (
                             <Alert severity="error" sx={{ mt: 2 }}>
                                 Please enter a valid API key
                             </Alert>
                         )}
-                        
-                        {mapConfig.googleApiKey && (
+
+                        {mapConfig.api_key && (
                             <Alert severity="info" sx={{ mt: 2 }}>
                                 API key is configured and ready to use
                             </Alert>
@@ -252,32 +257,13 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                 </Box>
             )}
 
-            {mapConfig.mapProvider === 'leaflet' && (
+            {mapConfig.map_provider === 'leaflet' && (
                 <Box sx={{ mt: 4 }}>
                     <Divider sx={{ mb: 3 }} />
-                    
+
                     <Alert severity="info">
                         Leaflet uses OpenStreetMap data by default. No API key is required, but consider adding a tile layer provider for better performance.
                     </Alert>
-                    
-                    {/* <Paper sx={{ p: 3, mt: 2, bgcolor: 'background.default' }}>
-                        <Typography variant="subtitle2" gutterBottom>
-                            Recommended Tile Layer URLs:
-                        </Typography>
-                        <Box component="ul" sx={{ pl: 2, mb: 2 }}>
-                            <li>OpenStreetMap: https://{'{s}'}.tile.openstreetmap.org/{'{z}'}/{'{x}'}/{'{y}'}.png</li>
-                            <li>CartoDB: https://{'{s}'}.basemaps.cartocdn.com/rastertiles/voyager/{'{z}'}/{'{x}'}/{'{y}'}{'{r}'}.png</li>
-                            <li>Stadia Maps: https://tiles.stadiamaps.com/tiles/alidade_smooth/{'{z}'}/{'{x}'}/{'{y}'}{'{r}'}.png</li>
-                        </Box>
-                        <Button
-                            variant="outlined"
-                            href="https://leaflet-extras.github.io/leaflet-providers/preview/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Browse More Tile Layers
-                        </Button>
-                    </Paper> */}
                 </Box>
             )}
         </Box>

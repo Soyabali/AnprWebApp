@@ -29,7 +29,7 @@ import { useNavigate } from "react-router-dom";
 import Toast from "../../components/common/Toast";
 
 // Import your assets
-import loginImage from "../../assets/Images/loginsmart.png";
+import loginImage from "../../assets/Images/ll.png";
 import companyLogo from "../../assets/Images/Synergy-logo.png";
 import gif from '../../assets/Images/CCTV Camera.gif'
 import { postApi } from "../../Repository/Api";
@@ -82,8 +82,8 @@ const LoginPage = () => {
     }
 
     await postApi<{
-      access_token: string;
-      refresh_token: string;
+      access: string;
+      refresh: string;
       token_type: string;
     }>(endPoints.loginAdmin, formData, {
       setLoading,
@@ -92,7 +92,12 @@ const LoginPage = () => {
       errorMsg: "Failed to login!",
       additionalFunctions: [
         (data) => {
-          saveAuthTokens(data);
+          saveAuthTokens({
+            access: data.access,
+            refresh: data.refresh,
+            token_type: data.token_type,
+            features: [],
+          });
           navigate("/dashboard");
         },
       ],

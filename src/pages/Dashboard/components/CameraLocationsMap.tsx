@@ -4,20 +4,23 @@ import { Box, Typography, Card, Chip, Stack } from "@mui/material";
 import { Videocam, Wifi, WifiOff } from "@mui/icons-material";
 
 // React Leaflet imports
-import { MapContainer, TileLayer, Marker, Popup, ZoomControl } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, ZoomControl, Circle, useMap, } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import "leaflet.heat";
 
-import { useMemo } from "react";
+
+import { useEffect, useMemo } from "react";
 
 
-// Import Leaflet images
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+import { Camera, CameraMapProps } from "../type/dashboard";
 
-// Fix for default icons in React Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
+
+
 L.Icon.Default.mergeOptions({
     iconRetinaUrl: markerIcon2x,
     iconUrl: markerIcon,
@@ -25,15 +28,36 @@ L.Icon.Default.mergeOptions({
 });
 
 
-
-
+/* ------------------ Leaflet tile styles ------------------ */
+const TILE_STYLES = {
+    roadmap: {
+        url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        attribution: "&copy; OpenStreetMap contributors",
+    },
+    satellite: {
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        attribution: "&copy; Esri",
+    },
+    terrain: {
+        url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+        attribution: "&copy; OpenTopoMap",
+    },
+    dark: {
+        url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+        attribution: "&copy; CartoDB",
+    },
+    hybrid: {
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        attribution: "&copy; Esri",
+    },
+};
 
 // Custom camera icons
 const createCameraIcon = (status: string) => {
     return L.divIcon({
         html: `
       <div style="
-        background: ${status === "Online" ? "#2e7d32" : status === "Warning" ? "#ed6c02" : status === "Maintenance" ? '#9c27b0' : "#d32f2f"};
+        background: ${status === "online" ? "#2e7d32" : status === "warning" ? "#ed6c02" : status === "maintenance" ? '#9c27b0' : "#d32f2f"};
         width: 24px;
         height: 24px;
         border-radius: 50%;
@@ -69,222 +93,101 @@ const createCameraIcon = (status: string) => {
 };
 
 
+/* ------------------ Heatmap Layer ------------------ */
+const LeafletHeatmap = ({ points }: { points: [number, number][] }) => {
+    const map = useMap();
+
+    useEffect(() => {
+        if (!points.length) return;
+
+        const heat = (L as any).heatLayer(points, {
+            radius: 25,
+            blur: 15,
+            maxZoom: 17,
+        }).addTo(map);
+
+        return () => {
+            map.removeLayer(heat);
+        };
+    }, [map, points]);
+
+    return null;
+};
 
 
-interface CameraLocation {
-    id: string;
-    name: string;
-    location: string;
-    site: string;
-    status: "Online" | "Offline" | "Warning" | "Maintenance";
-    position: [number, number]; // [lat, lng]
-    lastActive: string;
-    resolution: string;
-}
 
-const CameraLocationsMap = () => {
+
+const CameraLocationsMap: React.FC<CameraMapProps> = ({
+    cameraData,
+    mapStyle = "roadmap",
+    features,
+}) => {
     const zoomLevel = 12;
+    const defaultCenter: [number, number] = [28.6270, 77.3730];
 
-    const defaultCenter: [number, number] = [28.6065, 77.3723];
-
-
-    const cameraLocations: CameraLocation[] = [
-        {
-            id: "CAM-008",
-            name: "Sector 57 Gate",
-            location: "Sector 57",
-            site: "NOIDA-57",
-            status: "Online",
-            position: [28.6166, 77.3668],
-            lastActive: "Just Now",
-            resolution: "1080p"
-        },
-        {
-            id: "CAM-009",
-            name: "Sector 62 Metro",
-            location: "Near Metro Station",
-            site: "NOIDA-62",
-            status: "Warning",
-            position: [28.6160, 77.3834],
-            lastActive: "8 min",
-            resolution: "4K"
-        },
-        {
-            id: "CAM-010",
-            name: "Sector 63 Main Road",
-            location: "Commercial Area",
-            site: "NOIDA-63",
-            status: "Online",
-            position: [28.6271, 77.3820],
-            lastActive: "3 min",
-            resolution: "1080p"
-        },
-        {
-            id: "CAM-011",
-            name: "Sector 71 Chowk",
-            location: "Central Market",
-            site: "NOIDA-71",
-            status: "Offline",
-            position: [28.6038, 77.3732],
-            lastActive: "22 min",
-            resolution: "720p"
-        },
-        {
-            id: "CAM-012",
-            name: "Sector 73 Crossing",
-            location: "Sector Link Road",
-            site: "NOIDA-73",
-            status: "Online",
-            position: [28.6030, 77.3910],
-            lastActive: "Now",
-            resolution: "4K"
-        },
-        {
-            id: "CAM-013",
-            name: "Sector 58 Road Crossing",
-            location: "Near Police Chowki",
-            site: "NOIDA-58",
-            status: "Online",
-            position: [28.6145, 77.3705],
-            lastActive: "4 min",
-            resolution: "1080p"
-        },
-        {
-            id: "CAM-014",
-            name: "Sector 59 Metro Gate 1",
-            location: "Entry Gate",
-            site: "NOIDA-59",
-            status: "Offline",
-            position: [28.6178, 77.3689],
-            lastActive: "12 min",
-            resolution: "720p"
-        },
-        {
-            id: "CAM-015",
-            name: "Tech Park Sector 62",
-            location: "Corporate Tower A",
-            site: "NOIDA-62",
-            status: "Online",
-            position: [28.6201, 77.3815],
-            lastActive: "1 min",
-            resolution: "4K"
-        },
-        {
-            id: "CAM-016",
-            name: "Fortis Hospital Crossing",
-            location: "Main Gate Junction",
-            site: "NOIDA-62",
-            status: "Warning",
-            position: [28.6225, 77.3755],
-            lastActive: "6 min",
-            resolution: "1080p"
-        },
-        {
-            id: "CAM-017",
-            name: "Sector 63 Police Station",
-            location: "PS Sector 63",
-            site: "NOIDA-63",
-            status: "Online",
-            position: [28.6300, 77.3801],
-            lastActive: "Now",
-            resolution: "4K"
-        },
-        {
-            id: "CAM-018",
-            name: "Haldiram Sector 63",
-            location: "Parking Zone",
-            site: "NOIDA-63",
-            status: "Maintenance",
-            position: [28.6283, 77.3844],
-            lastActive: "54 min",
-            resolution: "1080p"
-        },
-        {
-            id: "CAM-019",
-            name: "Dave Apartment Sector 71",
-            location: "Gate No. 2",
-            site: "NOIDA-71",
-            status: "Online",
-            position: [28.6055, 77.3745],
-            lastActive: "2 min",
-            resolution: "1080p"
-        },
-        {
-            id: "CAM-020",
-            name: "Sector 72 Junction",
-            location: "Main Roundabout",
-            site: "NOIDA-72",
-            status: "Offline",
-            position: [28.5998, 77.3860],
-            lastActive: "30 min",
-            resolution: "720p"
-        },
-        {
-            id: "CAM-021",
-            name: "Sector 73 Society Gate",
-            location: "Front Road",
-            site: "NOIDA-73",
-            status: "Online",
-            position: [28.6022, 77.3925],
-            lastActive: "Now",
-            resolution: "1080p"
-        },
-        {
-            id: "CAM-022",
-            name: "Sector 71 Market Street",
-            location: "Shopping Plaza",
-            site: "NOIDA-71",
-            status: "Warning",
-            position: [28.6070, 77.3778],
-            lastActive: "14 min",
-            resolution: "4K"
-        }
-
-    ];
-
-    const getStatusColor = (status: CameraLocation["status"]) => {
+    const getStatusColor = (status: Camera["health_status"]) => {
         switch (status) {
-            case "Online": return "#2e7d32";
-            case "Offline": return "#d32f2f";
-            case "Warning": return "#ed6c02";
-            case "Maintenance": return "#9c27b0";
+            case "online": return "#2e7d32";
+            case "offline": return "#d32f2f";
+            case "warning": return "#ed6c02";
+            case "maintenance": return "#9c27b0";
             default: return "#666";
         }
     };
 
-    const getStatusIcon = (status: CameraLocation["status"]) => {
+    const getStatusIcon = (status: Camera["health_status"]) => {
         switch (status) {
-            case "Online": return <Wifi sx={{ fontSize: 14 }} />;
-            case "Offline": return <WifiOff sx={{ fontSize: 14 }} />;
+            case "online": return <Wifi sx={{ fontSize: 14 }} />;
+            case "offline": return <WifiOff sx={{ fontSize: 14 }} />;
             default: return <Wifi sx={{ fontSize: 14 }} />;
         }
     };
 
     const useCameraIcons = () => {
         return useMemo(() => ({
-            Online: createCameraIcon("Online"),
-            Offline: createCameraIcon("Offline"),
-            Warning: createCameraIcon("Warning"),
-            Maintenance: createCameraIcon("Maintenance"),
+            online: createCameraIcon("online"),
+            offline: createCameraIcon("offline"),
+            warning: createCameraIcon("warning"),
+            maintenance: createCameraIcon("maintenance"),
         }), []);
     };
 
     const icons = useCameraIcons();
 
     const statusCount = useMemo(() => {
-        return cameraLocations.reduce(
+        return cameraData.reduce(
             (acc, cam) => {
-                acc[cam.status]++;
+                acc[cam.health_status]++;
                 return acc;
             },
             {
-                Online: 0,
-                Offline: 0,
-                Warning: 0,
-                Maintenance: 0,
+                online: 0,
+                offline: 0,
+                warning: 0,
+                maintenance: 0,
             }
         );
-    }, [cameraLocations]);
+    }, [cameraData]);
+
+    const validCameras = useMemo(
+        () =>
+            cameraData.filter(
+                (c) =>
+                    typeof c.latitude === "number" &&
+                    typeof c.longitude === "number"
+            ),
+        [cameraData]
+    );
+
+    const heatPoints = useMemo(
+        () =>
+            validCameras.map(
+                (c) => [c.latitude!, c.longitude!] as [number, number]
+            ),
+        [validCameras]
+    );
+
+    const tile = TILE_STYLES[mapStyle] ?? TILE_STYLES.roadmap;
 
 
 
@@ -301,19 +204,19 @@ const CameraLocationsMap = () => {
             <Stack direction="row" spacing={2} sx={{ mb: 2, flexWrap: 'wrap', gap: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#2e7d32', mr: 1 }} />
-                    <Typography variant="caption">Online ({statusCount.Online})</Typography>
+                    <Typography variant="caption">Online ({statusCount.online})</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#d32f2f', mr: 1 }} />
-                    <Typography variant="caption">Offline ({statusCount.Offline})</Typography>
+                    <Typography variant="caption">Offline ({statusCount.offline})</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#ed6c02', mr: 1 }} />
-                    <Typography variant="caption">Warning ({statusCount.Warning})</Typography>
+                    <Typography variant="caption">Warning ({statusCount.warning})</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#9c27b0', mr: 1 }} />
-                    <Typography variant="caption">Maintenance ({statusCount.Maintenance})</Typography>
+                    <Typography variant="caption">Maintenance ({statusCount.maintenance})</Typography>
                 </Box>
             </Stack>
 
@@ -332,58 +235,72 @@ const CameraLocationsMap = () => {
                     style={{ height: "100%", width: "100%" }}
                     zoomControl={false}
                 >
-                    <TileLayer
-                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    />
+                    <TileLayer url={tile.url} attribution={tile.attribution} />
+                    {/* Heatmap */}
+                    {features?.heatmaps && <LeafletHeatmap points={heatPoints} />}
+
+                    {/* Geofencing */}
+                    {features?.geofencing &&
+                        validCameras.map((cam) => (
+                            <Circle
+                                key={`geo-${cam.id}`}
+                                center={[cam.latitude!, cam.longitude!]}
+                                radius={200}
+                                pathOptions={{
+                                    color: "#0077ff",
+                                    fillColor: "#0077ff",
+                                    fillOpacity: 0.2,
+                                }}
+                            />
+                        ))}
+
 
                     {/* Add camera markers */}
-                    {cameraLocations.map((camera) => (
+                    {cameraData.map((camera) => (
                         <Marker
                             key={camera.id}
-                            position={camera.position}
-                            icon={icons[camera.status]}
+                            position={[
+                                camera.latitude ?? 28.6270,
+                                camera.longitude ?? 77.3730,
+                            ]}
+                            icon={icons[camera.health_status]}
                         >
                             <Popup>
                                 <Box sx={{ p: 1, minWidth: 200, }}>
                                     <Box sx={{ display: 'flex', alignItems: 'center', mb: 1.5 }}>
-                                        <Videocam sx={{ mr: 1, color: getStatusColor(camera.status) }} />
+                                        <Videocam sx={{ mr: 1, color: getStatusColor(camera.health_status) }} />
                                         <Typography variant="subtitle1" fontWeight={600}>
-                                            {camera.name}
+                                            {camera.camera_id}
                                         </Typography>
                                     </Box>
 
                                     <Stack spacing={1}>
                                         <Box sx={{ display: 'flex', alignItems: 'center' }}>
                                             <Typography variant="caption" sx={{ minWidth: 80, color: '#666' }}>Camera ID:</Typography>
-                                            <Typography variant="caption" fontWeight={500}>{camera.id}</Typography>
+                                            <Typography variant="caption" fontWeight={500}>{camera.camera_id}</Typography>
+                                        </Box>
+                                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                            <Typography variant="caption" sx={{ minWidth: 80, color: '#666' }}>Location:</Typography>
+                                            <Typography variant="caption" fontWeight={500}>{camera.location.location_name}</Typography>
                                         </Box>
                                         <Box sx={{ display: 'flex', alignItems: 'center' }}>
                                             <Typography variant="caption" sx={{ minWidth: 80, color: '#666' }}>Site:</Typography>
-                                            <Typography variant="caption" fontWeight={500}>{camera.site}</Typography>
+                                            <Typography variant="caption" fontWeight={500}>{camera.site.site_name}</Typography>
                                         </Box>
                                         <Box sx={{ display: 'flex', alignItems: 'center' }}>
                                             <Typography variant="caption" sx={{ minWidth: 80, color: '#666' }}>Status:</Typography>
                                             <Chip
-                                                label={camera.status}
+                                                label={camera.health_status}
                                                 size="small"
-                                                icon={getStatusIcon(camera.status)}
+                                                icon={getStatusIcon(camera.health_status)}
                                                 sx={{
                                                     height: 20,
                                                     fontSize: '0.7rem',
-                                                    bgcolor: getStatusColor(camera.status) + '20',
-                                                    color: getStatusColor(camera.status),
-                                                    border: `1px solid ${getStatusColor(camera.status)}40`,
+                                                    bgcolor: getStatusColor(camera.health_status) + '20',
+                                                    color: getStatusColor(camera.health_status),
+                                                    border: `1px solid ${getStatusColor(camera.health_status)}40`,
                                                 }}
                                             />
-                                        </Box>
-                                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                            <Typography variant="caption" sx={{ minWidth: 80, color: '#666' }}>Last Active:</Typography>
-                                            <Typography variant="caption" fontWeight={500}>{camera.lastActive}</Typography>
-                                        </Box>
-                                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                            <Typography variant="caption" sx={{ minWidth: 80, color: '#666' }}>Resolution:</Typography>
-                                            <Typography variant="caption" fontWeight={500}>{camera.resolution}</Typography>
                                         </Box>
                                     </Stack>
                                 </Box>
@@ -407,14 +324,11 @@ const CameraLocationsMap = () => {
                 gap: 1
             }}>
                 <Typography variant="body2" color="text.secondary">
-                    Total Cameras: <strong>{cameraLocations.length}</strong>
+                    Total Cameras: <strong>{cameraData.length}</strong>
                 </Typography>
                 <Typography variant="body2" color="text.secondary" >
-                    Online: <strong style={{ color: '#2e7d32' }}>{cameraLocations.filter(c => c.status === "Online").length}</strong>
+                    Online: <strong style={{ color: '#2e7d32' }}>{cameraData.filter(c => c.health_status === "online").length}</strong>
                 </Typography>
-                {/* <Typography variant="body2" color="text.secondary">
-                    Coverage Area: <strong>2.5 km²</strong>
-                </Typography> */}
                 <Typography variant="body2" color="text.secondary">
                     Last Updated: {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </Typography>

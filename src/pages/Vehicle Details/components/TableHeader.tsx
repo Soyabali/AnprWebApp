@@ -75,7 +75,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                         size="small"
                         startIcon={<FilterList />}
                         onClick={onOpenFilters}
-                        sx={{ position: 'relative', borderRadius:1, height:40, width:110 }}
+                        sx={{ position: 'relative', borderRadius:'5px', height:40, width:110 }}
                     >
                         Filters
                         {activeFilterCount > 0 && (

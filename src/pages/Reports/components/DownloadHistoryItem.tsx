@@ -22,9 +22,9 @@ import {
     GetApp,
     Delete
 } from "@mui/icons-material";
-import { DownloadHistory } from './types';
-import { STATUS_CONFIG } from './constants';
-import { DeleteConfirmationModal } from '../../components/Modals';
+import { DownloadHistory } from '../Types/types';
+import { STATUS_CONFIG } from '../constants/constants';
+import { DeleteConfirmationModal } from '../../../components/Modals';
 
 interface DownloadHistoryItemProps {
     item: DownloadHistory;

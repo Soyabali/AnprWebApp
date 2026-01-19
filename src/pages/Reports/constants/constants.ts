@@ -26,9 +26,12 @@ export const STATUS_CONFIG = {
 
 export const INITIAL_FILTER_STATE = {
     searchTerm: "",
-    startDate: "",
-    endDate: "",
-    fileType: "all",
-    status: "all"
+    fromDateFilter: null,
+    toDateFilter: null,
+    vehicleTypeFilter: "all",
+    siteFilter: "all",
+    locationFilter: "all",
+    cameraFilter: "all",
+    reportTypeFilter: "all",
 };
 

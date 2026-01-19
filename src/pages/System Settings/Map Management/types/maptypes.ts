@@ -1,20 +1,23 @@
 // mapManagement.types.ts
 export interface MapConfiguration {
     id: string;
-    mapProvider: 'google' | 'leaflet';
-    googleApiKey?: string;
-    mapStyle: 'roadmap' | 'satellite' | 'hybrid' | 'terrain';
+    map_provider: 'google' | 'leaflet';
+    api_key?: string;
+    map_style: 'roadmap' | 'satellite' | 'hybrid' | 'terrain' | 'dark';
     defaultZoom: number;
     defaultCenter: {
         lat: number;
         lng: number;
     };
-    enableGeofencing: boolean;
-    enableHeatmaps: boolean;
-    enableTraffic: boolean;
-    layers: string[];
+    features: Features;
     createdAt: Date;
     updatedAt: Date;
+}
+
+export interface Features {
+    geofencing: boolean,
+    heatmaps: boolean,
+    traffic: boolean
 }
 
 export interface MapLayer {

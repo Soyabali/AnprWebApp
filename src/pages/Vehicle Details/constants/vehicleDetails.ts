@@ -135,8 +135,10 @@ export const SAMPLE_QUERY_RECORDS = [
 
 export const INITIAL_FILTER_STATE = {
     searchTerm: "",
-    dateRange: "",
+    fromDateFilter: null,
+    toDateFilter: null,
+    durationFilter: "all",
     siteFilter: "all",
     locationFilter: "all",
-    durationFilter: "all"
+    cameraFilter: "all",
 };

@@ -1,7 +1,7 @@
 /** @format */
 
-import { QueryRecord, DownloadHistory } from './types';
-import plateImage from "../../assets/Images/plate.jpg";
+import { QueryRecord, DownloadHistory } from '../Types/types';
+import plateImage from "../../../assets/Images/plate.jpg";
 
 export const SAMPLE_REPORT_RECORDS: QueryRecord[] = [
     {
@@ -124,3 +124,5 @@ export const INITIAL_DOWNLOAD_HISTORY: DownloadHistory[] = [
         downloadUrl: "#",
     },
 ];
+
+

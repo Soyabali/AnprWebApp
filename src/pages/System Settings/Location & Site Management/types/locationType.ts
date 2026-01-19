@@ -1,19 +1,16 @@
 export interface LocationResponse {
-  location: ApiLocation;
-  project_id: number;
+  id: string;
+  name: string;
+  project_id: string;
   project_name: string;
-  created_at: string; // ISO timestamp
+  created_at: string; 
 }
 
-export interface ApiLocation {
-  location_id: number;
-  location_name: string;
-}
 
 
 export interface CreateLocationPayload {
   name: string;
-  project_id: number | null;
+  project_id: string ;
 }
 
 
@@ -48,19 +45,19 @@ export interface SiteLocationResponse {
 
 
 export interface ApiSite {
-  site_id: number;
+  site_id: string;
   site_name: string;
 }
 
 export interface ApiLocation {
-  location_id: number;
+  location_id: string;
   location_name: string;
 }
 
 
 export interface CreateSitePayload {
   name: string;
-  location_id: number | null;
+  location_id: string;
 }
 
 

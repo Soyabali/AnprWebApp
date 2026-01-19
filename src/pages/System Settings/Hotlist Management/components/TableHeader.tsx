@@ -18,28 +18,29 @@ import React from "react";
 interface TableHeaderProps {
     onExport: () => void;
     onOpenFilters: () => void;
-    onRefresh: () => void;
-    onAddNew: () => void;
-    onViewDashboard: () => void;
     appliedFilters: HotlistFilterState;
     filteredCount: number;
     totalCount: number;
 }
 
-const TableHeader = ({
+const TableHeader: React.FC<TableHeaderProps> = ({
     onExport,
     onOpenFilters,
     appliedFilters,
     filteredCount,
     totalCount,
-}: TableHeaderProps) => {
+
+
+}) => {
     const getActiveFilterCount = () => {
         let count = 0;
-        // if (appliedFilters.searchTerm) count++;
-        // if (appliedFilters.role !== "all") count++;
+        if (appliedFilters.searchFilter) count++;
+        if (appliedFilters.fromDateFilter || appliedFilters.toDateFilter) count++;
+        if (appliedFilters.vehicleTypeFilter !== "all") count++;
+        if (appliedFilters.statusFilter !== "all") count++;
+        if (appliedFilters.alertFilter !=='') count++;
         return count;
     };
-
     const activeFilterCount = getActiveFilterCount();
 
     return (

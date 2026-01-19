@@ -1,11 +1,9 @@
 /** @format */
 
 import DashboardLayout from '../../components/layout/DashboardLayout';
-import { Box, Grid } from "@mui/material";
+import { Box, Card, Grid, Typography } from "@mui/material";
 
-// Import components
 import {
-  // LiveCameraFeed,
   VehicleDistributionCard,
   CameraListTable,
   CameraLocationsMap,
@@ -13,94 +11,270 @@ import {
 
 
 import { useCallback, useEffect, useState } from 'react';
-import { Camera } from '../System Settings/Camera Management/types/camera';
-import { getApi } from '../../Repository/Api';
+import { getApi, postApi } from '../../Repository/Api';
 import endPoints from '../../Repository/apiConfig';
 import { CameraDetailsModal, VideoFeedModal } from '../../components/Modals';
 import LiveMonitoringCount from '../Live Monitoring/components/LiveMonitoringCount';
 import VehicleDetectionsCard from './components/VehicleDetectionsCard';
+import { Camera, CameraListApiResponse, CameraStreamData, CameraStreamInfo, CameraStreamResponse, DashboardKPIs, DashboardSummaryResponse, MapManagement, StatCardItem, VehicleCategoryCount, VehicleDataItem, VehicleTimeSeriesApiResponse, VehicleTimeSeriesFilterState, VehicleTimeSeriesRecord } from './type/dashboard';
+import CameraLocationsGoogleMap from './components/CameraLocationsGooglMap';
+import { CardSkeleton, StatCardSkeleton } from '../../components/Skeleton/StatCardSkeleton';
+
+const INITIAL_FILTER_STATE = {
+  timeFilter: "month",
+  vehicleTypeFilter: "all",
+};
+
+const mapCountSummaryToStats = (
+  summary: DashboardKPIs
+): StatCardItem[] => {
+  return [
+    {
+      label: "Plates Captured",
+      value: summary.platecapured,
+      gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+      description: "Total captured plates",
+      path: "/live-monitoring",
+    },
+    {
+      label: "Vehicle Classification",
+      value: summary.vehicleclassified,
+      gradient: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
+      description: "Total captured vehicle classified",
+      path: "/vehicle-classification",
+    },
+    {
+      label: "Reports",
+      value: summary.totalreports,
+      gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
+      description: "Total generated reports",
+      path: "/reports",
+    },
+    {
+      label: "Hotlist vehicles",
+      value: summary.totalhotlistvehicle,
+      gradient: "linear-gradient(135deg, #ff4081 0%, #ff6b6b 100%)",
+      description: "Total hotlist vehicles",
+      path: "/system-settings/hotlist-management",
+    },
+    {
+      label: "Users",
+      value: summary.totaluser,
+      gradient: "linear-gradient(135deg, #009688 0%, #4db6ac 100%)",
+      description: "Total user accounts",
+      path: "/system-settings/user-management",
+    },
+  ];
+};
 
 
-// TS Type for stats
+const mapvehicleTypeCount = (
+  categories: VehicleCategoryCount[]
+): VehicleDataItem[] => {
+  return categories.map((item) => {
+    switch (item.type) {
+      case "Two Wheeler":
+        return {
+          name: "Two Wheeler",
+          value: item.count,
+          color: "#ff4081",
+        };
 
+      case "Three Wheeler":
+        return {
+          name: "Three Wheeler",
+          value: item.count,
+          color: "#0077ff",
+        };
 
+      case "Four Wheeler":
+        return {
+          name: "Four Wheeler",
+          value: item.count,
+          color: "#00ff88",
+        };
 
+      case "Heavy Vehicle":
+        return {
+          name: "Heavy Vehicle",
+          value: item.count,
+          color: "#ff9800",
+        };
 
+      default:
+        return {
+          name: item.type,
+          value: item.count,
+          color: "#cccccc",
+        };
+    }
+  });
+};
 
-const monitoringStats = [
-  {
-    label: "Plates Captured",
-    value: "1",
-    gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
-    description: "Total captured plates",
-    path: "/live-monitoring",
-  },
-  {
-    label: "Vehicle Classification",
-    value: "1",
-    gradient: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
-    description: "Total captured vehicle classified",
-    path: "/vehicle-classification",
-  },
-  {
-    label: "Reports",
-    value: "0",
-    gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
-    description: "Total generated reports",
-    path: "/reports",
-  },
-  {
-    label: "Hotlist vehicles",
-    value: "2",
-    gradient: "linear-gradient(135deg, #ff4081 0%, #ff6b6b 100%)",
-    description: "Total hotlist vehicles",
-    path: "/system-settings/hotlist-management",
-  },
-  {
-    label: "Users",
-    value: "2",
-    gradient: "linear-gradient(135deg, #009688 0%, #4db6ac 100%)",
-    description: "Total user accounts",
-    path: "/system-settings/user-management",
-  },
-  // {
-  //   label: "Total Cameras",
-  //   value: "30",
-  //   gradient: "linear-gradient(135deg, #9c27b0 0%, #e040fb 100%)",
-  //   description: "Online cameras",
-  //   path: "/camera-management",
-  // },
-];
 
 
 const DashboardPage = () => {
   const [page, setPage] = useState<number>(0);
-  const [rowsPerPage, setRowsPerPage] = useState<number>(10);
+  const [rowsPerPage, setRowsPerPage] = useState<number>(8);
   const [total, setTotal] = useState<number>(0);
   const [cameraData, setCameraData] = useState<Camera[]>([]);
   const [detailsModalOpen, setDetailsModalOpen] = useState<boolean>(false);
   const [videoModalOpen, setVideoModalOpen] = useState<boolean>(false);
   const [selectedCamera, setSelectedCamera] = useState<Camera | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [stats, setStats] = useState<StatCardItem[]>([]);
+  const [vehicleCategory, setVehicleCategory] = useState<VehicleDataItem[]>([]);
+  const [vehicleDetection, setVehicleDetection] = useState<VehicleTimeSeriesRecord[]>([]);
+  const [streamInfo, setStreamInfo] = useState<CameraStreamInfo | null>(null);
+  const [appliedFilters, setAppliedFilters] = useState<VehicleTimeSeriesFilterState>(INITIAL_FILTER_STATE);
+  const [mapConfig, setMapConfig] = useState<MapManagement | null>(null);
 
-  const FetchCameras = async () => {
-    await getApi<{ items: Camera[]; total: number; }>(endPoints.getallCameraData(page + 1, rowsPerPage), {
-      setLoading,
+  // loading states
+  const [dashbordloading, setDashboardLoading] = useState(false);
+  const [VehicleDetectionloading, setVehicleDetectionLoading] = useState(false);
+  const [cameraloading, setCameraLoading] = useState(false);
+  const [streamingonloading, setStreamingOnLoading] = useState(false);
+  const [streamingoffloading, setStreamingOffLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+
+
+  const fetchDashboardSummary = async () => {
+    await getApi<DashboardSummaryResponse>(
+      endPoints.dashboardsummary, {
+      setLoading: setDashboardLoading,
+      useAuth: true,
+      errorMsg: "Failed to fetch dashboard data!",
+      additionalFunctions: [
+        (res) => {
+          setStats(mapCountSummaryToStats(res.kpis));
+          setVehicleCategory(mapvehicleTypeCount(res.vehicleCategory));
+          setMapConfig(res.map_management);
+        },
+      ],
+    }
+    );
+  };
+
+  const fetchVehicleDetecttionchart = async () => {
+    await getApi<VehicleTimeSeriesApiResponse>(
+      endPoints.getVehicleDetectionChartData(
+        {
+          time_filter: appliedFilters.timeFilter,
+          vehicle_type: appliedFilters.vehicleTypeFilter,
+        }
+      ),
+      {
+        setLoading: setVehicleDetectionLoading,
+        useAuth: true,
+        errorMsg: "Failed to fetch dashboard vehicle detection data!",
+        additionalFunctions: [
+          (res) => {
+            setVehicleDetection(res.data.records);
+          },
+        ],
+      }
+    );
+  };
+
+
+  const FetchCameras = useCallback(async () => {
+    await getApi<CameraListApiResponse>(endPoints.getallCameraData(
+      {
+        page: page + 1,
+        page_size: rowsPerPage,
+      }
+    ), {
+      setLoading: setCameraLoading,
       useAuth: true,
       errorMsg: "Failed to Fetch Cameras!",
       additionalFunctions: [
         (res) => {
-          setCameraData(res.items);
-          setTotal(res.total);
+          setCameraData(res.data);
+          setTotal(res.meta.total);
         },
       ],
     });
-  };
+  }, [page, rowsPerPage]);
+
+
+
+  useEffect(() => {
+    fetchDashboardSummary();
+  }, []);
 
   useEffect(() => {
     FetchCameras();
-  }, [page, rowsPerPage]);
+  }, [FetchCameras]);
 
+  useEffect(() => {
+    fetchVehicleDetecttionchart();
+  }, [appliedFilters]);
+
+  useEffect(() => {
+    const loadInitialData = async () => {
+      await Promise.all([
+        fetchDashboardSummary(),
+        FetchCameras(),
+        fetchVehicleDetecttionchart(),
+      ]);
+      setInitialLoading(false);
+    };
+
+    loadInitialData();
+  }, []);
+
+
+  const handleOpenStreming = useCallback(
+    async (payload: Partial<CameraStreamData>) => {
+      if (!payload.camera_id) return;
+
+      await postApi<CameraStreamResponse>(
+        endPoints.streamUrl(payload.camera_id),
+        payload,
+        {
+          setLoading: setStreamingOnLoading,
+          useAuth: true,
+          successMsg: "Camera streaming successfully",
+          errorMsg: "Failed to streaming camera",
+          additionalFunctions: [
+            (res) => {
+              setStreamInfo(res?.data ?? null);
+            },
+          ],
+        }
+      );
+    },
+    []
+  );
+
+  const handleCloseStreming = useCallback(
+    async (payload: Partial<CameraStreamData>) => {
+      try {
+        if (payload?.camera_id) {
+
+          await postApi<CameraStreamResponse>(
+            endPoints.stopStreamUrl(payload.camera_id),
+            payload,
+            {
+              setLoading: setStreamingOffLoading,
+              useAuth: true,
+              successMsg: "Camera streaming stopped",
+              errorMsg: "Failed to stop camera streaming",
+              additionalFunctions: [
+                (res) => {
+                  setStreamInfo(res?.data ?? null);
+                },
+              ],
+            }
+          );
+        }
+      } finally {
+        setStreamInfo(null);
+        setVideoModalOpen(false);
+        setSelectedCamera(null);
+      }
+    },
+    []
+  );
 
 
   const handleChangePage = useCallback(
@@ -115,10 +289,10 @@ const DashboardPage = () => {
     setPage(0);
   }, []);
 
-
   const handleViewVideo = useCallback((camera: Camera) => {
     setSelectedCamera(camera);
     setVideoModalOpen(true);
+    handleOpenStreming({ camera_id: camera.camera_id })
   }, []);
 
   const handleViewDetails = useCallback((camera: Camera) => {
@@ -129,38 +303,87 @@ const DashboardPage = () => {
   return (
     <>
       <DashboardLayout>
-        {/* Header Section */}
-        <Box sx={{ mb: 2 }}>
-          {/* <DashboardStats data={dummyStats} /> */}
-          <LiveMonitoringCount data={monitoringStats} />
-        </Box>
+        {initialLoading ? (
+          <>
+            <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }} >
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }} key={i}>
+                  <StatCardSkeleton />
+                </Grid>
+              ))}
+            </Grid>
+            <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }} >
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Grid size={{ xs: 12, lg: 6 }} key={i}>
+                  <CardSkeleton />
+                </Grid>
+              ))}
+            </Grid>
+          </>
+        ) : (
+          <>
+            {/* Header Section */}  
+            <Box sx={{ mb: 2 }}>
+              <LiveMonitoringCount data={stats} loading={dashbordloading} />
+            </Box>
 
-        {/* Main Content Grid */}
-        <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }} >
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <VehicleDetectionsCard />
-          </Grid>
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <VehicleDistributionCard />
-          </Grid>
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <CameraListTable
-              loading={loading}
-              cameraData={cameraData}
-              page={page}
-              rowsPerPage={rowsPerPage}
-              total={total}
-              handleChangePage={handleChangePage}
-              handleChangeRowsPerPage={handleChangeRowsPerPage}
-              onViewDetails={handleViewDetails}
-              onViewVideo={handleViewVideo}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <CameraLocationsMap />
-          </Grid>
-
-        </Grid>
+            {/* Main Content Grid */}
+            <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }} >
+              <Grid size={{ xs: 12, lg: 6 }}>
+                <VehicleDetectionsCard
+                  data={vehicleDetection}
+                  appliedFilters={appliedFilters}
+                  onApplyFilters={setAppliedFilters}
+                  loading={VehicleDetectionloading}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, lg: 6 }}>
+                <VehicleDistributionCard
+                  vehicleCategory={vehicleCategory}
+                  loading={dashbordloading}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, lg: 6 }}>
+                <CameraListTable
+                  cameraData={cameraData}
+                  page={page}
+                  rowsPerPage={rowsPerPage}
+                  total={total}
+                  handleChangePage={handleChangePage}
+                  handleChangeRowsPerPage={handleChangeRowsPerPage}
+                  onViewDetails={handleViewDetails}
+                  onViewVideo={handleViewVideo}
+                  loading={cameraloading}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, lg: 6 }}>
+                {mapConfig && mapConfig.map_provider === "google" ? (
+                  <CameraLocationsGoogleMap
+                    cameraData={cameraData}
+                    mapStyle={mapConfig?.map_style}
+                    features={mapConfig?.features}
+                    api_key={mapConfig?.api_key}
+                  />
+                ) : mapConfig ? (
+                  <CameraLocationsMap
+                    cameraData={cameraData}
+                    features={mapConfig.features}
+                    mapStyle={mapConfig.map_style}
+                  />
+                ) :
+                  <Card sx={{ p: 2, borderRadius: 0, height: "100%", display: "flex", flexDirection: "column", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
+                    <Typography variant="h6" fontWeight={600} mb={1}>
+                      Camera Locations
+                    </Typography>
+                    <Typography variant="h6" fontWeight={600} sx={{ textAlign: 'center', pt: "100px" }}>
+                      No records found
+                    </Typography>
+                  </Card>
+                }
+              </Grid>
+            </Grid>
+          </>
+        )}
       </DashboardLayout>
       <CameraDetailsModal
         open={detailsModalOpen}
@@ -171,8 +394,15 @@ const DashboardPage = () => {
 
       <VideoFeedModal
         open={videoModalOpen}
-        onClose={() => setVideoModalOpen(false)}
+        onClose={() =>
+          handleCloseStreming({
+            camera_id: selectedCamera?.camera_id,
+          })
+        }
         camera={selectedCamera}
+        streamurl={streamInfo}
+        streamingonloading={streamingonloading}
+        streamingoffloading={streamingoffloading}
       />
     </>
   );

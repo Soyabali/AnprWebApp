@@ -1,7 +1,7 @@
 /** @format */
 
 import { useMemo } from 'react';
-import { QueryRecord, FilterState, DownloadHistory, FileFilterState } from './types';
+import { QueryRecord, FilterState, DownloadHistory, FileFilterState } from './Types/types';
 
 export const useFilteredRecords = (records: QueryRecord[], appliedFilters: FilterState) => {
     return useMemo(() => {

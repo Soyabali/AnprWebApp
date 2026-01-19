@@ -70,7 +70,7 @@ export const ViolationTimeSeries = () => {
             <ToggleButtonGroup
               value={violationType}
               exclusive
-              onChange={(e, newValue) => newValue && setViolationType(newValue)}
+              onChange={(_e, newValue) => newValue && setViolationType(newValue)}
               size="small"
             >
               <ToggleButton value="all">All</ToggleButton>
@@ -82,7 +82,7 @@ export const ViolationTimeSeries = () => {
             <ToggleButtonGroup
               value={timeFrame}
               exclusive
-              onChange={(e, newValue) => newValue && setTimeFrame(newValue)}
+              onChange={(_e, newValue) => newValue && setTimeFrame(newValue)}
               size="small"
             >
               <ToggleButton value="week">Week</ToggleButton>

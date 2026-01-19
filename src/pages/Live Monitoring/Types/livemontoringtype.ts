@@ -54,17 +54,7 @@ export interface LiveMonitoringApiResponse {
     data: LiveMonitoringData;
 }
 
-export interface LiveMonitoringTableProps {
-    data: DetectionRecord[];
-    loading: boolean;
 
-    page: number;
-    rowsPerPage: number;
-    total: number;
-
-    onPageChange: (page: number) => void;
-    onRowsPerPageChange: (rows: number) => void;
-}
 
 export interface LiveMonitoringCameraProps {
     currentDetection: DetectionRecord | null;
@@ -72,26 +62,31 @@ export interface LiveMonitoringCameraProps {
 }
 
 
-export interface FilterState {
-    searchTerm: string;
-    vehicleType: string; // "all" | "2-Wheeler" | ...
-    siteFilter: string;  // "all" | siteName
-    locationFilter: string; // "all" | locationName
-    cameraFilter: string; // "all" | cam-101
-    fromDate: string | null; // "2024-12-15"
-    toDate: string | null;   // "2024-12-18"
+export interface LiveMonitorFilterState {
+    locationFilter: string;
+    siteFilter: string;
+    cameraFilter: string;
 }
 
-export interface FiltersModalProps {
+export interface LiveMonitoringTableProps {
+    loading:boolean,
+    data: DetectionRecord[];
+    page: number;
+    rowsPerPage: number;
+    total: number;
+    appliedFilters: LiveMonitorFilterState;
+    onPageChange: (page: number) => void;
+    onRowsPerPageChange: (rows: number) => void;
+    onApplyFilters: (filters: LiveMonitorFilterState) => void;
+}
+
+export interface LiveMonitoringFiltersModalProps {
     open: boolean;
     onClose: () => void;
-    onApplyFilters: (filters: FilterState) => void;
-    initialFilters: FilterState;
-    uniqueSites: string[];
-    uniqueLocations: string[];
-    uniqueCamera: string[];
+    onApplyFilters: (filters: LiveMonitorFilterState) => void;
+    initialFilters: LiveMonitorFilterState;
 }
 
 
 
-export interface AppliedFilterState extends FilterState { }
+export interface AppliedFilterState extends LiveMonitorFilterState { }

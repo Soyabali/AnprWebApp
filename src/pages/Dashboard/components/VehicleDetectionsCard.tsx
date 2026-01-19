@@ -1,4 +1,4 @@
-import React, { memo, useMemo, useState } from "react";
+import React, { memo, useMemo } from "react";
 import {
   Card,
   Typography,
@@ -17,121 +17,85 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { VehicleDetectionsCardProps } from "../type/dashboard";
+import FullPageLoader from "../../../components/FullPageLoader";
 
 type TimeFilter = "today" | "week" | "month" | "year";
 type VehicleFilter = "all" | "Two Wheeler" | "Three Wheeler" | "Four Wheeler" | "Heavy Vehicle";
 
-interface DetectionRecord {
-  hour: string;
-  Two: number;
-  Three: number;
-  Four: number;
-  Heavy: number;
-}
-
-/* ===================== MOCK DATA ===================== */
-const TODAY_DATA: DetectionRecord[] = [
-  { hour: "00:00", Two: 40, Three: 20, Four: 10, Heavy: 5 },
-  { hour: "02:00", Two: 30, Three: 15, Four: 8, Heavy: 4 },
-  { hour: "04:00", Two: 20, Three: 10, Four: 5, Heavy: 3 },
-  { hour: "06:00", Two: 80, Three: 40, Four: 20, Heavy: 10 },
-  { hour: "08:00", Two: 220, Three: 110, Four: 55, Heavy: 28 },
-  { hour: "10:00", Two: 190, Three: 95, Four: 48, Heavy: 24 },
-  { hour: "12:00", Two: 210, Three: 105, Four: 53, Heavy: 26 },
-  { hour: "14:00", Two: 200, Three: 100, Four: 50, Heavy: 25 },
-  { hour: "16:00", Two: 280, Three: 140, Four: 70, Heavy: 35 },
-  { hour: "18:00", Two: 250, Three: 125, Four: 63, Heavy: 31 },
-  { hour: "20:00", Two: 120, Three: 60, Four: 30, Heavy: 15 },
-  { hour: "22:00", Two: 50, Three: 25, Four: 13, Heavy: 6 },
-];
-
-const WEEK_DATA: DetectionRecord[] = [
-  { hour: "Mon", Two: 1200, Three: 600, Four: 350, Heavy: 180 },
-  { hour: "Tue", Two: 1350, Three: 680, Four: 390, Heavy: 200 },
-  { hour: "Wed", Two: 1500, Three: 720, Four: 420, Heavy: 220 },
-  { hour: "Thu", Two: 1700, Three: 850, Four: 480, Heavy: 260 },
-  { hour: "Fri", Two: 1900, Three: 900, Four: 520, Heavy: 300 },
-  { hour: "Sat", Two: 1600, Three: 780, Four: 460, Heavy: 240 },
-  { hour: "Sun", Two: 1400, Three: 700, Four: 410, Heavy: 210 },
-];
-
-const MONTH_DATA: DetectionRecord[] = [
-  { hour: "Week 1", Two: 5200, Three: 2600, Four: 1400, Heavy: 720 },
-  { hour: "Week 2", Two: 5800, Three: 2900, Four: 1550, Heavy: 780 },
-  { hour: "Week 3", Two: 6100, Three: 3050, Four: 1650, Heavy: 820 },
-  { hour: "Week 4", Two: 6400, Three: 3200, Four: 1700, Heavy: 860 },
-];
-
-
-const YEAR_DATA: DetectionRecord[] = [
-  { hour: "Jan", Two: 21000, Three: 10500, Four: 5600, Heavy: 2800 },
-  { hour: "Feb", Two: 19500, Three: 9800, Four: 5300, Heavy: 2600 },
-  { hour: "Mar", Two: 22500, Three: 11200, Four: 5900, Heavy: 3000 },
-  { hour: "Apr", Two: 24000, Three: 12000, Four: 6300, Heavy: 3200 },
-  { hour: "May", Two: 26000, Three: 13000, Four: 6800, Heavy: 3500 },
-  { hour: "Jun", Two: 25000, Three: 12500, Four: 6600, Heavy: 3400 },
-  { hour: "Jul", Two: 27000, Three: 13500, Four: 7100, Heavy: 3700 },
-  { hour: "Aug", Two: 26500, Three: 13200, Four: 7000, Heavy: 3600 },
-  { hour: "Sep", Two: 25500, Three: 12800, Four: 6800, Heavy: 3500 },
-  { hour: "Oct", Two: 28000, Three: 14000, Four: 7500, Heavy: 3900 },
-  { hour: "Nov", Two: 29500, Three: 14800, Four: 7800, Heavy: 4100 },
-  { hour: "Dec", Two: 31000, Three: 15500, Four: 8200, Heavy: 4300 },
-];
 
 
 /* ===================== COMPONENT ===================== */
-const VehicleDetectionsCard: React.FC = () => {
-  const [timeFilter, setTimeFilter] = useState<TimeFilter>("today");
-  const [vehicleFilter, setVehicleFilter] = useState<VehicleFilter>("all");
+const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
+  data,
+  appliedFilters,
+  onApplyFilters,
+  loading
+}) => {
 
-  /* ===================== DATA PROCESSING ===================== */
-  const activeData = useMemo(() => {
-    if (timeFilter === "week") return WEEK_DATA;
-    if (timeFilter === "month") return MONTH_DATA;
-    if (timeFilter === "year") return YEAR_DATA;
-    return TODAY_DATA;
-  }, [timeFilter]);
+
 
   const chartData = useMemo(() => {
-    return activeData.map(item => ({
+    return data.map(item => ({
       ...item,
-      "Two Wheeler": item.Two,
-      "Three Wheeler": item.Three,
-      "Four Wheeler": item.Four,
-      "Heavy Vehicle": item.Heavy,
+      "Two Wheeler": item.two_wheeler,
+      "Three Wheeler": item.three_wheeler,
+      "Four Wheeler": item.four_wheeler,
+      "Heavy Vehicle": item.heavy_vehicle,
     }));
-  }, [activeData]);
+  }, [data]);
 
   const totals = useMemo(() => ({
-    Two: activeData.reduce((sum, item) => sum + item.Two, 0),
-    Three: activeData.reduce((sum, item) => sum + item.Three, 0),
-    Four: activeData.reduce((sum, item) => sum + item.Four, 0),
-    Heavy: activeData.reduce((sum, item) => sum + item.Heavy, 0),
-  }), [activeData]);
+    Two: data.reduce((sum, item) => sum + item.two_wheeler, 0),
+    Three: data.reduce((sum, item) => sum + item.three_wheeler, 0),
+    Four: data.reduce((sum, item) => sum + item.four_wheeler, 0),
+    Heavy: data.reduce((sum, item) => sum + item.heavy_vehicle, 0),
+  }), [data]);
 
   const totalDetections = totals.Two + totals.Three + totals.Four + totals.Heavy;
 
 
 
   const peakHour = useMemo(() => {
-    const peak = activeData.reduce((max, curr) => {
-      const total = curr.Two + curr.Three + curr.Four + curr.Heavy;
-      const maxTotal = max.Two + max.Three + max.Four + max.Heavy;
+    if (!data.length) {
+      return { hour: "-", value: 0 };
+    }
+
+    const peak = data.reduce((max, curr) => {
+      const total =
+        curr.two_wheeler +
+        curr.three_wheeler +
+        curr.four_wheeler +
+        curr.heavy_vehicle;
+
+      const maxTotal =
+        max.two_wheeler +
+        max.three_wheeler +
+        max.four_wheeler +
+        max.heavy_vehicle;
+
       return total > maxTotal ? curr : max;
-    }, activeData[0]);
+    });
 
     return {
-      hour: peak.hour,
-      value: peak.Two + peak.Three + peak.Four + peak.Heavy,
+      hour: peak.label,
+      value:
+        peak.two_wheeler +
+        peak.three_wheeler +
+        peak.four_wheeler +
+        peak.heavy_vehicle,
     };
-  }, [activeData]);
+  }, [data]);
+
+
+
 
 
   /* ===================== TOOLTIP ===================== */
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (!active || !payload?.length) return null;
+  const CustomTooltip = ({ active, payload, label, appliedFilters }: any) => {
+    if (!active || !payload?.length || payload.length === 0) return null;
 
-    if (vehicleFilter === "all") {
+    if (appliedFilters.vehicleTypeFilter === "all") {
       const total = payload.reduce((sum: number, item: any) => sum + item.value, 0);
 
       return (
@@ -182,14 +146,14 @@ const VehicleDetectionsCard: React.FC = () => {
     } else {
       // Single vehicle selected
       const vehicleName =
-        vehicleFilter === "Two Wheeler" ? "Two Wheeler" :
-          vehicleFilter === "Three Wheeler" ? "Three Wheeler" :
-            vehicleFilter === "Four Wheeler" ? "Four Wheeler" : "Heavy Vehicle";
+        appliedFilters.vehicleTypeFilter === "two_wheeler" ? "Two Wheeler" :
+          appliedFilters.vehicleTypeFilter === "three_wheeler" ? "Three Wheeler" :
+            appliedFilters.vehicleTypeFilter === "four_wheeler" ? "Four Wheeler" : "Heavy Vehicle";
 
       const vehicleColor =
-        vehicleFilter === "Two Wheeler" ? "#0077ff" :
-          vehicleFilter === "Three Wheeler" ? "#ff4081" :
-            vehicleFilter === "Four Wheeler" ? "#00ff88" : "#ff9800";
+        appliedFilters.vehicleTypeFilter === "two_wheeler" ? "#0077ff" :
+          appliedFilters.vehicleTypeFilter === "three_wheeler" ? "#ff4081" :
+            appliedFilters.vehicleTypeFilter === "four_wheeler" ? "#00ff88" : "#ff9800";
 
       return (
         <Box
@@ -243,22 +207,32 @@ const VehicleDetectionsCard: React.FC = () => {
         <Stack direction="row" spacing={1}>
           <FormControl size="small" sx={{ minWidth: 120 }}>
             <Select
-              value={vehicleFilter}
-              onChange={e => setVehicleFilter(e.target.value as VehicleFilter)}
+              value={appliedFilters.vehicleTypeFilter}
+              onChange={(e) =>
+                onApplyFilters({
+                  ...appliedFilters,
+                  vehicleTypeFilter: e.target.value as VehicleFilter,
+                })
+              }
               sx={{ borderRadius: '5px' }}
             >
               <MenuItem value="all">All Vehicles</MenuItem>
-              <MenuItem value="Two Wheeler">Two Wheeler</MenuItem>
-              <MenuItem value="Three Wheeler">Three Wheeler</MenuItem>
-              <MenuItem value="Four Wheeler">Four Wheeler</MenuItem>
-              <MenuItem value="Heavy Vehicle">Heavy Vehicle</MenuItem>
+              <MenuItem value="two_wheeler">Two Wheeler</MenuItem>
+              <MenuItem value="three_wheeler">Three Wheeler</MenuItem>
+              <MenuItem value="four_wheeler">Four Wheeler</MenuItem>
+              <MenuItem value="heavy_vehicle">Heavy Vehicle</MenuItem>
             </Select>
           </FormControl>
 
           <FormControl size="small" sx={{ minWidth: 120 }}>
             <Select
-              value={timeFilter}
-              onChange={e => setTimeFilter(e.target.value as TimeFilter)}
+              value={appliedFilters.timeFilter}
+              onChange={(e) =>
+                onApplyFilters({
+                  ...appliedFilters,
+                  timeFilter: e.target.value as TimeFilter,
+                })
+              }
               sx={{ borderRadius: '5px' }}
             >
               <MenuItem value="today">Today</MenuItem>
@@ -272,120 +246,132 @@ const VehicleDetectionsCard: React.FC = () => {
 
       {/* ---------- CHART ---------- */}
       <Box sx={{ flex: 1, height: 250 }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={chartData}>
-            <defs>
-              <linearGradient id="colorCar" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0077ff" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="#0077ff" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="colorBike" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#ff4081" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="#ff4081" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="colorTruck" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#00ff88" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="#00ff88" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="colorBus" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#ff9800" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="#ff9800" stopOpacity={0} />
-              </linearGradient>
-            </defs>
+        {loading ?
+          <FullPageLoader />
+          :
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={chartData}>
+              <defs>
+                <linearGradient id="colorCar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#0077ff" stopOpacity={0.8} />
+                  <stop offset="95%" stopColor="#0077ff" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="colorBike" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#ff4081" stopOpacity={0.8} />
+                  <stop offset="95%" stopColor="#ff4081" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="colorTruck" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#00ff88" stopOpacity={0.8} />
+                  <stop offset="95%" stopColor="#00ff88" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="colorBus" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#ff9800" stopOpacity={0.8} />
+                  <stop offset="95%" stopColor="#ff9800" stopOpacity={0} />
+                </linearGradient>
+              </defs>
 
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(0, 0, 0, 0.05)" vertical={false} />
-            <XAxis
-              dataKey="hour"
-              axisLine={false}
-              tickLine={false}
-              tick={{ fontSize: 11 }}
-            />
-            <YAxis
-              axisLine={false}
-              tickLine={false}
-              tick={{ fontSize: 11 }}
-            />
-            <Tooltip content={<CustomTooltip />} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0, 0, 0, 0.05)" vertical={false} />
+              <XAxis
+                dataKey="label"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 11 }}
+              />
+              <YAxis
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 11 }}
+              />
+              <Tooltip
+                content={(props) => (
+                  <CustomTooltip
+                    {...props}
+                    appliedFilters={appliedFilters}
+                  />
+                )}
+              />
 
-            {/* Show stacked areas for "All Vehicles" */}
-            {vehicleFilter === "all" ? (
-              <>
-                <Area
-                  type="monotone"
-                  dataKey="Two Wheeler"
-                  stackId="1"
-                  stroke="#0077ff"
-                  fill="url(#colorCar)"
-                  strokeWidth={1}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="Three Wheeler"
-                  stackId="1"
-                  stroke="#ff4081"
-                  fill="url(#colorBike)"
-                  strokeWidth={1}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="Four Wheeler"
-                  stackId="1"
-                  stroke="#00ff88"
-                  fill="url(#colorTruck)"
-                  strokeWidth={1}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="Heavy Vehicle"
-                  stackId="1"
-                  stroke="#ff9800"
-                  fill="url(#colorBus)"
-                  strokeWidth={1}
-                />
-              </>
-            ) : (
-              // Show single area for selected vehicle type
-              <>
-                {vehicleFilter === "Two Wheeler" && (
+
+              {/* Show stacked areas for "All Vehicles" */}
+              {appliedFilters.vehicleTypeFilter === "all" ? (
+                <>
                   <Area
                     type="monotone"
                     dataKey="Two Wheeler"
+                    stackId="1"
                     stroke="#0077ff"
                     fill="url(#colorCar)"
-                    strokeWidth={2}
+                    strokeWidth={1}
                   />
-                )}
-                {vehicleFilter === "Three Wheeler" && (
                   <Area
                     type="monotone"
                     dataKey="Three Wheeler"
+                    stackId="1"
                     stroke="#ff4081"
                     fill="url(#colorBike)"
-                    strokeWidth={2}
+                    strokeWidth={1}
                   />
-                )}
-                {vehicleFilter === "Four Wheeler" && (
                   <Area
                     type="monotone"
                     dataKey="Four Wheeler"
+                    stackId="1"
                     stroke="#00ff88"
                     fill="url(#colorTruck)"
-                    strokeWidth={2}
+                    strokeWidth={1}
                   />
-                )}
-                {vehicleFilter === "Heavy Vehicle" && (
                   <Area
                     type="monotone"
                     dataKey="Heavy Vehicle"
+                    stackId="1"
                     stroke="#ff9800"
                     fill="url(#colorBus)"
-                    strokeWidth={2}
+                    strokeWidth={1}
                   />
-                )}
-              </>
-            )}
-          </AreaChart>
-        </ResponsiveContainer>
+                </>
+              ) : (
+                // Show single area for selected vehicle type
+                <>
+                  {appliedFilters.vehicleTypeFilter === "two_wheeler" && (
+                    <Area
+                      type="monotone"
+                      dataKey="Two Wheeler"
+                      stroke="#0077ff"
+                      fill="url(#colorCar)"
+                      strokeWidth={2}
+                    />
+                  )}
+                  {appliedFilters.vehicleTypeFilter === "three_wheeler" && (
+                    <Area
+                      type="monotone"
+                      dataKey="Three Wheeler"
+                      stroke="#ff4081"
+                      fill="url(#colorBike)"
+                      strokeWidth={2}
+                    />
+                  )}
+                  {appliedFilters.vehicleTypeFilter === "four_wheeler" && (
+                    <Area
+                      type="monotone"
+                      dataKey="Four Wheeler"
+                      stroke="#00ff88"
+                      fill="url(#colorTruck)"
+                      strokeWidth={2}
+                    />
+                  )}
+                  {appliedFilters.vehicleTypeFilter === "heavy_vehicle" && (
+                    <Area
+                      type="monotone"
+                      dataKey="Heavy Vehicle"
+                      stroke="#ff9800"
+                      fill="url(#colorBus)"
+                      strokeWidth={2}
+                    />
+                  )}
+                </>
+              )}
+            </AreaChart>
+          </ResponsiveContainer>
+        }
       </Box>
 
       {/* ---------- BOTTOM SUMMARY STRIP ---------- */}
@@ -406,7 +392,7 @@ const VehicleDetectionsCard: React.FC = () => {
           {/* Peak Hour */}
           <Box>
             <Typography variant="caption" color="text.secondary">
-              Peak Detection Hour
+              Peak Detection
             </Typography>
             <Typography fontWeight={700} color="#0077ff">
               {peakHour.hour} ({peakHour.value})

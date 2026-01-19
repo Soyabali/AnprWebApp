@@ -12,7 +12,6 @@ import {
     CalendarToday,
     AccessTime,
     LocationOn,
-    CameraAlt,
     DirectionsCar,
     LocalShipping,
     TwoWheeler,
@@ -20,6 +19,7 @@ import {
 import { QueryRecord } from '../types/queryRecords';
 
 import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
+import { formatDate, formatTime } from '../../../utils/utils';
 
 interface QueryRecordRowProps {
     record: QueryRecord;
@@ -67,7 +67,7 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                     cursor: 'pointer',
                     ":hover": { textDecoration: 'underline' },
                 }}
-                onClick={()=>onViewDetails(record)}
+                onClick={() => onViewDetails(record)}
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Avatar
@@ -78,22 +78,22 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                             height: 40,
                         }}
                     >
-                        {getVehicleIcon(record.vehicleType)}
+                        {getVehicleIcon(record.vehicle_type)}
                     </Avatar>
                     <Typography variant="body2" fontWeight={700}
                         sx={{
                             color: "#1a237e",
                             letterSpacing: 0.5
                         }}>
-                        {record.registrationNumber}
+                        {record.registration_number}
                     </Typography>
                 </Box>
             </TableCell>
 
-            <TableCell sx={{ p: 1.5 }}>
+            <TableCell sx={{ p: 1.5, display:'flex', alignItems:"center", justifyContent:"center"}}>
                 <Box
                     sx={{
-                        width: '100%',
+                        width: '210px',
                         height: { xs: 36, sm: 50 },
                         borderRadius: 0,
                         overflow: "hidden",
@@ -103,7 +103,7 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                 >
                     <Box
                         component="img"
-                        src={record.licensePlateImage}
+                        src={`http://192.168.5.101:8001/${record.license_plate_image}`}
                         alt="License Plate"
                         sx={{
                             width: "100%",
@@ -128,8 +128,8 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                 >
                     <Box
                         component="img"
-                        src={record.vehicleImage}
-                        alt="License Plate"
+                        src={`http://192.168.5.101:8001/${record.vehicle_image}`}
+                        alt="vehicle image"
                         sx={{
                             width: "100%",
                             height: "100%",
@@ -145,38 +145,33 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                     <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
                         <CalendarToday sx={{ fontSize: 12, mr: 0.5, color: '#666' }} />
                         <Typography variant="body2" fontWeight={500}>
-                            {record.date}
+                            {formatDate(record.captured_at)}
                         </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <AccessTime sx={{ fontSize: 12, mr: 0.5, color: '#666' }} />
                         <Typography variant="body2" color="text.secondary">
-                            {record.time}
+                            {formatTime(record.captured_at)}
                         </Typography>
                     </Box>
                 </Box>
             </TableCell>
 
             <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <LocationOn sx={{ fontSize: 14, mr: 0.5, color: '#ff4444' }} />
-                    <Typography variant="body2" fontWeight={500}>
-                        {record.siteName}
-                    </Typography>
-                </Box>
+                {record.camera.site.site_name}
             </TableCell>
 
             <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
                 <Box sx={{ display: '-flex', alignItems: 'center' }}>
-                    <CameraAlt sx={{ fontSize: 14, mr: 0.5, color: '#9c27b0' }} />
+                    <LocationOn sx={{ fontSize: 14, mr: 0.5, color: '#ff4444' }} />
                     <Typography variant="body2">
-                        {record.locationName}
+                        {record.camera.location.location_name}
                     </Typography>
                 </Box>
             </TableCell>
 
             <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
-                {record.vehicleType}
+                {record.vehicle_type}
             </TableCell>
         </TableRow>
     );

@@ -10,12 +10,12 @@ import {
     Stack
 } from "@mui/material";
 import { FilterList } from "@mui/icons-material";
-import { FilterState } from '../types/queryRecords';
+import { QueryRecordFilterState } from '../types/queryRecords';
 
 
 interface TableHeaderProps {
     onOpenFilters: () => void;
-    appliedFilters: FilterState;
+    appliedFilters: QueryRecordFilterState;
     filteredCount: number;
     totalCount: number;
 }
@@ -28,14 +28,14 @@ const TableHeader: React.FC<TableHeaderProps> = ({
 }) => {
     const getActiveFilterCount = () => {
         let count = 0;
-        if (appliedFilters.searchTerm) count++;
-        if (appliedFilters.dateRange) count++;
-        if (appliedFilters.vehicleType !== "all") count++;
+        if (appliedFilters.searchFilter) count++;
+        if (appliedFilters.fromDateFilter || appliedFilters.toDateFilter) count++;
+        if (appliedFilters.vehicleTypeFilter !== "all") count++;
         if (appliedFilters.siteFilter !== "all") count++;
         if (appliedFilters.locationFilter !== "all") count++;
+        if (appliedFilters.cameraFilter !== "all") count++;
         return count;
     };
-
     const activeFilterCount = getActiveFilterCount();
 
     return (
@@ -75,7 +75,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                         size="small"
                         startIcon={<FilterList />}
                         onClick={onOpenFilters}
-                        sx={{ position: 'relative',  borderRadius: '5px', height:40, width:100 }}
+                        sx={{ position: 'relative', borderRadius: '5px', height: 40, width: 100 }}
                     >
                         Filters
                         {activeFilterCount > 0 && (

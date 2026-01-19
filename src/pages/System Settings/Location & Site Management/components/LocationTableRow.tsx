@@ -22,7 +22,7 @@ interface LocationTableRowProps {
     page: number;
     rowsPerPage: number;
     onEditLocation: (location: LocationResponse) => void;
-    onDelete: (id: number) => void;
+    onDelete: (id: string) => void;
 }
 
 
@@ -45,7 +45,7 @@ const LocationTableRow: React.FC<LocationTableRowProps> = ({
     const handleConfirmDelete = async () => {
         setIsDeleting(true);
         try {
-            await onDelete(location.location.location_id);
+            await onDelete(location.id);
         } finally {
             setIsDeleting(false);
             setDeleteModalOpen(false);
@@ -67,11 +67,11 @@ const LocationTableRow: React.FC<LocationTableRowProps> = ({
                 onConfirm={handleConfirmDelete}
                 title="Delete Location"
                 message="Are you sure you want to delete this location?"
-                itemName={`${location.location.location_name}`}
+                itemName={`${location.name}`}
                 loading={isDeleting}
             />
             <TableRow
-                key={location.location.location_id}
+                key={location.id}
                 hover
                 sx={{
                     '&:hover': {
@@ -81,10 +81,10 @@ const LocationTableRow: React.FC<LocationTableRowProps> = ({
                 <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                     {page * rowsPerPage + index + 1}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                    {location.location.location_id}
-                </TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{location.location.location_name}</TableCell>
+                {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                    {location.id}
+                </TableCell> */}
+                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{location.name}</TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{location.project_name}</TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{formatDateTime(location.created_at)}</TableCell>
                 <TableCell align="center" sx={{ whiteSpace: "nowrap", p: 1.5 }}>

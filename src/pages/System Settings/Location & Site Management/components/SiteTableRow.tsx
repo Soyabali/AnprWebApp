@@ -22,7 +22,7 @@ interface LocationTableRowProps {
     page: number;
     rowsPerPage: number;
     onEditSite: (site: SiteLocationResponse) => void;
-    onDelete: (id: number) => void;
+    onDelete: (id: string) => void;
 }
 
 
@@ -81,9 +81,9 @@ const SiteTableRow: React.FC<LocationTableRowProps> = ({
                 <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                     {page * rowsPerPage + index + 1}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                     {site?.site?.site_id}
-                </TableCell>
+                </TableCell> */}
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{site?.site?.site_name}</TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{site?.location?.location_name}</TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{formatDateTime(site?.created_at)}</TableCell>

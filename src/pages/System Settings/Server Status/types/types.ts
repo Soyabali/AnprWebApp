@@ -111,3 +111,61 @@ export interface ServerGroup {
     tags: string[];
     healthStatus: 'healthy' | 'warning' | 'critical';
 }
+
+
+export interface SystemMemory {
+    total: number;
+    used: number;
+    percent: number;
+}
+
+export interface SystemDisk {
+    total: number;
+    used: number;
+    percent: number;
+}
+
+export interface SystemOS {
+    system: string;
+    release: string;
+    version: string;
+}
+
+export interface ProcessInfo {
+    pid: number;
+    cpu_percent: number;
+    memory_percent: number;
+    uptime_seconds: number;
+}
+
+export interface SystemData {
+    system: {
+        cpu_percent: number;
+        memory: SystemMemory;
+        disk: SystemDisk;
+        os: SystemOS;
+    };
+    process: ProcessInfo;
+    status: 'ok' | 'error' | 'warning';
+    timestamp: number;
+}
+
+export interface HealthMetric {
+    label: string;
+    value: number;
+    total?: number;
+    unit: string;
+    icon: React.ReactNode;
+    color: 'primary' | 'secondary' | 'error' | 'warning' | 'success' | 'info';
+    severity: 'low' | 'medium' | 'high';
+}
+
+export interface MetricCardProps {
+    title: string;
+    value: string;
+    subtitle?: string;
+    icon: React.ReactNode;
+    color?: 'primary' | 'secondary' | 'error' | 'warning' | 'success' | 'info';
+    progress?: number;
+    progressColor?: 'primary' | 'secondary' | 'error' | 'warning' | 'success';
+}

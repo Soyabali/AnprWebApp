@@ -71,7 +71,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                         size="small"
                         startIcon={<FilterList />}
                         onClick={onOpenFilters}
-                        sx={{ position: 'relative',  borderRadius: '5px', height: 40, width: 110 }}
+                        sx={{ position: 'relative', borderRadius: '5px', height: 40, width: 110 }}
                     >
                         Filters
                         {activeFilterCount > 0 && (
@@ -97,7 +97,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                     startIcon={<Download />}
                     color="primary"
                     onClick={onExport}
-                    sx={{borderRadius: '5px'}}
+                    sx={{ borderRadius: '5px' }}
                 >
                     Export
                 </Button>

@@ -1,11 +1,39 @@
-export interface User {
-  id: number;
-  username: string;
-  // password: string;
-  role: UserRole;
-  role_id: string;
-  created_at: string;
+
+export type Permission = string;
+
+
+export interface Role {
+    id: string;
+    name: string;
+    permissions: Permission[];
+    created_at: string; 
+    updated_at: string;
 }
+
+
+export interface User {
+    id: string;
+    username: string;
+    password_hash: string;
+    role_id: string;
+    is_active: boolean;
+    created_at: string; // ISO string
+    updated_at: string; // ISO string
+    role: Role;
+}
+
+export interface Pagination {
+    page: number;
+    page_size: number;
+    total: number;
+    total_pages: number;
+}
+
+export interface UsersListResponse {
+    data: User[];
+    pagination: Pagination;
+}
+
 
 export interface CreateUserPayload {
   username: string;

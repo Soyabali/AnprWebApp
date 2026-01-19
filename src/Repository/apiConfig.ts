@@ -1,3 +1,4 @@
+
 type SortDir = "asc" | "desc";
 
 type ID = string | number;
@@ -75,22 +76,161 @@ const endPoints = {
     getallUserRoleData: "auth/roles/",
 
     getallProjectData: "cameras/project/get/",
+    getMapConfig: "maps/config",
 
     getallLocationsData: (page?: number, limit?: number): string =>
         `cameras/location/get?page=${page}&page_size=${limit}`,
-    getallSitesData: (page?: number, limit?: number, location_id?: number | null): string =>
-        `cameras/site/get?page=${page}&page_size=${limit}&location_id=${location_id}`,
-
-    getallCameraData: (page?: number, limit?: number): string =>
-        `cameras/get_all/?page=${page}&page_size=${limit}`,
+    getallSitesData: (page?: number, limit?: number,): string =>
+        `cameras/site/get?page=${page}&page_size=${limit}`,
 
 
-    // getliveMontoringData: (page?: number, limit?: number, location?: string, site?: string, camera?: string): string =>
-    //     `plate-records/live-monitoring?page=${page}&page_size=${limit}&location_name=${location}&site_name=${site}&camera_id=${camera}`,
+    getallCameraData: (
+        params: {
+            page?: number;
+            page_size?: number;
+            camera_id?: string;
+            health_status?: string;
+            ip_address?: number;
+            location_id?: string;
+            site_id?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `cameras/get_all?${query}`;
+    },
 
 
-    getliveMontoringData: (page?: number, limit?: number): string =>
-        `plate-records/live-monitoring?page=${page}&page_size=${limit}`,
+    getallHotlistData: (
+        params: {
+            page?: number;
+            page_size?: number;
+            from_date?: string;
+            to_date?: string;
+            alert_enabled?: boolean | '';
+            status?: string;
+            vehicle_type?: string;
+            search?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `all/hotlist?${query}`;
+    },
+
+
+
+    getliveMontoringData: (
+        params: {
+            page?: number;
+            page_size?: number;
+            location_name?: string;
+            site_name?: string;
+            camera_id?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `plate-records/live-monitoring?${query}`;
+    },
+
+    getVehicleClassficationData: (
+        params: {
+            page?: number;
+            page_size?: number;
+            location_name?: string;
+            site_name?: string;
+            camera_id?: string;
+            vehicle_type?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `vehicle-classification/live-monitoring?${query}`;
+    },
+
+
+    getQueryRecordsData: (
+        params: {
+            page?: number;
+            page_size?: number;
+            from_date?: number;
+            to_date?: number;
+            registration_number?: string;
+            vehicle_type?: string;
+            location_name?: string;
+            site_name?: string;
+            camera_id?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `plate-records/query-records?${query}`;
+    },
+    dashboardsummary: "dashboard/summary",
+    systemummary: "server/overview",
+    getserverOverview: "server/status",
+
+    getVehicleDetectionChartData: (
+        params: {
+            vehicle_type?: string;
+            time_filter?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `dashboard/vehicle-detections?${query}`;
+    },
+    streamUrl: (id: string): string => `camera/streaming/${id}/start`,
+    stopStreamUrl: (id: string): string => `camera/streaming/${id}/stop`,
+
+    getVehicleDetailsData: (
+        params: {
+            search?: string;
+            duration?: string;
+            from_date?: number;
+            to_date?: number;
+            location_name?: string;
+            site_name?: string;
+            camera_id?: string;
+        },
+        id: string
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return query
+            ? `vehicles/${id}?${query}`
+            : `vehicles/${id}`;
+    },
+
 
 
     createUser: "auth/create_users",
@@ -98,18 +238,27 @@ const endPoints = {
     createLocation: "cameras/location/create",
     createSite: "cameras/site/create",
     createcamera: "cameras/create",
+    createHotlist: "add/hotlist",
+    createmapconfig: "maps/config",
+    reportPreview: "reports/filter-preview",
 
     editUser: (id: ID): string => `auth/users/${id}`,
     editUserRole: (id: ID): string => `auth/roles/${id}`,
     editLocation: (id: ID): string => `cameras/location/update/${id}`,
     editSite: (id: ID): string => `cameras/site/update/${id}`,
     editCamera: (id: ID): string => `cameras/update/${id}`,
+    edithotlist: (id: ID): string => `update/hotlist/${id}`,
+    Updateregistrationnumber: (id: ID): string => `vehicles/${id}/update-plate-text`,
+    togleAlertHotlist: (id: ID): string => `all/hotlist/${id}/alert`,
+    updatemapconfig: "maps/config",
+
 
     deleteUser: (id: ID): string => `auth/delete_users/${id}`,
     deleteUserRole: (id: ID): string => `auth/roles/${id}`,
     deleteLocation: (id: ID): string => `cameras/location/delete/${id}`,
     deleteSite: (id: ID): string => `cameras/site/delete/${id}`,
     deleteCamera: (id: ID): string => `cameras/delete/${id}`,
+    deleteHotlist: (id: ID): string => `delete/hotlist/${id}`,
 };
 
 export default endPoints;

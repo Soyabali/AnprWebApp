@@ -15,126 +15,67 @@ import {
     TableCell,
     TablePagination,
     IconButton,
-    Snackbar,
-    Alert,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Add } from "@mui/icons-material";
 import { useCallback, useEffect, useState } from "react";
-import { CreateHotlistPayload, HotlistVehicle, NotificationState, HotlistFilterState } from "./Types/hotlist";
+import { HotlistVehicleRecord, HotlistFilterState, VehicleListResponse, HotlistFormData } from "./Types/hotlist";
 import TableHeader from "./components/TableHeader";
-import { INITIAL_HOTLIST_FILTERS, SAMPLE_HOTLIST_DATA } from "./data/hotlistData";
-import { useFilteredHotlists } from "./hooks/useHotlistFilters";
+import { INITIAL_HOTLIST_FILTERS } from "./data/hotlistData";
 import HotlistTableRow from "./components/HotlistTableRow";
-import { AddEditHotlistVehicleModal, HotlistDetailsModal } from "../../../components/Modals";
+import { AddEditHotlistVehicleModal, HotlistDetailsModal, HotlistFiltersModal } from "../../../components/Modals";
+import { deleteApi, getApi, patchApi, postApi, putApi } from "../../../Repository/Api";
+import endPoints from "../../../Repository/apiConfig";
 
 
 const HotlistManagement = () => {
     const navigate = useNavigate();
     const [page, setPage] = useState<number>(0);
     const [rowsPerPage, setRowsPerPage] = useState<number>(10);
-    const [selectedVehicle, setSelectedVehicle] = useState<HotlistVehicle | null>(null);
+    const [total, setTotal] = useState<number>(0);
+    const [selectedVehicle, setSelectedVehicle] = useState<HotlistVehicleRecord | null>(null);
     const [addEditModalOpen, setAddEditModalOpen] = useState<boolean>(false);
     const [vehicleDetailsOpen, setVehicleDetailsOpen] = useState<boolean>(false);
     const [isEditing, setIsEditing] = useState<boolean>(false);
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<HotlistFilterState>(INITIAL_HOTLIST_FILTERS);
-    const [hotlistData, setHotlistData] = useState<HotlistVehicle[]>(SAMPLE_HOTLIST_DATA);
-    const [notification, setNotification] = useState<NotificationState>({
-        open: false,
-        message: '',
-        severity: 'success'
-    });
+    const [hotlistData, setHotlistData] = useState<HotlistVehicleRecord[]>([]);
     const [loading, setLoading] = useState(false);
 
-    const fetchHotlists = async () => {
 
-        setHotlistData(SAMPLE_HOTLIST_DATA); // Using sample data for now
-    };
+    const fetchHotlists = useCallback(async () => {
+        await getApi<VehicleListResponse>
+            (endPoints.getallHotlistData(
+                {
+                    page: page + 1,
+                    page_size: rowsPerPage,
+                    from_date: appliedFilters.fromDateFilter ?? undefined,
+                    to_date: appliedFilters.toDateFilter ?? undefined,
+                    search: appliedFilters?.searchFilter,
+                    status: appliedFilters.statusFilter,
+                    vehicle_type: appliedFilters.vehicleTypeFilter,
+                    alert_enabled: appliedFilters.alertFilter ?? undefined,
+                }
+            ),
+                {
+                    setLoading,
+                    useAuth: true,
+                    errorMsg: "Failed to Fetch hotlist!",
+                    additionalFunctions: [
+                        (res) => {
+                            setHotlistData(res.records);
+                            setTotal(res.meta.total);
+                        },
+                    ],
+                });
+    }, [page, rowsPerPage, appliedFilters]);
+
 
     useEffect(() => {
         fetchHotlists();
-    }, []);
+    }, [page, rowsPerPage, appliedFilters]);
 
-    const filteredVehicles = useFilteredHotlists(hotlistData, appliedFilters);
 
-    const handleAddVehicle = useCallback(() => {
-        setSelectedVehicle(null);
-        setIsEditing(false);
-        setAddEditModalOpen(true);
-    }, []);
-
-    const handleExport = useCallback(() => {
-        // Export functionality
-        const csvContent = [
-            ['License Plate', 'Vehicle', 'List Type', 'Reason', 'Severity', 'Status', 'Added Date', 'Detection Count'],
-            ...filteredVehicles.map(v => [
-                v.license_plate,
-                `${v.vehicle_make} ${v.vehicle_model}`,
-                v.list_type,
-                v.reason,
-                v.severity,
-                v.status,
-                new Date(v.added_date).toLocaleDateString(),
-                v.detection_count.toString()
-            ])
-        ].map(row => row.join(',')).join('\n');
-
-        const blob = new Blob([csvContent], { type: 'text/csv' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `hotlist-export-${new Date().toISOString().split('T')[0]}.csv`;
-        a.click();
-        window.URL.revokeObjectURL(url);
-
-        setNotification({
-            open: true,
-            message: 'Hotlist exported successfully',
-            severity: 'success'
-        });
-    }, [filteredVehicles]);
-
-    const handleRefresh = useCallback(() => {
-        fetchHotlists();
-        setNotification({
-            open: true,
-            message: 'Hotlist refreshed',
-            severity: 'info'
-        });
-    }, []);
-
-    const handleViewDashboard = useCallback(() => {
-        navigate('/dashboard/hotlist-analytics');
-    }, [navigate]);
-
-    const handleOpenFilters = useCallback(() => {
-        setFiltersModalOpen(true);
-    }, []);
-
-    const handleViewDetails = useCallback((vehicle: HotlistVehicle) => {
-        setSelectedVehicle(vehicle);
-        setVehicleDetailsOpen(true);
-    }, []);
-
-    const handleEditVehicle = useCallback((vehicle: HotlistVehicle) => {
-        setSelectedVehicle(vehicle);
-        setIsEditing(true);
-        setAddEditModalOpen(true);
-    }, []);
-
-    const handleDelete = useCallback(async (id: number) => {
-        if (window.confirm('Are you sure you want to delete this vehicle from the hotlist?')) {
-
-            // Simulate API call
-            setHotlistData(prev => prev.filter(v => v.id !== id));
-            setNotification({
-                open: true,
-                message: 'Vehicle removed from hotlist',
-                severity: 'success'
-            });
-        }
-    }, []);
 
     const handleChangePage = useCallback(
         (_: unknown, newPage: number) => {
@@ -143,97 +84,152 @@ const HotlistManagement = () => {
         []
     );
 
+
+    const handleOpenFilters = useCallback(() => {
+        setFiltersModalOpen(true);
+    }, []);
+
+
+    // Event Handlers
+    const handleApplyFilters = useCallback((newFilters: HotlistFilterState) => {
+        setAppliedFilters(newFilters);
+        setPage(0);
+        setFiltersModalOpen(false);
+    }, []);
+
+
     const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         setRowsPerPage(parseInt(event.target.value, 10));
         setPage(0);
     }, []);
 
-    const handleCloseNotification = useCallback(() => {
-        setNotification(prev => ({ ...prev, open: false }));
+    const handleViewDetails = useCallback((vehicle: HotlistVehicleRecord) => {
+        setSelectedVehicle(vehicle);
+        setVehicleDetailsOpen(true);
     }, []);
 
-    const handleSaveVehicle = useCallback(async (payload: CreateHotlistPayload) => {
-        // TODO: Replace with actual API call
-        if (isEditing && selectedVehicle) {
-            // Edit vehicle
-            // const updatedVehicle = await putApi<HotlistVehicle>(
-            //     endPoints.updateHotlist(selectedVehicle.id),
-            //     payload,
-            //     {
-            //         setLoading,
-            //         useAuth: true,
-            //         successMsg: "Vehicle updated successfully",
-            //         errorMsg: "Failed to update vehicle",
-            //     }
-            // );
-            // if (updatedVehicle) {
-            //     setHotlistData(prev =>
-            //         prev.map(v => v.id === selectedVehicle.id ? updatedVehicle : v)
-            //     );
-            // }
 
-            // Simulate API call
-            const updatedVehicle: HotlistVehicle = {
-                ...selectedVehicle,
-                ...payload,
-                id: selectedVehicle.id,
-                added_by: selectedVehicle.added_by,
-                added_date: selectedVehicle.added_date,
-                last_seen: selectedVehicle.last_seen,
-                last_seen_location: selectedVehicle.last_seen_location,
-                detection_count: selectedVehicle.detection_count,
-                status: payload.expiry_date && new Date(payload.expiry_date) < new Date() ? 'EXPIRED' : 'ACTIVE',
-            };
-            setHotlistData(prev => prev.map(v => v.id === selectedVehicle.id ? updatedVehicle : v));
-        } else {
-            // Add new vehicle
-            // const newVehicle = await postApi<HotlistVehicle>(
-            //     endPoints.createHotlist,
-            //     payload,
-            //     {
-            //         setLoading,
-            //         useAuth: true,
-            //         successMsg: "Vehicle added to hotlist",
-            //         errorMsg: "Failed to add vehicle",
-            //     }
-            // );
-            // if (newVehicle) {
-            //     setHotlistData(prev => [...prev, newVehicle]);
-            // }
 
-            // Simulate API call
-            const newVehicle: HotlistVehicle = {
-                id: Date.now(),
-                ...payload,
-                expiry_date: payload.expiry_date ?? null, // ✅ FIX
-                added_by: 'Current User',
-                added_date: new Date().toISOString(),
-                last_seen: null,
-                last_seen_location: null,
-                detection_count: 0,
-                status:
-                    payload.expiry_date && new Date(payload.expiry_date) < new Date()
-                        ? 'EXPIRED'
-                        : 'ACTIVE',
-                image_url: payload.image_file
-                    ? URL.createObjectURL(payload.image_file)
-                    : null,
-            };
-            setHotlistData(prev => [...prev, newVehicle]);
-        }
-
-        setAddEditModalOpen(false);
-        setNotification({
-            open: true,
-            message: isEditing ? 'Vehicle updated successfully' : 'Vehicle added to hotlist',
-            severity: 'success'
-        });
-    }, [isEditing, selectedVehicle]);
-
-    const handleApplyFilters = useCallback((newFilters: HotlistFilterState) => {
-        setAppliedFilters(newFilters);
-        setPage(0);
+    const handleAddVehicle = useCallback(() => {
+        setSelectedVehicle(null);
+        setIsEditing(false);
+        setAddEditModalOpen(true);
     }, []);
+
+
+    const handleEditVehicle = useCallback((vehicle: HotlistVehicleRecord) => {
+        setSelectedVehicle(vehicle);
+        setIsEditing(true);
+        setAddEditModalOpen(true);
+    }, []);
+
+
+
+
+    const handleSaveVehicle = useCallback(
+        async (payload: Partial<HotlistFormData>) => {
+            if (isEditing && selectedVehicle) {
+                const updatedHotlistlist = await putApi<HotlistVehicleRecord>(
+                    `${endPoints.edithotlist(selectedVehicle.id)}`,
+                    payload,
+                    {
+                        setLoading,
+                        useAuth: true,
+                        successMsg: "Hotlist Vehicle updated successfully",
+                        errorMsg: "Failed to update hotlist vehicle",
+                    }
+                );
+
+                if (updatedHotlistlist) {
+                    setHotlistData(prev =>
+                        prev.map(hot =>
+                            hot.id === selectedVehicle.id ? updatedHotlistlist : hot
+                        )
+                    );
+                    fetchHotlists();
+                }
+            } else {
+                const newVehicle = await postApi<HotlistVehicleRecord>(
+                    endPoints.createHotlist,
+                    payload,
+                    {
+                        setLoading,
+                        useAuth: true,
+                        successMsg: "Hotlist Vehicle created successfully",
+                        errorMsg: "Failed to hotlist vehicle",
+                    }
+                );
+
+                if (newVehicle) {
+                    setHotlistData(prev => [...prev, newVehicle]);
+                    fetchHotlists();
+                }
+            }
+
+            setAddEditModalOpen(false);
+        },
+        [isEditing, selectedVehicle]
+    );
+
+
+
+    const handleDelete = useCallback(
+        async (id: string) => {
+            const res = await deleteApi(
+                endPoints.deleteHotlist(id),
+                {
+                    setLoading,
+                    useAuth: true,
+                    successMsg: "Hotlist Vehicle deleted successfully",
+                    errorMsg: "Failed to delete hotlist vehicle",
+                }
+            );
+
+            if (res !== null) {
+                fetchHotlists();
+            }
+        },
+        []
+    );
+
+    const handleToggle = useCallback(
+        async (id: string, enabled: boolean) => {
+            if (!id) return;
+
+            const res = await patchApi(
+                endPoints.togleAlertHotlist(id),
+                { alert_enabled: enabled }, 
+                {
+                    setLoading,
+                    useAuth: true,
+                    successMsg: enabled
+                        ? "Hotlist vehicle alert enabled successfully"
+                        : "Hotlist vehicle alert disabled successfully",
+                    errorMsg: "Failed to update hotlist vehicle alert",
+                }
+            );
+
+            if (res !== null) {
+                fetchHotlists();
+            }
+        },
+        [isEditing, fetchHotlists]
+    );
+
+    // Call it like this:
+    const handleToggleFromRow = (id: string, enabled: boolean) => {
+        handleToggle(id, enabled);
+    };
+
+
+    const handleExport = useCallback(() => {
+        alert("Export functionality would be implemented here");
+    }, []);
+
+
+    const start = page * rowsPerPage + 1;
+    const end = Math.min(start + hotlistData?.length - 1, total);
+
 
     return (
         <DashboardLayout>
@@ -283,12 +279,9 @@ const HotlistManagement = () => {
                     <TableHeader
                         onExport={handleExport}
                         onOpenFilters={handleOpenFilters}
-                        onRefresh={handleRefresh}
-                        onAddNew={handleAddVehicle}
-                        onViewDashboard={handleViewDashboard}
                         appliedFilters={appliedFilters}
-                        filteredCount={filteredVehicles.length}
-                        totalCount={hotlistData.length}
+                        filteredCount={hotlistData?.length}
+                        totalCount={hotlistData?.length}
                     />
 
                     {/* Table */}
@@ -336,21 +329,20 @@ const HotlistManagement = () => {
                                         </TableCell>
                                     </TableRow>
                                 ) :
-                                    filteredVehicles.length > 0 ? (
-                                        filteredVehicles
-                                            .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                                            .map((vehicle, index) => (
-                                                <HotlistTableRow
-                                                    key={vehicle.id}
-                                                    index={index}
-                                                    page={page}
-                                                    rowsPerPage={rowsPerPage}
-                                                    vehicle={vehicle}
-                                                    onViewDetails={handleViewDetails}
-                                                    onEditVehicle={handleEditVehicle}
-                                                    onDelete={handleDelete}
-                                                />
-                                            ))
+                                    hotlistData.length > 0 ? (
+                                        hotlistData.map((vehicle, index) => (
+                                            <HotlistTableRow
+                                                key={vehicle.id}
+                                                index={index}
+                                                page={page}
+                                                rowsPerPage={rowsPerPage}
+                                                vehicle={vehicle}
+                                                onViewDetails={handleViewDetails}
+                                                onEditVehicle={handleEditVehicle}
+                                                onDelete={handleDelete}
+                                                onToggle={handleToggleFromRow}
+                                            />
+                                        ))
                                     ) : (
                                         <TableRow>
                                             <TableCell
@@ -376,14 +368,6 @@ const HotlistManagement = () => {
                                                     <Typography variant="body2">
                                                         Try adjusting your filters or add new vehicles to the hotlist.
                                                     </Typography>
-                                                    <Button
-                                                        variant="contained"
-                                                        startIcon={<Add />}
-                                                        onClick={handleAddVehicle}
-                                                        sx={{ mt: 1 }}
-                                                    >
-                                                        Add First Vehicle
-                                                    </Button>
                                                 </Box>
                                             </TableCell>
                                         </TableRow>
@@ -396,7 +380,7 @@ const HotlistManagement = () => {
                     <TablePagination
                         rowsPerPageOptions={[10, 15, 20]}
                         component="div"
-                        count={filteredVehicles.length}
+                        count={total}
                         rowsPerPage={rowsPerPage}
                         page={page}
                         onPageChange={handleChangePage}
@@ -414,7 +398,7 @@ const HotlistManagement = () => {
                         background: "rgba(255, 61, 0, 0.02)",
                     }}>
                         <Typography variant="caption" color="text.secondary">
-                            Showing {Math.min(rowsPerPage, filteredVehicles.length - page * rowsPerPage)} of {filteredVehicles.length} vehicles
+                            Showing {hotlistData?.length === 0 ? 0 : start}–{end} of {total} cameras
                         </Typography>
                     </Box>
                 </Card>
@@ -428,35 +412,21 @@ const HotlistManagement = () => {
                 vehicle={selectedVehicle}
                 isEdit={isEditing}
             />
-            
+
             <HotlistDetailsModal
                 open={vehicleDetailsOpen}
                 onClose={() => setVehicleDetailsOpen(false)}
                 vehicle={selectedVehicle}
             />
 
-            {/* <HotlistFiltersModal
+            <HotlistFiltersModal
                 open={filtersModalOpen}
                 onClose={() => setFiltersModalOpen(false)}
                 onApplyFilters={handleApplyFilters}
                 initialFilters={appliedFilters}
-            /> */}
+            />
 
             {/* Notification Snackbar */}
-            <Snackbar
-                open={notification.open}
-                autoHideDuration={4000}
-                onClose={handleCloseNotification}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            >
-                <Alert
-                    onClose={handleCloseNotification}
-                    severity={notification.severity}
-                    sx={{ width: '100%' }}
-                >
-                    {notification.message}
-                </Alert>
-            </Snackbar>
         </DashboardLayout>
     );
 };

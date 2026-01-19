@@ -21,7 +21,6 @@ import { Add } from "@mui/icons-material";
 import { useCallback, useEffect, useState } from "react";
 import { CreateSitePayload, SiteFilterState, SiteLocationResponse } from "./types/locationType";
 import { INITIAL_SITE_FILTERS } from "./data/locationData";
-import { useSiteFilters } from "./hooks/useLocationFilters";
 import { AddEditSiteModal, SiteFiltersModal } from "../../../components/Modals";
 import TableHeaderSite from "./components/TableHeaderSite";
 import SiteTableRow from "./components/SiteTableRow";
@@ -71,7 +70,6 @@ const SiteManagement = () => {
 
 
     // Custom hooks for optimized calculations
-    const filteredSite = useSiteFilters(siteRecords, appliedFilters);
 
 
     const handleChangePage = useCallback(
@@ -114,7 +112,7 @@ const SiteManagement = () => {
 
 
     const handleDelete = useCallback(
-        async (id: number) => {
+        async (id: string) => {
             const res = await deleteApi(
                 endPoints.deleteSite(id),
                 {
@@ -182,7 +180,7 @@ const SiteManagement = () => {
 
 
     const start = page * rowsPerPage + 1;
-    const end = Math.min(start + filteredSite.length - 1, total);
+    const end = Math.min(start + siteRecords.length - 1, total);
 
 
     return (
@@ -233,7 +231,7 @@ const SiteManagement = () => {
                         onExport={handleExport}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
-                        filteredCount={filteredSite.length}
+                        filteredCount={siteRecords.length}
                         totalCount={siteRecords.length}
                     />
 
@@ -256,7 +254,7 @@ const SiteManagement = () => {
                             }}>
                                 <TableRow>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site ID</TableCell>
+                                    {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site ID</TableCell> */}
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site Name</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location Name</TableCell>
                                     <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Create at</TableCell>
@@ -278,8 +276,8 @@ const SiteManagement = () => {
                                         </TableCell>
                                     </TableRow>
                                 ) :
-                                    filteredSite.length > 0 ? (
-                                        filteredSite.map((site, index) => (
+                                    siteRecords.length > 0 ? (
+                                        siteRecords.map((site, index) => (
                                             <SiteTableRow
                                                 key={site?.site?.site_id}
                                                 index={index}
@@ -328,7 +326,7 @@ const SiteManagement = () => {
                     <TablePagination
                         rowsPerPageOptions={[10, 15, 20]}
                         component="div"
-                        count={filteredSite.length}
+                        count={siteRecords.length}
                         rowsPerPage={rowsPerPage}
                         page={page}
                         onPageChange={handleChangePage}
@@ -345,7 +343,7 @@ const SiteManagement = () => {
                         alignItems: "center"
                     }}>
                         <Typography variant="caption" color="text.secondary">
-                            Showing {filteredSite.length === 0 ? 0 : start}–{end} of {total} sites
+                            Showing {siteRecords.length === 0 ? 0 : start}–{end} of {total} sites
                         </Typography>
                     </Box>
                 </Card>

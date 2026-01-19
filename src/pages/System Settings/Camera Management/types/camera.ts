@@ -2,12 +2,12 @@
 
 
 export interface Site {
-    site_id: number;
+    site_id: string;
     site_name: string;
 }
 
 export interface Location {
-    location_id: number;
+    location_id: string;
     location_name: string;
 }
 
@@ -30,13 +30,28 @@ export interface Camera {
     site: Site;
     location: Location;
     created_at: string;
+    latitude: number;
+    longitude: number;
 }
 
+export interface PaginationMeta {
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+}
+
+export interface CameraListApiResponse {
+    data: Camera[];
+    meta: PaginationMeta;
+}
+
+
 export interface CameraFilterState {
-    searchTerm: string;
+    searchTerm: number | null;
     statusFilter: "all" | Camera["health_status"];
-    siteFilter: number | "all";
-    locationFilter: number | "all";
+    siteFilter: string | "all";
+    locationFilter: string | "all";
 }
 
 export interface CameraStatistics {
@@ -46,18 +61,12 @@ export interface CameraStatistics {
     maintenanceCount: number;
 }
 
-export interface AddEditCameraModalProps {
-    open: boolean;
-    onClose: () => void;
-    onSave: (payload: Partial<CameraFormData>) => void; // ✅ FIX
-    camera?: Camera | null;
-    isEdit: boolean;
-}
+
 
 export interface CameraFormData {
     camera_id: string;
-    site_id: number | null;
-    location_id: number | null;
+    site_id: string | null;
+    location_id: string | null;
     ip_address: string;
     port: number | null;
     protocol: string;
@@ -66,9 +75,29 @@ export interface CameraFormData {
     channel: number | null,
     subtype: number | null,
     stream_url: string;
+    latitude: number | null;
+    longitude: number | null;
     fps: number | null;
     model: string;
     health_status: "online" | "offline" | "warning" | "maintenance";
+}
+
+export interface AddEditCameraModalProps {
+    open: boolean;
+    onClose: () => void;
+    onSave: (payload: Partial<CameraFormData>) => void;
+    camera?: Camera | null;
+    isEdit: boolean;
+    loading: boolean;
+}
+
+
+
+export interface CameraFiltersModalProps {
+    open: boolean;
+    onClose: () => void;
+    onApplyFilters: (filters: CameraFilterState) => void;
+    initialFilters: CameraFilterState;
 }
 
 

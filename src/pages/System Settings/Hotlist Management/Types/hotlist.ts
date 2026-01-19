@@ -1,83 +1,87 @@
 /** @format */
 
-export interface HotlistVehicle {
-    id: number;
-    license_plate: string;
-    vehicle_make: string;
-    vehicle_model: string;
-    vehicle_color: string;
-    vehicle_type: 'CAR' | 'SUV' | 'TRUCK' | 'MOTORCYCLE' | 'BUS' | 'OTHER';
+export interface HotlistVehicleRecord {
+    registration_number: string;
+    vehicle_make: string | null;
+    vehicle_model: string | null;
+    vehicle_color: string | null;
+    vehicle_type: string | 'all';
     reason: string;
+    notes: string;
+    alert_enabled: boolean;
+    id: string;
     added_date: string;
+    status: "active" | "inactive";
+    created_at: string;
+    updated_at: string;
     last_seen: string | null;
     last_seen_location: string | null;
-    detection_count: number;
-    notes: string | null;
-    status: 'ACTIVE' | 'EXPIRED' | 'INACTIVE';
-    is_alert_enabled: boolean;
-    image_url: string | null;
+    detections_count: number;
+    vehicle_image: string | null;
 }
 
-export interface CreateHotlistPayload {
-    license_plate: string;
-    vehicle_make: string;
-    vehicle_model: string;
+export interface PaginationMeta {
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
+}
+
+export interface VehicleListResponse {
+    records: HotlistVehicleRecord[];
+    meta: PaginationMeta;
+}
+
+export interface HotlistFilterState {
+    searchFilter: string;
+    vehicleTypeFilter: string;
+    fromDateFilter: string  | null;
+    toDateFilter: string  | null;
+    alertFilter: boolean | '';
+    statusFilter: "all" | "active" | "inactive";
+}
+
+
+
+
+
+export interface HotlistFormData {
+    registration_number: string;
+    vehicle_make: string | null;
+    vehicle_model: string | null;
     vehicle_color: string;
-    vehicle_type: 'CAR' | 'SUV' | 'TRUCK' | 'MOTORCYCLE' | 'BUS' | 'OTHER';
+    vehicle_type: string;
     reason: string;
-    notes?: string;
-    is_alert_enabled: boolean;
-    image_url?: File | null;
+    notes: string;
+    alert_enabled: boolean | null;
+    vehicle_image: File | string | null;
+
 }
 
 
 export interface AddEditHotlistVehicleModalProps {
     open: boolean;
     onClose: () => void;
-    onSave: (vehicle: Partial<CreateHotlistPayload>) => void;
-    vehicle?: CreateHotlistPayload | null;
+    onSave: (vehicle: Partial<HotlistFormData>) => void;
+    vehicle?: HotlistVehicleRecord | null;
     isEdit: boolean;
 }
 
 export interface HotlistVehicleDetailsModalProps {
     open: boolean;
     onClose: () => void;
-     vehicle?: HotlistVehicle | null;
+    vehicle?: HotlistVehicleRecord | null;
 }
 
 
-
-export interface UpdateHotlistPayload extends Partial<CreateHotlistPayload> {
-    status?: 'ACTIVE' | 'EXPIRED' | 'INACTIVE';
-}
-
-export interface HotlistFilterState {
-    search: string;
-    list_type: ('BLACKLIST' | 'WATCHLIST' | 'WHITELIST' | 'PRIORITY')[];
-    status: ('ACTIVE' | 'EXPIRED' | 'INACTIVE')[];
-    severity: ('LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL')[];
-    vehicle_type: ('CAR' | 'SUV' | 'TRUCK' | 'MOTORCYCLE' | 'BUS' | 'OTHER')[];
-    start_date: string | null;
-    end_date: string | null;
-    has_image: boolean | null;
-    has_expiry: boolean | null;
-    sort_by: 'added_date' | 'expiry_date' | 'license_plate' | 'severity' | 'detection_count';
-    sort_order: 'asc' | 'desc';
-}
-
-export interface NotificationState {
+export interface HotlistVehicleFiltersModalProps {
     open: boolean;
-    message: string;
-    severity: 'success' | 'error' | 'warning' | 'info';
+    onClose: () => void;
+    onApplyFilters: (filters: HotlistFilterState) => void;
+    initialFilters: HotlistFilterState;
 }
 
-export interface HotlistStats {
-    total: number;
-    blacklist: number;
-    watchlist: number;
-    whitelist: number;
-    priority: number;
-    expired: number;
-    critical: number;
-    today_detections: number;
+
+export interface HotlistFormDataAlert {
+    alert_enabled: boolean | null;
 }

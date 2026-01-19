@@ -2,6 +2,7 @@ export const saveAuthTokens = (data: {
   access: string;
   refresh: string;
   token_type: string;
+  features: string[];
 }) => {
   localStorage.setItem("access_token", data.access);
   localStorage.setItem("refresh_token", data.refresh);

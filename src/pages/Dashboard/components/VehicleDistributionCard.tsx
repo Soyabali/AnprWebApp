@@ -1,32 +1,10 @@
 import { Card, Typography, Box } from "@mui/material";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 import { memo } from "react";
+import { VehicleDistributionCardProps } from "../type/dashboard";
+import { PieChartSkeleton } from "../../../components/Skeleton/ChartSkeleton";
 
 
-
-// --------------------
-interface VehicleDataItem {
-  name: string;
-  value: number;
-  color: string;
-  [key: string]: string | number; // ✅ REQUIRED for Recharts
-}
-
-
-// --------------------
-// Static Data
-// --------------------
-const vehicleData: VehicleDataItem[] = [
-  { name: "Two Wheeler", value: 25, color: "#ff4081" },
-  { name: "Three Wheeler", value: 20, color: "#0077ff" },
-  { name: "Four Wheeler", value: 20, color: "#00ff88" },
-  { name: "Heavy Vehicle", value: 20, color: "#ff9800" },
-];
-
-const totalVehicles = vehicleData.reduce(
-  (sum, item) => sum + item.value,
-  0
-);
 
 const cardSx = {
   p: 2,
@@ -44,18 +22,15 @@ const cardSx = {
 };
 
 
-const VehicleDistributionCard = () => {
-  // Real chart data
-  // const vehicleData = [
-  //   { name: "Two Wheelar", value: 25, color: "#ff4081" },
-  //   { name: "Three Wheelar", value: 20, color: "#0077ff" },
-  //   { name: "Four Wheelar", value: 20, color: "#00ff88" },
-  //   { name: "Six Wheelar", value: 20, color: "#ff9800" },
-  // ];
+const VehicleDistributionCard = ({ vehicleCategory, loading }: VehicleDistributionCardProps) => {
 
-  // const totalVehicles = vehicleData.reduce((sum, item) => sum + item.value, 0);
 
-  // Custom tooltip
+  const totalVehicles = vehicleCategory.reduce(
+    (sum, item) => sum + item.value,
+    0
+  );
+
+
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       const data = payload[0].payload;
@@ -127,10 +102,12 @@ const VehicleDistributionCard = () => {
 
       {/* Responsive Container for Chart */}
       <Box sx={{ height: 200, position: "relative", }}>
+        {loading ? <PieChartSkeleton /> :
+        <>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
-              data={vehicleData}
+              data={vehicleCategory}
               cx="50%"
               cy="50%"
               innerRadius={60}
@@ -140,7 +117,7 @@ const VehicleDistributionCard = () => {
               labelLine={false}
             //   label={({ name, percent }) => `${name}: ${(10 * 100).toFixed(0)}%`}
             >
-              {vehicleData.map((entry) => (
+              {vehicleCategory.map((entry) => (
                 <Cell
                   key={entry.name}
                   fill={entry.color}
@@ -170,12 +147,14 @@ const VehicleDistributionCard = () => {
           }}
         >
           <Typography variant="h5" fontWeight={700} color="#0077ff">
-            {totalVehicles}%
+            {totalVehicles}
           </Typography>
           <Typography variant="caption" color="text.secondary">
             Total Distribution
           </Typography>
         </Box>
+        </>
+        }
       </Box>
 
       {/* Detailed breakdown */}
@@ -187,7 +166,7 @@ const VehicleDistributionCard = () => {
           lg: 2,   // large screens
         }
       }}>
-        {vehicleData.map((item, index) => (
+        {vehicleCategory.map((item, index) => (
           <Box
             key={index}
             sx={{

@@ -20,67 +20,56 @@ import {
   Avatar
 } from "@mui/material";
 import { CalendarToday, AccessTime, LocationOn, FilterList } from "@mui/icons-material";
-import { useNavigate } from "react-router-dom";
-import { vehicleclassified, VehicleFilterState } from "../types/vehicleclassficationType";
-import { INITIAL_FILTER_STATE, SAMPLE_VEHICLE_CLASSIFICATION } from "../constants/vehicleclassfication";
-import { useFilteredVehicleClassification, useUniqueValues } from "../hooks/useVehicleclassfication";
-
-
+import { VehicleClassficationTableProps, VehicleClassifiedFilterState } from "../types/vehicleclassficationType";
 import {
   DirectionsCar, LocalShipping,
   TwoWheeler,
 } from "@mui/icons-material";
 import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
-import { FiltersModal } from "../../../components/Modals";
+import {  VehicleclassifiedFiltersModal } from "../../../components/Modals";
+import { formatDate, formatTime } from "../../../utils/utils";
 
 
-const VehicleClassficationTable = () => {
-  const [page, setPage] = useState<number>(0);
-  const [rowsPerPage, setRowsPerPage] = useState<number>(10);
+const VehicleClassficationTable: React.FC<VehicleClassficationTableProps> = ({
+  data,
+  page,
+  rowsPerPage,
+  total,
+  onPageChange,
+  onRowsPerPageChange,
+  appliedFilters,
+  onApplyFilters
+}) => {
   const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
-  const [appliedFilters, setAppliedFilters] = useState<VehicleFilterState>(INITIAL_FILTER_STATE);
-
-  const navigate = useNavigate()
 
   // Data
-  const vehicleClassification: vehicleclassified[] = SAMPLE_VEHICLE_CLASSIFICATION.map(record => ({
-    ...record,
-  }));
-
-
-  // Hooks
-  const filteredRecords = useFilteredVehicleClassification(vehicleClassification, appliedFilters);
-  const uniqueValues = useUniqueValues(vehicleClassification);
-
-
+  const vehicleClassificationdata = data;
 
 
   const handleChangePage = useCallback(
     (_: unknown, newPage: number) => {
-      setPage(newPage);
+      onPageChange(newPage);
     },
     []
   );
 
   const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
+    onRowsPerPageChange(parseInt(event.target.value, 10));
+    onPageChange(0);
   };
-
-
 
   const handleOpenFilters = useCallback(() => {
     setFiltersModalOpen(true);
   }, []);
 
-
-  const handleApplyFilters = useCallback((newFilters: VehicleFilterState) => {
-    setAppliedFilters(newFilters);
-    setPage(0);
+  const handleApplyFilters = useCallback((newFilters: VehicleClassifiedFilterState) => {
+    onApplyFilters(newFilters);
+    onPageChange(0);
+    setFiltersModalOpen(false);
   }, []);
 
   useEffect(() => {
-    setPage(0);
+    onPageChange(0);
   }, [appliedFilters]);
 
 
@@ -96,9 +85,6 @@ const VehicleClassficationTable = () => {
 
   const getActiveFilterCount = () => {
     let count = 0;
-    if (appliedFilters.searchTerm) count++;
-    if (appliedFilters.fromDate || appliedFilters.toDate) count++;
-    if (appliedFilters.vehicleType !== "all") count++;
     if (appliedFilters.siteFilter !== "all") count++;
     if (appliedFilters.locationFilter !== "all") count++;
     return count;
@@ -129,10 +115,10 @@ const VehicleClassficationTable = () => {
       }}>
         <Box>
           <Typography variant="h6" fontWeight={600}>
-            Live Detections
+            Vehicle Classification Records
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            Real-time vehicle monitoring data
+           Latest classified vehicle detections
           </Typography>
         </Box>
         <Stack direction="row" spacing={1} alignItems="center">
@@ -198,13 +184,6 @@ const VehicleClassficationTable = () => {
               }}>
                 Sr No.
               </TableCell>
-              {/* <TableCell sx={{
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                p: 1,
-              }}>
-                Registration Number
-              </TableCell> */}
               <TableCell sx={{
                 fontWeight: 600,
                 whiteSpace: "nowrap",
@@ -251,9 +230,8 @@ const VehicleClassficationTable = () => {
               }
             }
           }}>
-            {filteredRecords
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((detection, index) => (
+            {vehicleClassificationdata?.length > 0 ? (
+              vehicleClassificationdata.map((detection, index) => (
                 <TableRow
                   key={detection.id}
                   hover
@@ -262,7 +240,6 @@ const VehicleClassficationTable = () => {
                       backgroundColor: 'rgba(0, 119, 255, 0.02)'
                     }
                   }}
-                  onClick={() => navigate('/query-records/QR-001')}
                 >
                   <TableCell sx={{
                     fontWeight: 600,
@@ -272,24 +249,9 @@ const VehicleClassficationTable = () => {
                     {page * rowsPerPage + index + 1}
                   </TableCell>
 
-                  {/* <TableCell sx={{
-                    whiteSpace: "nowrap",
-                    p: 1.5,
-                  }}>
-                    <Typography variant="body2" fontWeight={700}
-                      sx={{
-                        color: "#1a237e",
-                        letterSpacing: 0.5
-                      }}>
-                      {detection.registrationNumber}
-                    </Typography>
-                  </TableCell> */}
-
                   <TableCell sx={{
                     whiteSpace: "nowrap",
                     p: 1,
-                    cursor: 'pointer',
-                    ":hover": { textDecoration: 'underline' },
                   }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <Avatar
@@ -300,14 +262,14 @@ const VehicleClassficationTable = () => {
                           height: 30,
                         }}
                       >
-                        {getVehicleIcon(detection.vehicleType)}
+                        {getVehicleIcon(detection.vehicle_type)}
                       </Avatar>
                       <Typography variant="body2" fontWeight={700}
                         sx={{
                           color: "#1a237e",
                           letterSpacing: 0.2
                         }}>
-                        {detection.vehicleType}
+                        {detection.vehicle_type}
                       </Typography>
                     </Box>
                   </TableCell>
@@ -327,7 +289,7 @@ const VehicleClassficationTable = () => {
                     >
                       <Box
                         component="img"
-                        src={detection.licensePlateImage}
+                        src={`http://192.168.5.101:8001/${detection.vehicle_image}`}
                         alt="License Plate"
                         sx={{
                           width: "100%",
@@ -347,13 +309,13 @@ const VehicleClassficationTable = () => {
                       <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
                         <CalendarToday sx={{ fontSize: 12, mr: 0.5, color: '#666' }} />
                         <Typography variant="body2" fontWeight={500}>
-                          {detection.date}
+                          {formatDate(detection.captured_at)}
                         </Typography>
                       </Box>
                       <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <AccessTime sx={{ fontSize: 12, mr: 0.5, color: '#666' }} />
                         <Typography variant="body2" color="text.secondary">
-                          {detection.time}
+                          {formatTime(detection.captured_at)}
                         </Typography>
                       </Box>
                     </Box>
@@ -363,7 +325,7 @@ const VehicleClassficationTable = () => {
                     whiteSpace: "nowrap",
                     p: 1,
                   }}>
-                    {detection.siteName}
+                    {detection.camera.site.site_name}
                   </TableCell>
                   <TableCell sx={{
                     whiteSpace: "nowrap",
@@ -372,7 +334,7 @@ const VehicleClassficationTable = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                       <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
                       <Typography variant="body2" fontWeight={500}>
-                        {detection.locationName}
+                        {detection.camera.location.location_name}
                       </Typography>
                     </Box>
                   </TableCell>
@@ -380,7 +342,36 @@ const VehicleClassficationTable = () => {
 
 
                 </TableRow>
-              ))}
+              ))
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={9}
+                  align="center"
+                  sx={{
+                    py: 6,
+                    borderRight: "none",
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: 1,
+                      color: "text.secondary",
+                    }}
+                  >
+                    <Typography variant="h6" fontWeight={600}>
+                      No records found
+                    </Typography>
+                    <Typography variant="body2">
+                      Try adjusting your filters.
+                    </Typography>
+                  </Box>
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </TableContainer>
@@ -388,7 +379,7 @@ const VehicleClassficationTable = () => {
       <TablePagination
         rowsPerPageOptions={[10, 15, 20]}
         component="div"
-        count={filteredRecords.length}
+        count={total}
         rowsPerPage={rowsPerPage}
         page={page}
         onPageChange={handleChangePage}
@@ -401,14 +392,11 @@ const VehicleClassficationTable = () => {
       />
 
 
-      <FiltersModal
+      <VehicleclassifiedFiltersModal
         open={filtersModalOpen}
         onClose={() => setFiltersModalOpen(false)}
         onApplyFilters={handleApplyFilters}
         initialFilters={appliedFilters}
-        uniqueSites={uniqueValues.sites}
-        uniqueLocations={uniqueValues.sites}
-        uniqueCamera={uniqueValues.cameraId}
       />
     </Card>
   );

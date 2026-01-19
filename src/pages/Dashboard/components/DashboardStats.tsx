@@ -1,19 +1,9 @@
 /** @format */
 import { memo } from "react";
 import { Box, Grid, Typography } from "@mui/material";
+import { DashboardStatsProps } from "../type/dashboard";
 
-export interface DashboardStat {
-    label: string;
-    value: number | string;
-    icon: string;
-    gradient: string;
-}
 
-interface DashboardStatsProps {
-    data: DashboardStat[];
-}
-
-/* 🔹 Base styles extracted (not recreated per render) */
 const cardBaseSx = {
     p: 2,
     borderRadius: 0,
@@ -85,7 +75,7 @@ const DashboardStats = ({ data }: DashboardStatsProps) => {
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                 flexShrink: 0,
+                                flexShrink: 0,
                             }}
                         >
                             <Box

@@ -11,31 +11,39 @@ import {
     CalendarToday,
     AccessTime,
     LocationOn,
-    CameraAlt,
 } from "@mui/icons-material";
-import { Vehicledetailstype } from '../types/vehicleDetailsType';
+import { formatDate, formatTime } from '../../../utils/utils';
+import { VehicleDetailsRowProps } from '../types/vehicleDetailsType';
 
-interface VehicleDetailsRowProps {
-    record: Vehicledetailstype;
-    index: number;
-    page: number;
-    rowsPerPage: number;
-}
+
 
 const VehicleDetailsRow: React.FC<VehicleDetailsRowProps> = ({
     record,
     index,
     page,
     rowsPerPage,
+    selected,
+    onSelect,
 }) => {
     return (
         <TableRow
             key={record.id}
             hover
+            onClick={onSelect}
             sx={{
-                '&:hover': {
-                    backgroundColor: 'rgba(0, 119, 255, 0.02)'
-                }
+                cursor: "pointer",
+                backgroundColor: selected
+                    ? "rgba(0, 119, 255, 0.12)"
+                    : "transparent",
+                borderLeft: selected
+                    ? "4px solid #0077ff"
+                    : "4px solid transparent",
+                transition: "all 0.2s ease",
+                "&:hover": {
+                    backgroundColor: selected
+                        ? "rgba(0, 119, 255, 0.18)"
+                        : "rgba(0, 119, 255, 0.04)",
+                },
             }}
         >
             <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
@@ -44,7 +52,7 @@ const VehicleDetailsRow: React.FC<VehicleDetailsRowProps> = ({
 
             <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
                 <Typography variant="body2" fontWeight={600} color="#1a237e">
-                    {record.registrationNumber}
+                    {record.registration_number}
                 </Typography>
             </TableCell>
 
@@ -61,7 +69,7 @@ const VehicleDetailsRow: React.FC<VehicleDetailsRowProps> = ({
                 >
                     <Box
                         component="img"
-                        src={record.licensePlateImage}
+                        src={`http://192.168.5.101:8001/${record.license_plate_image}`}
                         alt="License Plate"
                         sx={{
                             width: "100%",
@@ -78,32 +86,27 @@ const VehicleDetailsRow: React.FC<VehicleDetailsRowProps> = ({
                     <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
                         <CalendarToday sx={{ fontSize: 12, mr: 0.5, color: '#666' }} />
                         <Typography variant="body2" fontWeight={500}>
-                            {record.date}
+                            {formatDate(record.captured_at)}
                         </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <AccessTime sx={{ fontSize: 12, mr: 0.5, color: '#666' }} />
                         <Typography variant="body2" color="text.secondary">
-                            {record.time}
+                            {formatTime(record.captured_at)}
                         </Typography>
                     </Box>
                 </Box>
             </TableCell>
 
             <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <LocationOn sx={{ fontSize: 14, mr: 0.5, color: '#ff4444' }} />
-                    <Typography variant="body2" fontWeight={500}>
-                        {record.siteName}
-                    </Typography>
-                </Box>
+                {record.camera.site.site_name}
             </TableCell>
 
             <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
                 <Box sx={{ display: '-flex', alignItems: 'center' }}>
-                    <CameraAlt sx={{ fontSize: 14, mr: 0.5, color: '#9c27b0' }} />
+                    <LocationOn sx={{ fontSize: 14, mr: 0.5, color: '#ff4444' }} />
                     <Typography variant="body2">
-                        {record.cameraLocation}
+                        {record.camera.location.location_name}
                     </Typography>
                 </Box>
             </TableCell>

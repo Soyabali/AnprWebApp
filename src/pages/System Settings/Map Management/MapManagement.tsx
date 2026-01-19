@@ -1,5 +1,5 @@
 // MapManagement.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Box,
     Grid,
@@ -18,107 +18,157 @@ import {
     IconButton
 } from '@mui/material';
 import {
-    Explore,
-    Layers,
     Settings,
-    Add,
     Refresh,
     Save,
-    Map as MapIcon
 } from '@mui/icons-material';
 import MapProviderConfig from './components/MapProviderConfig';
-import MapLayersList from './components/MapLayersList';
-import GeofenceManager from './components/GeofenceManager';
 import MapPreview from './components/MapPreview';
-import { MapConfiguration, MapLayer, Geofence } from './types/maptypes';
+import { MapConfiguration } from './types/maptypes';
 import DashboardLayout from '../../../components/layout/DashboardLayout';
 import { useNavigate } from 'react-router-dom';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { getApi, postApi, putApi } from '../../../Repository/Api';
+import endPoints from '../../../Repository/apiConfig';
+
+// MapManagement.tsx (TOP of file, after imports)
+
+const DEFAULT_MAP_CONFIG: MapConfiguration = {
+    id: 'default-map',
+    map_provider: 'google',
+    api_key: '',
+    map_style: 'roadmap',
+    defaultZoom: 12,
+    defaultCenter: { lat: 28.6270, lng: 77.3730 },
+    features: {
+        geofencing: false,
+        heatmaps: false,
+        traffic: false,
+    },
+    createdAt: new Date(),
+    updatedAt: new Date(),
+};
 
 const MapManagement: React.FC = () => {
     const navigate = useNavigate()
     const [activeTab, setActiveTab] = useState(0);
-    const [mapConfig, setMapConfig] = useState<MapConfiguration>({
-        id: 'default-map',
-        mapProvider: 'google',
-        googleApiKey: '',
-        mapStyle: 'roadmap',
-        defaultZoom: 12,
-        defaultCenter: { lat: 40.7128, lng: -74.0060 },
-        enableGeofencing: true,
-        enableHeatmaps: false,
-        enableTraffic: false,
-        layers: ['base', 'labels'],
-        createdAt: new Date(),
-        updatedAt: new Date()
-    });
+    const [mapConfig, setMapConfig] = useState<MapConfiguration>(DEFAULT_MAP_CONFIG);
+    const [isNewConfig, setIsNewConfig] = useState(false);
 
-    const [layers, setLayers] = useState<MapLayer[]>([
-        {
-            id: 'base-layer',
-            name: 'Base Map',
-            type: 'tile',
-            visible: true,
-            opacity: 1,
-            zIndex: 0
-        }
-    ]);
 
-    const [geofences, setGeofences] = useState<Geofence[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
+
     const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
+    const [loading, setLoading] = useState(false);
 
-    const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+
+    const fetchMapConfig = async () => {
+        await getApi<MapConfiguration | null>(
+            endPoints.getMapConfig,
+            {
+                setLoading,
+                useAuth: true,
+                errorMsg: "Failed to fetch map configuration",
+                additionalFunctions: [
+                    (res) => {
+                        if (!res) {
+                            setIsNewConfig(true);
+                            setMapConfig(DEFAULT_MAP_CONFIG);
+                            return;
+                        }
+                        setIsNewConfig(false);
+                        setMapConfig({
+                            ...DEFAULT_MAP_CONFIG,
+                            ...res,
+                            features: {
+                                ...DEFAULT_MAP_CONFIG.features,
+                                ...res.features,
+                            },
+                        });
+                    },
+                ],
+            }
+        );
+    };
+
+    useEffect(() => {
+        fetchMapConfig();
+    }, []);
+
+
+
+
+    const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
         setActiveTab(newValue);
     };
 
     const handleMapProviderChange = (provider: 'google' | 'leaflet') => {
         setMapConfig(prev => ({
             ...prev,
-            mapProvider: provider,
-            googleApiKey: provider === 'google' ? prev.googleApiKey : undefined
+            map_provider: provider,
+            // api_key: provider === 'google' ? prev.api_key : '',
         }));
     };
 
     const handleGoogleApiKeySave = (apiKey: string) => {
         setMapConfig(prev => ({
             ...prev,
-            googleApiKey: apiKey
+            api_key: apiKey
         }));
     };
 
+
     const saveConfiguration = async () => {
-        setIsLoading(true);
-        setSaveStatus('saving');
-
-        try {
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 1000));
-
-            // Save to localStorage or API
-            localStorage.setItem('mapConfig', JSON.stringify(mapConfig));
-            localStorage.setItem('mapLayers', JSON.stringify(layers));
-            localStorage.setItem('geofences', JSON.stringify(geofences));
-
-            setSaveStatus('success');
-            setTimeout(() => setSaveStatus('idle'), 3000);
-        } catch (error) {
-            setSaveStatus('error');
-        } finally {
-            setIsLoading(false);
-        }
+        const payload: Partial<MapConfiguration> = {
+            map_provider: mapConfig.map_provider,
+            map_style: mapConfig.map_style,
+            api_key: mapConfig.api_key,
+            features: {
+                geofencing: mapConfig.features.geofencing,
+                heatmaps: mapConfig.features.heatmaps,
+                traffic: mapConfig.features.traffic,
+            },
+        };
+        isNewConfig ?
+        await postApi<MapConfiguration>(
+            endPoints.createmapconfig,
+            payload,
+            {
+                setLoading,
+                useAuth: true,
+                successMsg: isNewConfig
+                    ? "Map configuration created successfully"
+                    : "Map configuration updated successfully",
+                errorMsg: "Failed to update map config",
+            }
+        )
+        :
+         await putApi<MapConfiguration>(
+            endPoints.updatemapconfig,
+            payload,
+            {
+                setLoading,
+                useAuth: true,
+                successMsg: isNewConfig
+                    ? "Map configuration created successfully"
+                    : "Map configuration updated successfully",
+                errorMsg: "Failed to update map config",
+            }
+        )
+        setSaveStatus('success');
+        setIsNewConfig(false);
+        fetchMapConfig();
     };
 
-    useEffect(() => {
-        // Load saved configuration
-        const savedConfig = localStorage.getItem('mapConfig');
-        const savedLayers = localStorage.getItem('mapLayers');
-        const savedGeofences = localStorage.getItem('geofences');
 
-        if (savedConfig) setMapConfig(JSON.parse(savedConfig));
-        if (savedLayers) setLayers(JSON.parse(savedLayers));
-        if (savedGeofences) setGeofences(JSON.parse(savedGeofences));
-    }, []);
+    {
+        isNewConfig && (
+            <Alert severity="info" sx={{ mb: 2 }}>
+                No map configuration found. Please configure and save a new map setup.
+            </Alert>
+        )
+    }
+
+
 
     return (
         <DashboardLayout>
@@ -147,13 +197,14 @@ const MapManagement: React.FC = () => {
 
                 <Grid container spacing={3}>
                     <Grid size={{ xs: 12, md: 8 }}>
-                        <Card sx={{ mb: 3 }}>
+                        <Card sx={{ mb: 2, borderRadius: "5px" }}>
                             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                                 <Tabs value={activeTab} onChange={handleTabChange}>
                                     <Tab label="Map Configuration" />
-                                    {/* <Tab label="Layers" /> */}
-                                    {/* <Tab label="Geofences" /> */}
-                                    <Tab label="Preview" />
+                                    <Tab
+                                        label="Preview"
+                                        disabled={mapConfig.map_provider === 'google' && !mapConfig.api_key}
+                                    />
                                 </Tabs>
                             </Box>
 
@@ -165,27 +216,15 @@ const MapManagement: React.FC = () => {
                                         onApiKeySave={handleGoogleApiKeySave}
                                     />
                                 )}
-
-                                {/* {activeTab === 1 && (
-                                    <MapLayersList
-                                        layers={layers}
-                                        onLayersChange={setLayers}
-                                        mapProvider={mapConfig.mapProvider}
-                                    />
-                                )}
-
-                                {activeTab === 2 && (
-                                    <GeofenceManager
-                                        geofences={geofences}
-                                        onGeofencesChange={setGeofences}
-                                    />
-                                )} */}
-
-                                {activeTab === 1&& (
+                                {activeTab === 1 && (
                                     <MapPreview
                                         mapConfig={mapConfig}
-                                        layers={layers}
-                                        geofences={geofences}
+                                        onMapStyleChange={(style) =>
+                                            setMapConfig((prev) => ({
+                                                ...prev,
+                                                map_style: style,
+                                            }))
+                                        }
                                     />
                                 )}
                             </CardContent>
@@ -193,7 +232,7 @@ const MapManagement: React.FC = () => {
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 4 }}>
-                        <Card sx={{ mb: 3 }}>
+                        <Card sx={{ mb: 2, borderRadius: "5px" }}>
                             <CardContent>
                                 <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <Settings />
@@ -205,10 +244,11 @@ const MapManagement: React.FC = () => {
                                         variant="contained"
                                         startIcon={<Save />}
                                         onClick={saveConfiguration}
-                                        disabled={isLoading}
+                                        disabled={loading}
                                         fullWidth
+                                        sx={{ borderRadius: "5px" }}
                                     >
-                                        {isLoading ? <CircularProgress size={24} /> : 'Save Configuration'}
+                                        {loading ? <CircularProgress size={24} /> : 'Save Configuration'}
                                     </Button>
 
                                     <Button
@@ -216,17 +256,10 @@ const MapManagement: React.FC = () => {
                                         startIcon={<Refresh />}
                                         onClick={() => window.location.reload()}
                                         fullWidth
+                                        sx={{ borderRadius: "5px" }}
                                     >
                                         Refresh Map
                                     </Button>
-
-                                    {/* <Button
-                                        variant="outlined"
-                                        startIcon={<Add />}
-                                        fullWidth
-                                    >
-                                        Add New Map
-                                    </Button> */}
                                 </Box>
 
                                 {saveStatus === 'success' && (
@@ -243,7 +276,7 @@ const MapManagement: React.FC = () => {
                             </CardContent>
                         </Card>
 
-                        <Card>
+                        <Card sx={{ borderRadius: "5px" }}>
                             <CardContent>
                                 <Typography variant="h6" gutterBottom>
                                     Current Configuration
@@ -255,36 +288,27 @@ const MapManagement: React.FC = () => {
                                             Map Provider:
                                         </Typography>
                                         <Typography variant="body2" fontWeight="medium">
-                                            {mapConfig.mapProvider === 'google' ? 'Google Maps' : 'Leaflet'}
+                                            {mapConfig.map_provider === 'google' ? 'Google Maps' : 'Leaflet'}
                                         </Typography>
                                     </Box>
-
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                        <Typography variant="body2" color="text.secondary">
-                                            API Key Status:
-                                        </Typography>
-                                        <Chip
-                                            label={mapConfig.googleApiKey ? 'Configured' : 'Required'}
-                                            color={mapConfig.googleApiKey ? 'success' : 'warning'}
-                                            size="small"
-                                        />
-                                    </Box>
-
+                                    {mapConfig.map_provider === 'google' &&
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                            <Typography variant="body2" color="text.secondary">
+                                                API Key Status:
+                                            </Typography>
+                                            <Chip
+                                                label={mapConfig.api_key ? 'Configured' : 'Required'}
+                                                color={mapConfig.api_key ? 'success' : 'warning'}
+                                                size="small"
+                                            />
+                                        </Box>
+                                    }
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                                         <Typography variant="body2" color="text.secondary">
                                             Map Style:
                                         </Typography>
                                         <Typography variant="body2" fontWeight="medium">
-                                            {mapConfig.mapStyle}
-                                        </Typography>
-                                    </Box>
-
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                        <Typography variant="body2" color="text.secondary">
-                                            Active Layers:
-                                        </Typography>
-                                        <Typography variant="body2" fontWeight="medium">
-                                            {layers.filter(l => l.visible).length}
+                                            {mapConfig.map_style}
                                         </Typography>
                                     </Box>
 
@@ -293,11 +317,16 @@ const MapManagement: React.FC = () => {
                                     <FormControlLabel
                                         control={
                                             <Switch
-                                                checked={mapConfig.enableGeofencing}
-                                                onChange={(e) => setMapConfig(prev => ({
-                                                    ...prev,
-                                                    enableGeofencing: e.target.checked
-                                                }))}
+                                                checked={mapConfig.features.geofencing}
+                                                onChange={(e) =>
+                                                    setMapConfig(prev => ({
+                                                        ...prev,
+                                                        features: {
+                                                            ...prev.features,
+                                                            geofencing: e.target.checked,
+                                                        },
+                                                    }))
+                                                }
                                             />
                                         }
                                         label="Enable Geofencing"
@@ -306,28 +335,40 @@ const MapManagement: React.FC = () => {
                                     <FormControlLabel
                                         control={
                                             <Switch
-                                                checked={mapConfig.enableHeatmaps}
-                                                onChange={(e) => setMapConfig(prev => ({
-                                                    ...prev,
-                                                    enableHeatmaps: e.target.checked
-                                                }))}
+                                                checked={mapConfig.features.heatmaps}
+                                                onChange={(e) =>
+                                                    setMapConfig(prev => ({
+                                                        ...prev,
+                                                        features: {
+                                                            ...prev.features,
+                                                            heatmaps: e.target.checked,
+                                                        },
+                                                    }))
+                                                }
                                             />
                                         }
                                         label="Enable Heatmaps"
                                     />
 
-                                    <FormControlLabel
-                                        control={
-                                            <Switch
-                                                checked={mapConfig.enableTraffic}
-                                                onChange={(e) => setMapConfig(prev => ({
-                                                    ...prev,
-                                                    enableTraffic: e.target.checked
-                                                }))}
-                                            />
-                                        }
-                                        label="Show Traffic"
-                                    />
+                                    {mapConfig.map_provider === 'google' &&
+                                        <FormControlLabel
+                                            control={
+                                                <Switch
+                                                    checked={mapConfig.features.traffic}
+                                                    onChange={(e) =>
+                                                        setMapConfig(prev => ({
+                                                            ...prev,
+                                                            features: {
+                                                                ...prev.features,
+                                                                traffic: e.target.checked,
+                                                            },
+                                                        }))
+                                                    }
+                                                />
+                                            }
+                                            label="Show Traffic"
+                                        />
+                                    }
                                 </Box>
                             </CardContent>
                         </Card>
