@@ -48,7 +48,7 @@ export interface CameraListApiResponse {
 
 
 export interface CameraFilterState {
-    searchTerm: number | null;
+    searchTerm: '';
     statusFilter: "all" | Camera["health_status"];
     siteFilter: string | "all";
     locationFilter: string | "all";

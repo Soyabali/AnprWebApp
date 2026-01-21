@@ -44,12 +44,19 @@ const UserManagement = () => {
 
 
     const [loading, setLoading] = useState(false);
-    const [deleteloading, setDeleteLoading] = useState(false);
     const [addloading, setAddLoading] = useState(false);
     const [editloading, setEditLoading] = useState(false);
 
     const FetchUsers = async () => {
-        await getApi<UsersListResponse>(endPoints.getallUserData, {
+        await getApi<UsersListResponse>(endPoints.getallUserData
+            (
+                {
+                    page: page + 1,
+                    page_size: rowsPerPage,
+                    username: appliedFilters.searchTerm,
+                    role: appliedFilters.roleFilter,
+                }
+            ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Users!",
@@ -64,7 +71,7 @@ const UserManagement = () => {
 
     useEffect(() => {
         FetchUsers();
-    }, []);
+    }, [page, rowsPerPage, appliedFilters]);
 
 
     const handleChangePage = useCallback(
@@ -79,7 +86,6 @@ const UserManagement = () => {
         setPage(0);
     }, []);
 
-
     const handleOpenFilters = useCallback(() => {
         setFiltersModalOpen(true);
     }, []);
@@ -91,14 +97,11 @@ const UserManagement = () => {
         setFiltersModalOpen(false);
     }, []);
 
-
-
     const handleAddUser = useCallback(() => {
         setSelectedUser(null);
         setIsEditing(false);
         setAddEditModalOpen(true);
     }, []);
-
 
     const handleEditCamera = useCallback((user: User) => {
         setSelectedUser(user);
@@ -111,14 +114,11 @@ const UserManagement = () => {
         setUserDetailsOpen(true);
     }, []);
 
-
-
     const handleDelete = useCallback(
-        async (id: number) => {
+        async (id: string) => {
             const res = await deleteApi(
                 endPoints.deleteUser(id),
                 {
-                    setLoading: setDeleteLoading,
                     useAuth: true,
                     successMsg: "User deleted successfully",
                     errorMsg: "Failed to delete user",
@@ -131,7 +131,6 @@ const UserManagement = () => {
         },
         []
     );
-
 
     const handleSaveUser = useCallback(
         async (payload: Partial<CreateUserPayload>) => {
@@ -272,7 +271,6 @@ const UserManagement = () => {
                                 }}>
                                     <TableRow>
                                         <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
-                                        {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User ID</TableCell> */}
                                         <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User Name</TableCell>
                                         <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User Role</TableCell>
                                         <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>User Created at</TableCell>
@@ -288,47 +286,47 @@ const UserManagement = () => {
                                     }
                                 }}>
                                     {userData.length > 0 ? (
-                                            userData.map((user, index) => (
-                                                    <UserTableRow
-                                                        key={user.id}
-                                                        index={index}
-                                                        page={page}
-                                                        rowsPerPage={rowsPerPage}
-                                                        user={user}
-                                                        onViewDetails={handleViewDetails}
-                                                        onEditUser={handleEditCamera}
-                                                        onDelete={handleDelete}
-                                                    />
-                                                ))
-                                        ) : (
-                                            <TableRow>
-                                                <TableCell
-                                                    colSpan={9}
-                                                    align="center"
+                                        userData.map((user, index) => (
+                                            <UserTableRow
+                                                key={user.id}
+                                                index={index}
+                                                page={page}
+                                                rowsPerPage={rowsPerPage}
+                                                user={user}
+                                                onViewDetails={handleViewDetails}
+                                                onEditUser={handleEditCamera}
+                                                onDelete={handleDelete}
+                                            />
+                                        ))
+                                    ) : (
+                                        <TableRow>
+                                            <TableCell
+                                                colSpan={9}
+                                                align="center"
+                                                sx={{
+                                                    py: 6,
+                                                    borderRight: "none",
+                                                }}
+                                            >
+                                                <Box
                                                     sx={{
-                                                        py: 6,
-                                                        borderRight: "none",
+                                                        display: "flex",
+                                                        flexDirection: "column",
+                                                        alignItems: "center",
+                                                        gap: 1,
+                                                        color: "text.secondary",
                                                     }}
                                                 >
-                                                    <Box
-                                                        sx={{
-                                                            display: "flex",
-                                                            flexDirection: "column",
-                                                            alignItems: "center",
-                                                            gap: 1,
-                                                            color: "text.secondary",
-                                                        }}
-                                                    >
-                                                        <Typography variant="h6" fontWeight={600}>
-                                                            No records found
-                                                        </Typography>
-                                                        <Typography variant="body2">
-                                                            Try adjusting your filters or search keywords.
-                                                        </Typography>
-                                                    </Box>
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
+                                                    <Typography variant="h6" fontWeight={600}>
+                                                        No records found
+                                                    </Typography>
+                                                    <Typography variant="body2">
+                                                        Try adjusting your filters or search keywords.
+                                                    </Typography>
+                                                </Box>
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
                                 </TableBody>
                             </Table>
                         </TableContainer>
@@ -369,6 +367,7 @@ const UserManagement = () => {
                 onSave={handleSaveUser}
                 user={selectedUser}
                 isEdit={isEditing}
+                loading={isEditing ? editloading : addloading}
             />
 
             <UserDetailsModal

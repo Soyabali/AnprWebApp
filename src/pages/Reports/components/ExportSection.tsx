@@ -9,15 +9,19 @@ interface ExportSectionProps {
     onExportExcel: () => void;
     onExportPDF: () => void;
     onExportCSV: () => void;
+    generatloading: boolean
 }
 
 const ExportSection: React.FC<ExportSectionProps> = ({
     showExportButtons,
     onExportExcel,
     onExportPDF,
-    onExportCSV
+    onExportCSV,
+    generatloading
 }) => {
     if (!showExportButtons) return null;
+
+
 
     return (
         <Box>
@@ -27,6 +31,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({
                     color="success"
                     size="small"
                     onClick={onExportExcel}
+                    disabled={generatloading} 
                     startIcon={<TableChart />}
                     sx={{
                         background: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
@@ -42,6 +47,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({
                     color="error"
                     size="small"
                     onClick={onExportPDF}
+                    disabled={generatloading} 
                     startIcon={<PictureAsPdf />}
                     sx={{
                         background: "linear-gradient(135deg, #ff4444 0%, #ff6b6b 100%)",
@@ -57,6 +63,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({
                     color="info"
                     size="small"
                     onClick={onExportCSV}
+                    disabled={generatloading} 
                     startIcon={<Description />}
                     sx={{
                         background: "linear-gradient(135deg, #2196f3 0%, #21cbf3 100%)",

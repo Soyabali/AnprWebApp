@@ -19,13 +19,14 @@ import {
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Add } from "@mui/icons-material";
 import { useCallback, useEffect, useState } from "react";
-import { CreateSitePayload, SiteFilterState, SiteLocationResponse } from "./types/locationType";
+import { CreateSitePayload, SiteFilterState, SiteLocationdata, SiteResponse } from "./types/locationType";
 import { INITIAL_SITE_FILTERS } from "./data/locationData";
 import { AddEditSiteModal, SiteFiltersModal } from "../../../components/Modals";
 import TableHeaderSite from "./components/TableHeaderSite";
 import SiteTableRow from "./components/SiteTableRow";
 import { deleteApi, getApi, postApi, putApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
+import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
 
 
 const SiteManagement = () => {
@@ -33,22 +34,27 @@ const SiteManagement = () => {
     const [page, setPage] = useState<number>(0);
     const [rowsPerPage, setRowsPerPage] = useState<number>(10);
     const [total, setTotal] = useState<number>(0);
-    const [selectedSite, setSelectedSite] = useState<SiteLocationResponse | null>(null);
+    const [selectedSite, setSelectedSite] = useState<SiteLocationdata | null>(null);
     const [addEditModalOpen, setAddEditModalOpen] = useState<boolean>(false);
     const [isEditing, setIsEditing] = useState<boolean>(false);
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<SiteFilterState>(INITIAL_SITE_FILTERS);
-    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationdata[]>([]);
 
 
     const [loading, setLoading] = useState(false);
+    const [addloading, setAddLoading] = useState(false);
+    const [editloading, setEditLoading] = useState(false);
 
     const FetchSites = async () => {
-        await getApi<{
-            data: SiteLocationResponse[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallSitesData(page + 1, rowsPerPage), {
+        await getApi<SiteResponse>(endPoints.getallSitesData(
+            {
+                page: page + 1,
+                page_size: rowsPerPage,
+                name: appliedFilters.searchTerm,
+                locationid: appliedFilters.locationidFilter,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Site!",
@@ -63,13 +69,7 @@ const SiteManagement = () => {
 
     useEffect(() => {
         FetchSites();
-    }, [page, rowsPerPage]);
-
-
-    const siteRecords: SiteLocationResponse[] = siteData;
-
-
-    // Custom hooks for optimized calculations
+    }, [page, rowsPerPage, appliedFilters]);
 
 
     const handleChangePage = useCallback(
@@ -91,6 +91,7 @@ const SiteManagement = () => {
     const handleApplyFilters = useCallback((newFilters: SiteFilterState) => {
         setAppliedFilters(newFilters);
         setPage(0);
+        setFiltersModalOpen(false);
     }, []);
 
 
@@ -100,7 +101,7 @@ const SiteManagement = () => {
         setAddEditModalOpen(true);
     }, []);
 
-    const handleEditSite = useCallback((site: SiteLocationResponse) => {
+    const handleEditSite = useCallback((site: SiteLocationdata) => {
         setSelectedSite(site);
         setIsEditing(true);
         setAddEditModalOpen(true);
@@ -116,7 +117,6 @@ const SiteManagement = () => {
             const res = await deleteApi(
                 endPoints.deleteSite(id),
                 {
-                    setLoading,
                     useAuth: true,
                     successMsg: "Site deleted successfully",
                     errorMsg: "Failed to delete site",
@@ -135,11 +135,11 @@ const SiteManagement = () => {
     const handleSaveUserRole = useCallback(
         async (payload: Partial<CreateSitePayload>) => {
             if (isEditing && selectedSite) {
-                const updatedSite = await putApi<SiteLocationResponse>(
+                const updatedSite = await putApi<SiteLocationdata>(
                     `${endPoints.editSite(selectedSite.site.site_id)}`,
                     payload,
                     {
-                        setLoading,
+                        setLoading: setEditLoading,
                         useAuth: true,
                         successMsg: "Site created successfully",
                         errorMsg: "Failed to update site",
@@ -155,11 +155,11 @@ const SiteManagement = () => {
                     FetchSites();
                 }
             } else {
-                const newSite = await postApi<SiteLocationResponse>(
+                const newSite = await postApi<SiteLocationdata>(
                     endPoints.createSite,
                     payload,
                     {
-                        setLoading,
+                        setLoading: setAddLoading,
                         useAuth: true,
                         successMsg: "Site created successfully",
                         errorMsg: "Failed to create site",
@@ -168,7 +168,7 @@ const SiteManagement = () => {
 
                 if (newSite) {
                     setSiteData(prev => [...prev, newSite]);
-                     FetchSites();
+                    FetchSites();
                 }
             }
 
@@ -180,7 +180,7 @@ const SiteManagement = () => {
 
 
     const start = page * rowsPerPage + 1;
-    const end = Math.min(start + siteRecords.length - 1, total);
+    const end = Math.min(start + siteData.length - 1, total);
 
 
     return (
@@ -231,102 +231,97 @@ const SiteManagement = () => {
                         onExport={handleExport}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
-                        filteredCount={siteRecords.length}
-                        totalCount={siteRecords.length}
+                        filteredCount={siteData.length}
+                        totalCount={siteData.length}
                     />
 
                     {/* Table */}
-                    <TableContainer sx={{
-                        border: '1px solid rgba(0, 119, 255, 0.2)',
-                        '& .MuiTable-root': {
-                            borderCollapse: 'collapse',
-                        }
-                    }}>
-                        <Table sx={{ minWidth: 650 }} size="small">
-                            <TableHead sx={{
-                                background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
-                                '& .MuiTableCell-root': {
-                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                    '&:last-child': {
-                                        borderRight: 'none',
+                    {loading ?
+                        <CameraTableSkeleton rows={rowsPerPage} header={5} />
+                        :
+                        <TableContainer sx={{
+                            border: '1px solid rgba(0, 119, 255, 0.2)',
+                            '& .MuiTable-root': {
+                                borderCollapse: 'collapse',
+                            }
+                        }}>
+                            <Table sx={{ minWidth: 650 }} size="small">
+                                <TableHead sx={{
+                                    background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
+                                    '& .MuiTableCell-root': {
+                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                        '&:last-child': {
+                                            borderRight: 'none',
+                                        }
                                     }
-                                }
-                            }}>
-                                <TableRow>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
-                                    {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site ID</TableCell> */}
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site Name</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location Name</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Create at</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody sx={{
-                                '& .MuiTableCell-root': {
-                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                    '&:last-child': {
-                                        borderRight: 'none',
-                                    }
-                                }
-                            }}>
-                                {loading ? (
+                                }}>
                                     <TableRow>
-                                        <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
-                                            <Typography variant="body1">Loading sites...</Typography>
-                                        </TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site Name</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location Name</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Create at</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
                                     </TableRow>
-                                ) :
-                                    siteRecords.length > 0 ? (
-                                        siteRecords.map((site, index) => (
-                                            <SiteTableRow
-                                                key={site?.site?.site_id}
-                                                index={index}
-                                                page={page}
-                                                rowsPerPage={rowsPerPage}
-                                                site={site}
-                                                onEditSite={handleEditSite}
-                                                onDelete={handleDelete}
-                                            />
-                                        ))
-                                    ) : (
-                                        <TableRow>
-                                            <TableCell
-                                                colSpan={9}
-                                                align="center"
-                                                sx={{
-                                                    py: 6,
-                                                    borderRight: "none",
-                                                }}
-                                            >
-                                                <Box
+                                </TableHead>
+                                <TableBody sx={{
+                                    '& .MuiTableCell-root': {
+                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                        '&:last-child': {
+                                            borderRight: 'none',
+                                        }
+                                    }
+                                }}>
+                                    { siteData.length > 0 ? (
+                                            siteData.map((site, index) => (
+                                                <SiteTableRow
+                                                    key={site?.site?.site_id}
+                                                    index={index}
+                                                    page={page}
+                                                    rowsPerPage={rowsPerPage}
+                                                    site={site}
+                                                    onEditSite={handleEditSite}
+                                                    onDelete={handleDelete}
+                                                />
+                                            ))
+                                        ) : (
+                                            <TableRow>
+                                                <TableCell
+                                                    colSpan={9}
+                                                    align="center"
                                                     sx={{
-                                                        display: "flex",
-                                                        flexDirection: "column",
-                                                        alignItems: "center",
-                                                        gap: 1,
-                                                        color: "text.secondary",
+                                                        py: 6,
+                                                        borderRight: "none",
                                                     }}
                                                 >
-                                                    <Typography variant="h6" fontWeight={600}>
-                                                        No records found
-                                                    </Typography>
-                                                    <Typography variant="body2">
-                                                        Try adjusting your filters or search keywords.
-                                                    </Typography>
-                                                </Box>
-                                            </TableCell>
-                                        </TableRow>
-                                    )
-                                }
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-
+                                                    <Box
+                                                        sx={{
+                                                            display: "flex",
+                                                            flexDirection: "column",
+                                                            alignItems: "center",
+                                                            gap: 1,
+                                                            color: "text.secondary",
+                                                        }}
+                                                    >
+                                                        <Typography variant="h6" fontWeight={600}>
+                                                            No records found
+                                                        </Typography>
+                                                        <Typography variant="body2">
+                                                            Try adjusting your filters or search keywords.
+                                                        </Typography>
+                                                    </Box>
+                                                </TableCell>
+                                            </TableRow>
+                                        )
+                                    }
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    }
                     {/* Pagination */}
                     <TablePagination
                         rowsPerPageOptions={[10, 15, 20]}
                         component="div"
-                        count={siteRecords.length}
+                        count={total}
                         rowsPerPage={rowsPerPage}
                         page={page}
                         onPageChange={handleChangePage}
@@ -343,7 +338,7 @@ const SiteManagement = () => {
                         alignItems: "center"
                     }}>
                         <Typography variant="caption" color="text.secondary">
-                            Showing {siteRecords.length === 0 ? 0 : start}–{end} of {total} sites
+                            Showing {siteData.length === 0 ? 0 : start}–{end} of {total} sites
                         </Typography>
                     </Box>
                 </Card>
@@ -357,6 +352,7 @@ const SiteManagement = () => {
                 onSave={handleSaveUserRole}
                 site={selectedSite}
                 isEdit={isEditing}
+                loading={isEditing ? editloading : addloading}
             />
 
             <SiteFiltersModal

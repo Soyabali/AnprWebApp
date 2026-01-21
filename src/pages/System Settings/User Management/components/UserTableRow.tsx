@@ -16,7 +16,7 @@ import {
 } from "@mui/icons-material";
 import { User } from '../Types/user';
 import { DeleteConfirmationModal } from '../../../../components/Modals';
-import { formatDateTime } from '../../../../utils/utils';
+import {formatToIST } from '../../../../utils/utils';
 
 interface UserTableRowProps {
     user: User;
@@ -25,7 +25,7 @@ interface UserTableRowProps {
     rowsPerPage: number;
     onEditUser: (user: User) => void;
     onViewDetails: (user: User) => void;
-    onDelete: (id: number) => void;
+    onDelete: (id: string) => void;
 }
 
 
@@ -71,7 +71,7 @@ const UserTableRow: React.FC<UserTableRowProps> = ({
                 onConfirm={handleConfirmDelete}
                 title="Delete User"
                 message="Are you sure you want to delete this user?"
-                itemName={`user-${user.id}`}
+                itemName={`user-${user.username}`}
                 loading={isDeleting}
             />
             <TableRow
@@ -85,9 +85,6 @@ const UserTableRow: React.FC<UserTableRowProps> = ({
                 <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                     {page * rowsPerPage + index + 1}
                 </TableCell>
-                {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                    user-{user.id}
-                </TableCell> */}
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{user.username}</TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
                     <Chip
@@ -102,7 +99,7 @@ const UserTableRow: React.FC<UserTableRowProps> = ({
                     />
                 </TableCell>
                 <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                    {formatDateTime(user.created_at)}
+                    {formatToIST(user.created_at)}
                 </TableCell>
                 {/* <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{camera.lastActive}</TableCell> */}
                 <TableCell align="center" sx={{ whiteSpace: "nowrap", p: 1.5 }}>

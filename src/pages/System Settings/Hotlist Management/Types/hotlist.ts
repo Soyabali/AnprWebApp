@@ -65,6 +65,7 @@ export interface AddEditHotlistVehicleModalProps {
     onSave: (vehicle: Partial<HotlistFormData>) => void;
     vehicle?: HotlistVehicleRecord | null;
     isEdit: boolean;
+    loading:boolean
 }
 
 export interface HotlistVehicleDetailsModalProps {

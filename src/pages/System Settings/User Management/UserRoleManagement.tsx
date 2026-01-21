@@ -15,49 +15,52 @@ import {
     TableCell,
     TablePagination,
     IconButton,
-    Snackbar,
-    Alert,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Add } from "@mui/icons-material";
 import { useCallback, useEffect, useState } from "react";
-import { CreateUserRolePayload, NotificationState, UserRole, UserRoleFilterState } from "./Types/user";
+import { CreateUserRolePayload, UserRole, UserRoleFilterState, UsersRoleListResponse } from "./Types/user";
 import { INITIAL_USER_ROLE_FILTERS } from "./data/userData";
-import { useFilteredUsersRole } from "./hooks/useUserFilters";
 import { AddEditUserRoleModal, UserRoleFiltersModal } from "../../../components/Modals";
 import TableHeaderRole from "./components/TableHeaderRole";
 import UserRoleTableRow from "./components/UserRoleTableRow";
 import { deleteApi, getApi, postApi, putApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
+import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
 
 
 const UserRoleManagement = () => {
     const navigate = useNavigate()
     const [page, setPage] = useState<number>(0);
     const [rowsPerPage, setRowsPerPage] = useState<number>(10);
+    const [total, setTotal] = useState<number>(0);
     const [selectedUserRole, setSelectedUserRole] = useState<UserRole | null>(null);
     const [addEditModalOpen, setAddEditModalOpen] = useState<boolean>(false);
     const [isEditing, setIsEditing] = useState<boolean>(false);
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<UserRoleFilterState>(INITIAL_USER_ROLE_FILTERS);
     const [userroleData, setUserRoleData] = useState<UserRole[]>([]);
-    const [notification, setNotification] = useState<NotificationState>({
-        open: false,
-        message: '',
-        severity: 'success'
-    });
 
     const [loading, setLoading] = useState(false);
+    const [addloading, setAddLoading] = useState(false);
+    const [editloading, setEditLoading] = useState(false);
 
 
     const FetchUsersRoles = async () => {
-        await getApi<{ data: UserRole[] }>(endPoints.getallUserRoleData, {
+        await getApi<UsersRoleListResponse>(endPoints.getallUserRoleData(
+            {
+                page: page + 1,
+                page_size: rowsPerPage,
+                role: appliedFilters.searchTerm,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Users Role!",
             additionalFunctions: [
                 (res) => {
                     setUserRoleData(res.data);
+                    setTotal(res.pagination.total);
                 },
             ],
         });
@@ -65,13 +68,32 @@ const UserRoleManagement = () => {
 
     useEffect(() => {
         FetchUsersRoles();
+    }, [page, rowsPerPage, appliedFilters]);
+
+
+    const handleChangePage = useCallback(
+        (_: unknown, newPage: number) => {
+            setPage(newPage);
+        },
+        []
+    );
+
+    const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+        setRowsPerPage(parseInt(event.target.value, 10));
+        setPage(0);
     }, []);
 
-    const userRoleRecords: UserRole[] = userroleData;
+    const handleOpenFilters = useCallback(() => {
+        setFiltersModalOpen(true);
+    }, []);
 
 
-    // Custom hooks for optimized calculations
-    const filteredUserRole = useFilteredUsersRole(userRoleRecords, appliedFilters);
+
+    const handleApplyFilters = useCallback((newFilters: UserRoleFilterState) => {
+        setAppliedFilters(newFilters);
+        setPage(0);
+        setFiltersModalOpen(false);
+    }, []);
 
 
     const handleAddUserRole = useCallback(() => {
@@ -79,17 +101,6 @@ const UserRoleManagement = () => {
         setIsEditing(false);
         setAddEditModalOpen(true);
     }, []);
-
-
-    const handleExport = useCallback(() => {
-        alert("Export functionality would be implemented here");
-    }, []);
-
-
-    const handleOpenFilters = useCallback(() => {
-        setFiltersModalOpen(true);
-    }, []);
-
 
 
 
@@ -100,9 +111,13 @@ const UserRoleManagement = () => {
     }, []);
 
 
+    const handleExport = useCallback(() => {
+        alert("Export functionality would be implemented here");
+    }, []);
+
 
     const handleDelete = useCallback(
-        async (id: number) => {
+        async (id: string) => {
             const res = await deleteApi(
                 endPoints.deleteUserRole(id),
                 {
@@ -121,25 +136,6 @@ const UserRoleManagement = () => {
     );
 
 
-
-    const handleChangePage = useCallback(
-        (_: unknown, newPage: number) => {
-            setPage(newPage);
-        },
-        []
-    );
-
-    const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0);
-    }, []);
-
-    const handleCloseNotification = useCallback(() => {
-        setNotification(prev => ({ ...prev, open: false }));
-    }, []);
-
-
-
     const handleSaveUserRole = useCallback(
         async (payload: Partial<CreateUserRolePayload>) => {
             if (isEditing && selectedUserRole) {
@@ -148,7 +144,7 @@ const UserRoleManagement = () => {
                     `${endPoints.editUserRole(selectedUserRole.id)}`,
                     payload,
                     {
-                        setLoading,
+                        setLoading: setEditLoading,
                         useAuth: true,
                         successMsg: "User Role updated successfully",
                         errorMsg: "Failed to update user role",
@@ -157,8 +153,8 @@ const UserRoleManagement = () => {
 
                 if (updatedUserRole) {
                     setUserRoleData(prev =>
-                        prev.map(role  =>
-                            role .id === selectedUserRole.id ? updatedUserRole : role
+                        prev.map(role =>
+                            role.id === selectedUserRole.id ? updatedUserRole : role
                         )
                     );
                     FetchUsersRoles();
@@ -169,7 +165,7 @@ const UserRoleManagement = () => {
                     endPoints.createUserRole,
                     payload,
                     {
-                        setLoading,
+                        setLoading: setAddLoading,
                         useAuth: true,
                         successMsg: "User Role created successfully",
                         errorMsg: "Failed to create user role",
@@ -187,10 +183,6 @@ const UserRoleManagement = () => {
     );
 
 
-    const handleApplyFilters = useCallback((newFilters: UserRoleFilterState) => {
-        setAppliedFilters(newFilters);
-        setPage(0);
-    }, []);
 
     return (
         <DashboardLayout>
@@ -240,65 +232,59 @@ const UserRoleManagement = () => {
                         onExport={handleExport}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
-                        filteredCount={filteredUserRole.length}
-                        totalCount={userRoleRecords.length}
+                        filteredCount={userroleData.length}
+                        totalCount={userroleData.length}
                     />
 
                     {/* Table */}
-                    <TableContainer sx={{
-                        border: '1px solid rgba(0, 119, 255, 0.2)',
-                        '& .MuiTable-root': {
-                            borderCollapse: 'collapse',
-                        }
-                    }}>
-                        <Table sx={{ minWidth: 650 }} size="small">
-                            <TableHead sx={{
-                                background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
-                                '& .MuiTableCell-root': {
-                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                    '&:last-child': {
-                                        borderRight: 'none',
+
+                    {loading ?
+                        <CameraTableSkeleton rows={rowsPerPage} header={5} />
+                        :
+                        <TableContainer sx={{
+                            border: '1px solid rgba(0, 119, 255, 0.2)',
+                            '& .MuiTable-root': {
+                                borderCollapse: 'collapse',
+                            }
+                        }}>
+                            <Table sx={{ minWidth: 650 }} size="small">
+                                <TableHead sx={{
+                                    background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
+                                    '& .MuiTableCell-root': {
+                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                        '&:last-child': {
+                                            borderRight: 'none',
+                                        }
                                     }
-                                }
-                            }}>
-                                <TableRow>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
-                                    {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Role ID</TableCell> */}
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Role Name</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Permissions</TableCell>
-                                    {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Created at</TableCell> */}
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody sx={{
-                                '& .MuiTableCell-root': {
-                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                    '&:last-child': {
-                                        borderRight: 'none',
-                                    }
-                                }
-                            }}>
-                                {loading ? (
+                                }}>
                                     <TableRow>
-                                        <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
-                                            <Typography variant="body1">Loading users roles...</Typography>
-                                        </TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Role Name</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Permissions</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Created at</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
                                     </TableRow>
-                                ) :
-                                    filteredUserRole.length > 0 ? (
-                                        filteredUserRole
-                                            .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                                            .map((userrole, index) => (
-                                                <UserRoleTableRow
-                                                    key={userrole.id}
-                                                    index={index}
-                                                    page={page}
-                                                    rowsPerPage={rowsPerPage}
-                                                    userRole={userrole}
-                                                    onEditUser={handleEditCamera}
-                                                    onDelete={handleDelete}
-                                                />
-                                            ))
+                                </TableHead>
+                                <TableBody sx={{
+                                    '& .MuiTableCell-root': {
+                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                        '&:last-child': {
+                                            borderRight: 'none',
+                                        }
+                                    }
+                                }}>
+                                    {userroleData.length > 0 ? (
+                                        userroleData.map((userrole, index) => (
+                                            <UserRoleTableRow
+                                                key={userrole.id}
+                                                index={index}
+                                                page={page}
+                                                rowsPerPage={rowsPerPage}
+                                                userRole={userrole}
+                                                onEditUser={handleEditCamera}
+                                                onDelete={handleDelete}
+                                            />
+                                        ))
                                     ) : (
                                         <TableRow>
                                             <TableCell
@@ -328,16 +314,17 @@ const UserRoleManagement = () => {
                                             </TableCell>
                                         </TableRow>
                                     )
-                                }
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
+                                    }
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    }
 
                     {/* Pagination */}
                     <TablePagination
                         rowsPerPageOptions={[10, 15, 20]}
                         component="div"
-                        count={filteredUserRole.length}
+                        count={total}
                         rowsPerPage={rowsPerPage}
                         page={page}
                         onPageChange={handleChangePage}
@@ -354,7 +341,7 @@ const UserRoleManagement = () => {
                         alignItems: "center"
                     }}>
                         <Typography variant="caption" color="text.secondary">
-                            Showing {Math.min(rowsPerPage, filteredUserRole.length - page * rowsPerPage)} of {filteredUserRole.length} users roles
+                            Showing {Math.min(rowsPerPage, userroleData.length - page * rowsPerPage)} of {userroleData.length} users roles
                         </Typography>
                     </Box>
                 </Card>
@@ -368,6 +355,7 @@ const UserRoleManagement = () => {
                 onSave={handleSaveUserRole}
                 userrole={selectedUserRole}
                 isEdit={isEditing}
+                loading={isEditing ? editloading : addloading}
             />
 
             <UserRoleFiltersModal
@@ -376,22 +364,6 @@ const UserRoleManagement = () => {
                 onApplyFilters={handleApplyFilters}
                 initialFilters={appliedFilters}
             />
-
-            {/* Notification Snackbar */}
-            <Snackbar
-                open={notification.open}
-                autoHideDuration={4000}
-                onClose={handleCloseNotification}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            >
-                <Alert
-                    onClose={handleCloseNotification}
-                    severity={notification.severity}
-                    sx={{ width: '100%' }}
-                >
-                    {notification.message}
-                </Alert>
-            </Snackbar>
         </DashboardLayout>
     );
 };

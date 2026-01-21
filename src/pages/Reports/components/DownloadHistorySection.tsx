@@ -27,6 +27,7 @@ interface DownloadHistorySectionProps {
     downloadHistory: ReportHistoryRecord[];
     onDownload: (id: string) => void;
     onDelete: (id: string) => void;
+    downloadingId: string | null;
     onOpenFilters: () => void;
     handleChangePage: (event: unknown, newPage: number) => void;
     handleChangeRowsPerPage: (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -50,7 +51,8 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
     page,
     handleChangePage,
     handleChangeRowsPerPage,
-    downloadloading
+    downloadloading,
+    downloadingId,
 }) => {
     const getActiveFilterCount = () => {
         let count = 0;
@@ -73,7 +75,7 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
         <Card sx={{
             p: 2,
             height: '80vh',
-            borderRadius: 1,
+            borderRadius: '5px',
             background: "#fff",
             border: "1px solid rgba(0, 119, 255, 0.1)",
             boxShadow: "0 4px 12px rgba(0, 119, 255, 0.05)"
@@ -85,7 +87,7 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
                         Download History
                     </Typography>
                     <Chip
-                        label={`${downloadHistory.length} files`}
+                        label={`${totalCount} files`}
                         size="small"
                         color="primary"
                         variant="outlined"
@@ -163,6 +165,7 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
                                         item={item}
                                         onDownload={onDownload}
                                         onDelete={onDelete}
+                                        downloadingId={downloadingId}
                                     />
                                 ))}
                             </TableBody>

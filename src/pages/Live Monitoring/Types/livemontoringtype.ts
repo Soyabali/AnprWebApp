@@ -22,10 +22,10 @@ export interface DetectionRecord {
     registration_number: string;
     license_plate_image: string;
     vehicle_image: string;
-    vehicle_type: string; // "2-Wheeler" | "3-Wheeler" | "4-Wheeler" | "Heavy Vehicle"
+    vehicle_type: string; 
     vehicle_make: string | null;
     vehicle_model: string | null;
-    captured_at: string; // ISO timestamp
+    captured_at: string; 
     camera: Camera;
 }
 

@@ -338,9 +338,6 @@ const VehicleClassficationTable: React.FC<VehicleClassficationTableProps> = ({
                       </Typography>
                     </Box>
                   </TableCell>
-
-
-
                 </TableRow>
               ))
             ) : (

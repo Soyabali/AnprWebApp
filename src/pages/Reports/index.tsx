@@ -16,6 +16,7 @@ const ReportsPage = () => {
     const [appliedFilters, setAppliedFilters] = useState<FilterState>(INITIAL_FILTER_STATE);
     const [data, setData] = useState<FilterPreviewResponse>()
     const [loading, setLoading] = useState(false);
+    const [generatloading, setGeneratLoading] = useState(false);
     const [filters, setFilters] = useState<FilterState>(appliedFilters);
 
 
@@ -72,6 +73,7 @@ const ReportsPage = () => {
         },
         [setLoading, setData]
     );
+
     const handleFilterChange = (
         key: keyof FilterState,
         value: string | null
@@ -125,7 +127,7 @@ const ReportsPage = () => {
                 endPoints.generateReport,
                 payload,
                 {
-                    setLoading,
+                    setLoading: setGeneratLoading,
                     useAuth: true,
                     successMsg: `${fileType} report generation started`,
                     errorMsg: "Failed to generate report",
@@ -145,10 +147,12 @@ const ReportsPage = () => {
     const [rowsPerPage, setRowsPerPage] = useState<number>(5);
     const [total, setTotal] = useState<number>(0);
     const [downloadloading, setDownloadLoading] = useState(false);
+    const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
     const [downloadHistory, setDownloadHistory] = useState<ReportHistoryRecord[]>([]);
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters1, setAppliedFilters1] = useState<FileFilterState>(INITIAL_FILTER_STATE_1);
-    // const [selectedhistory, setSelectedHistory] = useState<ReportHistoryRecord | null>(null);
+
 
 
 
@@ -162,7 +166,7 @@ const ReportsPage = () => {
                     from_date: appliedFilters1.fromDateFilter ?? undefined,
                     to_date: appliedFilters1.toDateFilter ?? undefined,
                     file_type: appliedFilters1.fileTypeFilter,
-                    registration_number: appliedFilters1.searchTerm,
+                    file_name: appliedFilters1.searchTerm,
                     status: appliedFilters1.statusFilter,
                 }
             ),
@@ -177,7 +181,7 @@ const ReportsPage = () => {
                         },
                     ],
                 });
-    }, [page, rowsPerPage, appliedFilters]);
+    }, [page, rowsPerPage, appliedFilters1]);
 
 
     useEffect(() => {
@@ -211,15 +215,19 @@ const ReportsPage = () => {
 
     const handleDownload = useCallback(
         async (id: string) => {
-            await getApi(
-                endPoints.donwloadfile(id),
-                {
-                    setLoading,
-                    useAuth: true,
-                    successMsg: "report downloaded successfully",
-                    errorMsg: "Failed to download report!",
-                }
-            );
+            try {
+                setDownloadingId(id);
+                await getApi(
+                    endPoints.donwloadfile(id),
+                    {
+                        useAuth: true,
+                        successMsg: "report downloaded successfully",
+                        errorMsg: "Failed to download report!",
+                    }
+                );
+            } finally {
+                setDownloadingId(null);
+            }
         },
         []
     );
@@ -231,7 +239,6 @@ const ReportsPage = () => {
             const res = await deleteApi(
                 endPoints.deleteCamera(id),
                 {
-                    setLoading,
                     useAuth: true,
                     successMsg: "report deleted successfully",
                     errorMsg: "Failed to delete report",
@@ -241,8 +248,9 @@ const ReportsPage = () => {
             if (res !== null) {
                 FetchDownloadHistroy();
             }
+
         },
-        []
+        [FetchDownloadHistroy]
     );
 
 
@@ -267,6 +275,8 @@ const ReportsPage = () => {
                             showExportButtons={showExportButtons}
                             filteredRecordsCount={data?.record_count ?? 0}
                             activeFiltersCount={activeFilterCount}
+                            loadingfilter={loading}
+                            generatloading={generatloading}
                             onFilterChange={handleFilterChange}
                             onResetFilters={handleResetFilters}
                             onApplyFilters={handleApplyFilters}
@@ -282,6 +292,7 @@ const ReportsPage = () => {
                             downloadHistory={downloadHistory}
                             onDownload={handleDownload}
                             onDelete={handleDelete}
+                            downloadingId={downloadingId}
                             onOpenFilters={handleOpenFilters}
                             appliedFilters={appliedFilters1}
                             filteredCount={downloadHistory.length}

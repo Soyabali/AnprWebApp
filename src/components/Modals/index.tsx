@@ -51,22 +51,22 @@ import {
 
 import { useTheme, useMediaQuery } from "@mui/material";
 import { AddEditCameraModalProps, Camera, CameraFiltersModalProps, CameraFilterState, CameraFormData } from "../../pages/System Settings/Camera Management/types/camera";
-import { VEHICLE_TYPES } from "../../pages/Query Records/constants/queryRecords";
+import { DeleteConfirmationModalProps, VEHICLE_TYPES } from "./constants/modal";
 import { Delete, Warning, } from '@mui/icons-material';
 import { formatDateTime, getStatusColor } from "../../utils/utils";
 import { RegistrationNumberUpdateModalProps, VehicleFiltersModalProps, VehicleFilterState, VehicleRegistrationNumber } from "../../pages/Vehicle Details/types/vehicleDetailsType";
 
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import { FileFilterState } from "../../pages/Reports/Types/types";
+import { DownloadFiltersModalProps, FileFilterState } from "../../pages/Reports/Types/types";
 import AttachFileIcon from '@mui/icons-material/AttachFile';
-import { AddEditUserModalProps, AddEditUserRoleModalProps, CreateUserPayload, CreateUserRolePayload, User, UserFilterState, UserFormData, UserRole, UserRoleFilterState } from '../../pages/System Settings/User Management/Types/user';
+import { AddEditUserModalProps, AddEditUserRoleModalProps, CreateUserPayload, CreateUserRolePayload, UserDetailsModalProps, UserFiltersModalProps, UserFilterState, UserFormData, UserRole, UserRoleFiltersModalProps, UserRoleFilterState, UsersRoleListResponse } from '../../pages/System Settings/User Management/Types/user';
 import { getApi } from "../../Repository/Api";
 import endPoints from "../../Repository/apiConfig";
 import CloseIcon from "@mui/icons-material/Close";
 import PersonIcon from "@mui/icons-material/Person";
 import SecurityIcon from "@mui/icons-material/Security";
 import { AddEditHotlistVehicleModalProps, HotlistFilterState, HotlistFormData, HotlistVehicleDetailsModalProps, HotlistVehicleFiltersModalProps } from "../../pages/System Settings/Hotlist Management/Types/hotlist";
-import { AddEditLocationModalProps, AddEditSiteModalProps, CreateLocationPayload, CreateSitePayload, LocationFiltersModalProps, LocationFilterState, LocationResponse, projects, SiteFiltersModalProps, SiteFilterState, SiteLocationResponse } from "../../pages/System Settings/Location & Site Management/types/locationType";
+import { AddEditLocationModalProps, AddEditSiteModalProps, CreateLocationPayload, CreateSitePayload, LocationFiltersModalProps, LocationFilterState, locationdata, projects, SiteFiltersModalProps, SiteFilterState, SiteLocationdata, locationResponse, SiteResponse } from "../../pages/System Settings/Location & Site Management/types/locationType";
 import { showToast } from "../common/toastService";
 import { LiveMonitorFilterState, LiveMonitoringFiltersModalProps } from "../../pages/Live Monitoring/Types/livemontoringtype";
 import { VehicleClassifiedFiltersModalProps, VehicleClassifiedFilterState } from '../../pages/Vehicle Classfication/types/vehicleclassficationType';
@@ -76,43 +76,6 @@ import { CAMERA_STATUS_OPTIONS } from "../../pages/System Settings/Camera Manage
 
 
 
-
-interface DownloadFiltersModalProps {
-    open: boolean;
-    onClose: () => void;
-    onApplyFilters: (filters: FileFilterState) => void;
-    initialFilters: FileFilterState;
-}
-
-interface UserFiltersModalProps {
-    open: boolean;
-    onClose: () => void;
-    onApplyFilters: (filters: UserFilterState) => void;
-    initialFilters: UserFilterState;
-}
-
-interface UserRoleFiltersModalProps {
-    open: boolean;
-    onClose: () => void;
-    onApplyFilters: (filters: UserRoleFilterState) => void;
-    initialFilters: UserRoleFilterState;
-}
-
-interface DeleteConfirmationModalProps {
-    open: boolean;
-    onClose: () => void;
-    onConfirm: () => void;
-    title?: string;
-    message?: string;
-    itemName?: string;
-    loading?: boolean;
-}
-
-interface UserDetailsModalProps {
-    open: boolean;
-    onClose: () => void;
-    user: User | null;
-}
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <Box>
@@ -605,16 +568,19 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
         longitude: camera?.longitude ?? null,
     });
 
-    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
-    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [locationData, setLocationData] = useState<locationdata[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationdata[]>([]);
     const [locationloading, setLocationLoading] = useState(false);
     const [siteloading, setSiteLoading] = useState(false);
     const [hasFetchedLocations, setHasFetchedLocations] = useState(false);
 
     const FetchLocations = async () => {
-        await getApi<{
-            data: LocationResponse[];
-        }>(endPoints.getallLocationsData(0 + 1, 50), {
+        await getApi<locationResponse>(endPoints.getallLocationsData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading: setLocationLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Location!",
@@ -627,9 +593,12 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
     };
 
     const FetchSites = async () => {
-        await getApi<{
-            data: SiteLocationResponse[];
-        }>(endPoints.getallSitesData(0 + 1, 50), {
+        await getApi<SiteResponse>(endPoints.getallSitesData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading: setSiteLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch site!",
@@ -1250,7 +1219,7 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
     );
 };
 
-export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit }: AddEditUserModalProps) => {
+export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit, loading }: AddEditUserModalProps) => {
 
     const [formData, setFormData] = useState<UserFormData>({
         username: user?.username ?? "",
@@ -1261,7 +1230,7 @@ export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit }: AddEdi
 
 
     const [userRoleData, setUserRoleData] = useState<UserRole[]>([]);
-    const [loading, setLoading] = useState(false);
+    const [roleloading, setRoleLoading] = useState(false);
 
     const isFormValid =
         Boolean(formData.username.trim()) &&
@@ -1325,8 +1294,13 @@ export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit }: AddEdi
     };
 
     const FetchRoles = async () => {
-        await getApi<{ data: UserRole[] }>(endPoints.getallUserRoleData, {
-            setLoading,
+        await getApi<UsersRoleListResponse>(endPoints.getallUserRoleData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
+            setLoading: setRoleLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch roles!",
             additionalFunctions: [
@@ -1415,13 +1389,13 @@ export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit }: AddEdi
                             <Select
                                 value={formData.role_id ?? null}
                                 label="Select Role"
-                                disabled={loading}
+                                disabled={roleloading}
                                 onChange={(e) =>
                                     handleChange("role_id", e.target.value)
                                 }
                                 sx={{ height: 45, borderRadius: "5px" }}
                             >
-                                {loading ? (
+                                {roleloading ? (
                                     <MenuItem value="" disabled>
                                         Loading roles...
                                     </MenuItem>
@@ -1430,8 +1404,6 @@ export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit }: AddEdi
                                         Select Role
                                     </MenuItem>
                                 )}
-
-
                                 {userRoleRecords.map(roleItem => (
                                     <MenuItem key={roleItem.id} value={roleItem.id}>
                                         {roleItem.name}
@@ -1462,13 +1434,18 @@ export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit }: AddEdi
                     sx={{ borderRadius: '5px' }}
                     disabled={!isFormValid}
                 >
-                    {isEdit ? "Update User" : "Add User"}
+                    {loading
+                        ? isEdit
+                            ? "Updating..."
+                            : "Saving..."
+                        : isEdit
+                            ? "Update User"
+                            : "Add User"}
                 </Button>
             </DialogActions>
         </Dialog>
     );
 };
-
 
 export const UserDetailsModal = ({ open, onClose, user, }: UserDetailsModalProps) => {
     if (!user) return null;
@@ -1544,7 +1521,6 @@ export const UserDetailsModal = ({ open, onClose, user, }: UserDetailsModalProps
                             <Paper variant="outlined" sx={{ p: 2, borderRadius: "5px" }}>
                                 <Stack spacing={1.2}>
                                     {[
-                                        { label: "User ID", value: user.id },
                                         { label: "Username", value: user.username },
                                         {
                                             label: "Created At",
@@ -1671,8 +1647,7 @@ export const UserDetailsModal = ({ open, onClose, user, }: UserDetailsModalProps
     );
 };
 
-
-export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit }: AddEditUserRoleModalProps) => {
+export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit, loading }: AddEditUserRoleModalProps) => {
     const [formData, setFormData] = useState<CreateUserRolePayload>({
         name: userrole?.name ?? "",
         permissions: userrole?.permissions ?? [],
@@ -1853,15 +1828,21 @@ export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit }
                     sx={{ borderRadius: '5px', }}
                     disabled={!isFormValid}
                 >
-                    {isEdit ? "Update Role" : "Add Role"}
+
+                    {loading
+                        ? isEdit
+                            ? "Updating..."
+                            : "Saving..."
+                        : isEdit
+                            ? "Update Role"
+                            : "Add Role"}
                 </Button>
             </DialogActions>
         </Dialog>
     );
 };
 
-
-export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isEdit }: AddEditHotlistVehicleModalProps) => {
+export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isEdit, loading }: AddEditHotlistVehicleModalProps) => {
 
     const [formData, setFormData] = useState<HotlistFormData>({
         registration_number: vehicle?.registration_number ?? "",
@@ -2240,7 +2221,13 @@ export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isE
                     sx={{ borderRadius: '5px' }}
                     disabled={!isFormValid}
                 >
-                    {isEdit ? "Update Vehicle" : "Add Vehicle"}
+                     {loading
+                        ? isEdit
+                            ? "Updating..."
+                            : "Saving..."
+                        : isEdit
+                            ? "Update Vehicle"
+                            : "Add Vehicle"}
                 </Button>
             </DialogActions>
         </Dialog>
@@ -2390,14 +2377,14 @@ export const HotlistDetailsModal = ({
     );
 };
 
-export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }: AddEditLocationModalProps) => {
+export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit, loading }: AddEditLocationModalProps) => {
 
     const [formData, setFormData] = useState<CreateLocationPayload>({
         name: location?.name ?? "",
         project_id: location?.project_id ?? '',
     });
 
-    const [loading, setLoading] = useState(false);
+    const [projectloading, setProjectLoading] = useState(false);
     const [projectData, setProjectData] = useState<projects[]>([]);
 
     const isFormValid =
@@ -2455,7 +2442,7 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }
 
     const FetchProjects = async () => {
         await getApi<{ data: projects[]; }>(endPoints.getallProjectData, {
-            setLoading,
+            setLoading: setProjectLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Projects!",
             additionalFunctions: [
@@ -2519,13 +2506,13 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }
                             <Select
                                 value={formData.project_id ?? null}
                                 label="Select Project"
-                                disabled={loading}
+                                disabled={projectloading}
                                 onChange={(e) =>
                                     handleChange("project_id", e.target.value)
                                 }
                                 sx={{ height: 45, borderRadius: "5px" }}
                             >
-                                {loading ? (
+                                {projectloading ? (
                                     <MenuItem value="" disabled>
                                         Loading projects...
                                     </MenuItem>
@@ -2566,22 +2553,28 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit }
                     sx={{ borderRadius: '5px' }}
                     disabled={!isFormValid}
                 >
-                    {isEdit ? "Update Location" : "Add Location"}
+                    {loading
+                        ? isEdit
+                            ? "Updating..."
+                            : "Saving..."
+                        : isEdit
+                            ? "Update Location"
+                            : "Add Location"}
                 </Button>
             </DialogActions>
         </Dialog>
     );
 };
 
-export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEditSiteModalProps) => {
+export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit, loading }: AddEditSiteModalProps) => {
 
     const [formData, setFormData] = useState<CreateSitePayload>({
         name: site?.site.site_name ?? "",
         location_id: site?.location.location_id ?? '',
     });
 
-    const [loading, setLoading] = useState(false);
-    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
+    const [locationloading, setLocationLoading] = useState(false);
+    const [locationData, setLocationData] = useState<locationdata[]>([]);
 
     const isFormValid =
         Boolean(formData.name.trim()) &&
@@ -2636,8 +2629,13 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEdi
     };
 
     const FetchLocations = async () => {
-        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
-            setLoading,
+        await getApi<locationResponse>(endPoints.getallLocationsData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
+            setLoading: setLocationLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch locations!",
             additionalFunctions: [
@@ -2702,13 +2700,13 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEdi
                             <Select
                                 value={formData.location_id ?? null}
                                 label="Select Location"
-                                disabled={loading}
+                                disabled={locationloading}
                                 onChange={(e) =>
                                     handleChange("location_id", e.target.value)
                                 }
                                 sx={{ height: 45, borderRadius: "5px" }}
                             >
-                                {loading ? (
+                                {locationloading ? (
                                     <MenuItem value="" disabled>
                                         Loading locations...
                                     </MenuItem>
@@ -2747,14 +2745,20 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit }: AddEdi
                     sx={{ borderRadius: '5px' }}
                     disabled={!isFormValid}
                 >
-                    {isEdit ? "Update Site" : "Add Site"}
+                    {loading
+                        ? isEdit
+                            ? "Updating..."
+                            : "Saving..."
+                        : isEdit
+                            ? "Update Site"
+                            : "Add Site"}
                 </Button>
             </DialogActions>
         </Dialog>
     );
 };
 
-export const RegistrationNumberUpdate = ({ open, onClose, onSave, vehicle }: RegistrationNumberUpdateModalProps) => {
+export const RegistrationNumberUpdate = ({ open, onClose, onSave, vehicle, editloading }: RegistrationNumberUpdateModalProps) => {
 
     const [formData, setFormData] = useState<VehicleRegistrationNumber>({
         registration_number: vehicle?.registration_number ?? '',
@@ -2887,7 +2891,7 @@ export const RegistrationNumberUpdate = ({ open, onClose, onSave, vehicle }: Reg
                         background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
                     }}
                 >
-                    Save & Verify
+                    {editloading ? "Saving" : "Save & Verify"}
                 </Button>
             </DialogActions>
         </Dialog>
@@ -2901,8 +2905,8 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
     initialFilters,
 }) => {
     const [filters, setFilters] = useState<LiveMonitorFilterState>(initialFilters);
-    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
-    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [locationData, setLocationData] = useState<locationdata[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationdata[]>([]);
     const [cameraData, setCameraData] = useState<Camera[]>([]);
     const [loading, setLoading] = useState(false);
     const hasFetchedRef = useRef(false);
@@ -2935,7 +2939,12 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
     };
 
     const FetchLocations = useCallback(async () => {
-        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
+        await getApi<locationResponse>(endPoints.getallLocationsData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch locations!",
@@ -2948,11 +2957,12 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
     }, []);
 
     const FetchSites = useCallback(async () => {
-        await getApi<{
-            data: SiteLocationResponse[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallSitesData(1, 100), {
+        await getApi<SiteResponse>(endPoints.getallSitesData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Site!",
@@ -3240,8 +3250,8 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
     initialFilters,
 }) => {
     const [filters, setFilters] = useState<VehicleClassifiedFilterState>(initialFilters);
-    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
-    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [locationData, setLocationData] = useState<locationdata[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationdata[]>([]);
     const [cameraData, setCameraData] = useState<Camera[]>([]);
     const [loading, setLoading] = useState(false);
     const hasFetchedRef = useRef(false);
@@ -3276,7 +3286,12 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
     };
 
     const FetchLocations = useCallback(async () => {
-        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
+        await getApi<locationResponse>(endPoints.getallLocationsData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch locations!",
@@ -3289,11 +3304,12 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
     }, []);
 
     const FetchSites = useCallback(async () => {
-        await getApi<{
-            data: SiteLocationResponse[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallSitesData(1, 100), {
+        await getApi<SiteResponse>(endPoints.getallSitesData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Site!",
@@ -3616,8 +3632,8 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
     initialFilters,
 }) => {
     const [filters, setFilters] = useState<QueryRecordFilterState>(initialFilters);
-    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
-    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [locationData, setLocationData] = useState<locationdata[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationdata[]>([]);
     const [cameraData, setCameraData] = useState<Camera[]>([]);
     const [loading, setLoading] = useState(false);
     const hasFetchedRef = useRef(false);
@@ -3657,7 +3673,12 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
 
 
     const FetchLocations = useCallback(async () => {
-        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
+        await getApi<locationResponse>(endPoints.getallLocationsData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch locations!",
@@ -3670,11 +3691,12 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
     }, []);
 
     const FetchSites = useCallback(async () => {
-        await getApi<{
-            data: SiteLocationResponse[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallSitesData(1, 100), {
+        await getApi<SiteResponse>(endPoints.getallSitesData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Site!",
@@ -4075,8 +4097,8 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
     initialFilters,
 }) => {
     const [filters, setFilters] = useState<CameraFilterState>(initialFilters);
-    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
-    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [locationData, setLocationData] = useState<locationdata[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationdata[]>([]);
     const [loading, setLoading] = useState(false);
     const hasFetchedRef = useRef(false);
 
@@ -4087,7 +4109,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
 
     const handleReset = () => {
         setFilters({
-            searchTerm: null,
+            searchTerm: '',
             statusFilter: "all",
             siteFilter: "all",
             locationFilter: "all"
@@ -4110,7 +4132,12 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
 
 
     const FetchLocations = useCallback(async () => {
-        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
+        await getApi<locationResponse>(endPoints.getallLocationsData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch locations!",
@@ -4123,11 +4150,12 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
     }, []);
 
     const FetchSites = useCallback(async () => {
-        await getApi<{
-            data: SiteLocationResponse[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallSitesData(1, 100), {
+        await getApi<SiteResponse>(endPoints.getallSitesData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Site!",
@@ -4330,7 +4358,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                                 )}
                                 {filters.statusFilter !== "all" && (
                                     <Chip
-                                        label={`Location: ${filters.statusFilter}`}
+                                        label={`Status: ${filters.statusFilter}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('statusFilter', 'all')}
                                         sx={{
@@ -4341,7 +4369,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                                 )}
                                 {filters.siteFilter !== "all" && (
                                     <Chip
-                                        label={`Type: ${filters.siteFilter}`}
+                                        label={`Site: ${filters.siteFilter}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('siteFilter', 'all')}
                                         sx={{
@@ -4352,7 +4380,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                                 )}
                                 {filters.locationFilter !== "all" && (
                                     <Chip
-                                        label={`Site: ${filters.locationFilter}`}
+                                        label={`location: ${filters.locationFilter}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('locationFilter', 'all')}
                                         sx={{
@@ -4415,8 +4443,8 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
     initialFilters,
 }) => {
     const [filters, setFilters] = useState<VehicleFilterState>(initialFilters);
-    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
-    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [locationData, setLocationData] = useState<locationdata[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationdata[]>([]);
     const [cameraData, setCameraData] = useState<Camera[]>([]);
     const [loading, setLoading] = useState(false);
     const hasFetchedRef = useRef(false);
@@ -4456,7 +4484,12 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
 
 
     const FetchLocations = useCallback(async () => {
-        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
+        await getApi<locationResponse>(endPoints.getallLocationsData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch locations!",
@@ -4469,11 +4502,12 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
     }, []);
 
     const FetchSites = useCallback(async () => {
-        await getApi<{
-            data: SiteLocationResponse[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallSitesData(1, 100), {
+        await getApi<SiteResponse>(endPoints.getallSitesData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Site!",
@@ -5043,8 +5077,8 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
                                 >
                                     <MenuItem value="all">All File Type</MenuItem>
                                     <MenuItem value='Pdf'>PDF</MenuItem>
-                                    <MenuItem value='excel'>Excel</MenuItem>
-                                    <MenuItem value='csv'>CSV</MenuItem>
+                                    <MenuItem value='Excel'>Excel</MenuItem>
+                                    <MenuItem value='Csv'>CSV</MenuItem>
                                 </Select>
                             </FormControl>
                         </Grid>
@@ -5180,6 +5214,10 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
     initialFilters,
 }) => {
     const [filters, setFilters] = useState<UserFilterState>(initialFilters);
+    const [loading, setLoading] = useState(false);
+    const [userRoleData, setUserRoleData] = useState<UserRole[]>([]);
+
+
 
     const handleFilterChange = (key: keyof UserFilterState, value: string) => {
         setFilters(prev => ({ ...prev, [key]: value }));
@@ -5188,7 +5226,7 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
     const handleReset = () => {
         setFilters({
             searchTerm: "",
-            role: "all",
+            roleFilter: "all",
         });
     };
 
@@ -5200,9 +5238,32 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
     const getActiveFilterCount = () => {
         let count = 0;
         if (filters.searchTerm) count++;
-        if (filters.role !== "all") count++;
+        if (filters.roleFilter !== "all") count++;
         return count;
     };
+
+
+    const FetchRoles = async () => {
+        await getApi<UsersRoleListResponse>(endPoints.getallUserRoleData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
+            setLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch roles!",
+            additionalFunctions: [
+                (res) => {
+                    setUserRoleData(res.data);
+                },
+            ],
+        });
+    };
+
+    useEffect(() => {
+        FetchRoles();
+    }, []);
 
     return (
         <Modal
@@ -5255,8 +5316,8 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
                         <Grid size={{ xs: 12 }}>
                             <TextField
                                 fullWidth
-                                placeholder="Search by username and role"
-                                label="Search Camera"
+                                placeholder="Search by username"
+                                label="Search username"
                                 value={filters.searchTerm}
                                 onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
                                 InputProps={{
@@ -5277,24 +5338,33 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
                             />
                         </Grid>
 
-                        <Grid size={{ xs: 6, md: 12 }}>
+                        <Grid size={{ xs: 12, md: 12 }}>
                             <FormControl fullWidth size="small" sx={{
                                 '& .MuiOutlinedInput-root': {
                                     borderRadius: '5px',
                                     height: 45
                                 },
                             }}>
-                                <InputLabel>Select Role</InputLabel>
+                                <InputLabel>User Roles</InputLabel>
                                 <Select
-                                    value={filters.role}
-                                    label="Select Role"
-                                    onChange={(e) => handleFilterChange('role', e.target.value)}
-
+                                    value={filters.roleFilter}
+                                    label="User Roles"
+                                    onChange={(e) => handleFilterChange('roleFilter', e.target.value)}
                                 >
-                                    <MenuItem value="all">All</MenuItem>
-                                    <MenuItem value="Admin">Admin</MenuItem>
-                                    <MenuItem value="Manager">Manager</MenuItem>
-                                    <MenuItem value="User">User</MenuItem>
+                                    {loading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading roles...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Roles
+                                        </MenuItem>
+                                    )}
+                                    {userRoleData.map((role, index) => (
+                                        <MenuItem key={index} value={role.name}>
+                                            {role.name}
+                                        </MenuItem>
+                                    ))}
                                 </Select>
                             </FormControl>
                         </Grid>
@@ -5315,11 +5385,11 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
 
                                     />
                                 )}
-                                {filters.role !== "all" && (
+                                {filters.roleFilter !== "all" && (
                                     <Chip
-                                        label={`Role: ${filters.role}`}
+                                        label={`Role: ${filters.roleFilter}`}
                                         size="small"
-                                        onDelete={() => handleFilterChange('role', 'all')}
+                                        onDelete={() => handleFilterChange('roleFilter', 'all')}
                                         sx={{
                                             borderRadius: 1,
                                             height: 30
@@ -5544,7 +5614,7 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
     const handleReset = () => {
         setFilters({
             searchTerm: "",
-            projectId: null,
+            projectIdFilter: "all",
         });
     };
 
@@ -5651,14 +5721,11 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
                             <FormControl fullWidth size="small" sx={{ mb: 1 }}>
                                 <InputLabel>Search By Project</InputLabel>
                                 <Select
-                                    value={filters.projectId ?? null}
+                                    value={filters.projectIdFilter ?? null}
                                     label="Search By Project"
                                     disabled={loading}
                                     onChange={(e) =>
-                                        handleFilterChange(
-                                            "projectId",
-                                            e.target.value === "" ? null : Number(e.target.value)
-                                        )
+                                        handleFilterChange("projectIdFilter", e.target.value)
                                     }
                                     sx={{ height: 45, borderRadius: "5px" }}
                                 >
@@ -5667,12 +5734,10 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
                                             Loading projects...
                                         </MenuItem>
                                     ) : (
-                                        <MenuItem value="">All Projects</MenuItem>
+                                        <MenuItem value="all">All Projects</MenuItem>
                                     )}
-
-
                                     {projectData.map(projectItem => (
-                                        <MenuItem key={projectItem.id} value={projectItem.id}>
+                                        <MenuItem key={projectItem.id} value={projectItem.name}>
                                             {projectItem.name}
                                         </MenuItem>
                                     ))}
@@ -5696,6 +5761,17 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
                                         size="small"
                                         onDelete={() => handleFilterChange('searchTerm', '')}
 
+                                    />
+                                )}
+                                {filters.projectIdFilter !== "all" && (
+                                    <Chip
+                                        label={`Project: ${filters.projectIdFilter}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('projectIdFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
                                     />
                                 )}
                             </Box>
@@ -5745,6 +5821,8 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
     initialFilters,
 }) => {
     const [filters, setFilters] = useState<SiteFilterState>(initialFilters);
+    const [locationloading, setLocationLoading] = useState(false);
+    const [locationData, setLocationData] = useState<locationdata[]>([]);
 
     const handleFilterChange = (key: keyof SiteFilterState, value: string) => {
         setFilters(prev => ({ ...prev, [key]: value }));
@@ -5753,6 +5831,7 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
     const handleReset = () => {
         setFilters({
             searchTerm: "",
+            locationidFilter: "all",
         });
     };
 
@@ -5764,8 +5843,32 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
     const getActiveFilterCount = () => {
         let count = 0;
         if (filters.searchTerm) count++;
+        if (filters.locationidFilter !== "all") count++;
         return count;
     };
+
+
+    const FetchLocations = async () => {
+        await getApi<locationResponse>(endPoints.getallLocationsData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
+            setLoading: setLocationLoading,
+            useAuth: true,
+            errorMsg: "Failed to Fetch locations!",
+            additionalFunctions: [
+                (res) => {
+                    setLocationData(res.data);
+                },
+            ],
+        });
+    };
+
+    useEffect(() => {
+        FetchLocations();
+    }, []);
 
     return (
         <Modal
@@ -5837,6 +5940,37 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
                                     },
                                 }}
                             />
+                        </Grid>
+
+                        <Grid size={{ xs: 12, md: 12 }}>
+                            <FormControl fullWidth size="small" sx={{
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: '5px',
+                                    height: 45
+                                },
+                            }}>
+                                <InputLabel>Locations</InputLabel>
+                                <Select
+                                    value={filters.locationidFilter}
+                                    label="Locations"
+                                    onChange={(e) => handleFilterChange('locationidFilter', e.target.value)}
+                                >
+                                    {locationloading ? (
+                                        <MenuItem value="" disabled>
+                                            Loading locations...
+                                        </MenuItem>
+                                    ) : (
+                                        <MenuItem value="all" disabled>
+                                            All Locations
+                                        </MenuItem>
+                                    )}
+                                    {locationData.map((loc, index) => (
+                                        <MenuItem key={index} value={loc.name}>
+                                            {loc.name}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
                         </Grid>
                     </Grid>
 

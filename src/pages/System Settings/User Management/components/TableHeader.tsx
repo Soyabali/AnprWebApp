@@ -32,7 +32,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
     const getActiveFilterCount = () => {
         let count = 0;
         if (appliedFilters.searchTerm) count++;
-        if (appliedFilters.role !== "all") count++;
+        if (appliedFilters.roleFilter !== "all") count++;
         return count;
     };
 

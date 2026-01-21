@@ -192,117 +192,126 @@ const SystemSettingsPage = () => {
                                 <SettingsCardSkeleton />
                             </Grid>
                         )) :
-                        stats.map((item) => (
-                            <Grid key={item.id} size={{ xs: 12, sm: 6, md: 4 }}>
-                                <Card
-                                    onClick={() => handleItemClick(item)}
-                                    sx={{
-                                        p: 2.5,
-                                        borderRadius: '5px',
-                                        cursor: "pointer",
-                                        transition: "all 0.3s ease",
-                                        border: "1px solid rgba(0, 0, 0, 0.08)",
-                                        position: "relative",
-                                        overflow: "hidden",
-                                        "&:hover": {
-                                            transform: "translateY(-4px)",
-                                            boxShadow: "0 12px 24px rgba(0, 0, 0, 0.1)",
-                                            borderColor: item.color,
-                                            "& .settings-arrow": {
-                                                transform: "translateX(4px)",
-                                                opacity: 1
-                                            }
-                                        }
-                                    }}
-                                >
-                                    {/* Header with icon and badge */}
-                                    <Box sx={{
-                                        display: "flex",
-                                        justifyContent: "space-between",
-                                        alignItems: "flex-start",
-                                        mb: 2
-                                    }}>
-                                        <Box sx={{
-                                            width: 56,
-                                            height: 56,
-                                            borderRadius: 2,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            background: item.gradient,
-                                            color: "white"
-                                        }}>
-                                            {item.icon}
-                                        </Box>
-
-                                        <Stack direction="column" alignItems="flex-end">
-                                            {item.badge && (
-                                                <Chip
-                                                    label={item.badge}
-                                                    size="small"
-                                                    sx={{
-                                                        background: "rgba(255, 255, 255, 0.9)",
-                                                        border: `1px solid ${item.color}30`,
-                                                        color: item.color,
-                                                        fontWeight: 600,
-                                                        fontSize: "0.7rem",
-                                                        mb: 0.5
-                                                    }}
-                                                />
-                                            )}
-                                        </Stack>
-                                    </Box>
-
-                                    {/* Title and Description */}
-                                    <Typography variant="subtitle1" fontWeight={600} gutterBottom>
-                                        {item.title}
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                                        {item.description}
-                                    </Typography>
-
-                                    {/* Stats if available */}
-                                    {item.stats && (
-                                        <Box sx={{ mt: 2, mb: 2 }}>
-                                            <Grid container spacing={1}>
-                                                {item.stats.map((stat, index) => (
-                                                    <Grid size={{ xs: 6 }} key={index}>
-                                                        <Paper variant="outlined" sx={{
-                                                            p: 1,
-                                                            textAlign: "center",
-                                                            borderRadius: 1,
-                                                            background: "rgba(0, 0, 0, 0.02)"
-                                                        }}>
-                                                            <Typography variant="caption" color="text.secondary" display="block">
-                                                                {stat.label}
-                                                            </Typography>
-                                                            <Typography variant="body2" fontWeight={600} color={item.color}>
-                                                                {stat.value}
-                                                            </Typography>
-                                                        </Paper>
-                                                    </Grid>
-                                                ))}
-                                            </Grid>
-                                        </Box>
-                                    )}
-
-                                    {/* Arrow indicator */}
-                                    <Box
-                                        className="settings-arrow"
+                        stats.length > 0 ?
+                            stats.map((item) => (
+                                <Grid key={item.id} size={{ xs: 12, sm: 6, md: 4 }}>
+                                    <Card
+                                        onClick={() => handleItemClick(item)}
                                         sx={{
-                                            position: "absolute",
-                                            bottom: 5,
-                                            right: 16,
-                                            color: item.color,
-                                            opacity: 0.7,
-                                            transition: "all 0.3s ease"
+                                            p: 2.5,
+                                            borderRadius: '5px',
+                                            cursor: "pointer",
+                                            transition: "all 0.3s ease",
+                                            border: "1px solid rgba(0, 0, 0, 0.08)",
+                                            position: "relative",
+                                            overflow: "hidden",
+                                            "&:hover": {
+                                                transform: "translateY(-4px)",
+                                                boxShadow: "0 12px 24px rgba(0, 0, 0, 0.1)",
+                                                borderColor: item.color,
+                                                "& .settings-arrow": {
+                                                    transform: "translateX(4px)",
+                                                    opacity: 1
+                                                }
+                                            }
                                         }}
                                     >
-                                        <ArrowForward />
-                                    </Box>
-                                </Card>
+                                        {/* Header with icon and badge */}
+                                        <Box sx={{
+                                            display: "flex",
+                                            justifyContent: "space-between",
+                                            alignItems: "flex-start",
+                                            mb: 2
+                                        }}>
+                                            <Box sx={{
+                                                width: 56,
+                                                height: 56,
+                                                borderRadius: 2,
+                                                display: "flex",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                background: item.gradient,
+                                                color: "white"
+                                            }}>
+                                                {item.icon}
+                                            </Box>
+
+                                            <Stack direction="column" alignItems="flex-end">
+                                                {item.badge && (
+                                                    <Chip
+                                                        label={item.badge}
+                                                        size="small"
+                                                        sx={{
+                                                            background: "rgba(255, 255, 255, 0.9)",
+                                                            border: `1px solid ${item.color}30`,
+                                                            color: item.color,
+                                                            fontWeight: 600,
+                                                            fontSize: "0.7rem",
+                                                            mb: 0.5
+                                                        }}
+                                                    />
+                                                )}
+                                            </Stack>
+                                        </Box>
+
+                                        {/* Title and Description */}
+                                        <Typography variant="subtitle1" fontWeight={600} gutterBottom>
+                                            {item.title}
+                                        </Typography>
+                                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                                            {item.description}
+                                        </Typography>
+
+                                        {/* Stats if available */}
+                                        {item.stats && (
+                                            <Box sx={{ mt: 2, mb: 2 }}>
+                                                <Grid container spacing={1}>
+                                                    {item.stats.map((stat, index) => (
+                                                        <Grid size={{ xs: 6 }} key={index}>
+                                                            <Paper variant="outlined" sx={{
+                                                                p: 1,
+                                                                textAlign: "center",
+                                                                borderRadius: 1,
+                                                                background: "rgba(0, 0, 0, 0.02)"
+                                                            }}>
+                                                                <Typography variant="caption" color="text.secondary" display="block">
+                                                                    {stat.label}
+                                                                </Typography>
+                                                                <Typography variant="body2" fontWeight={600} color={item.color}>
+                                                                    {stat.value}
+                                                                </Typography>
+                                                            </Paper>
+                                                        </Grid>
+                                                    ))}
+                                                </Grid>
+                                            </Box>
+                                        )}
+
+                                        {/* Arrow indicator */}
+                                        <Box
+                                            className="settings-arrow"
+                                            sx={{
+                                                position: "absolute",
+                                                bottom: 5,
+                                                right: 16,
+                                                color: item.color,
+                                                opacity: 0.7,
+                                                transition: "all 0.3s ease"
+                                            }}
+                                        >
+                                            <ArrowForward />
+                                        </Box>
+                                    </Card>
+                                </Grid>
+                            )) :
+                            <Grid size={{ sm: 12 }}>
+                                <Box sx={{ display: "flex", alignItems: "center", justifyContent: 'center' }}>
+                                    <Typography variant="h6" fontWeight={600}>
+                                        No records found
+                                    </Typography>
+                                </Box>
                             </Grid>
-                        ))}
+                    }
                 </Grid>
 
 

@@ -113,6 +113,7 @@ export interface RegistrationNumberUpdateModalProps {
     onClose: () => void;
     onSave: (payload: Partial<UpdateRegistrationPayload>) => void; 
     vehicle?: VehicleRegistrationNumber | null;
+    editloading:boolean
 }
 
 

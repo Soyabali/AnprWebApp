@@ -19,14 +19,14 @@ import {
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Add } from "@mui/icons-material";
 import { useCallback, useEffect, useState } from "react";
-import { CreateLocationPayload, LocationResponse, LocationFilterState } from "./types/locationType";
+import { CreateLocationPayload, LocationFilterState, locationResponse, locationdata } from "./types/locationType";
 import TableHeader from "./components/TableHeader";
 import { INITIAL_LOCATION_FILTERS } from "./data/locationData";
-// import { useLocationFilters } from "./hooks/useLocationFilters";
 import LocationTableRow from "./components/LocationTableRow";
 import { AddEditLocationModal, LocationFiltersModal } from "../../../components/Modals";
 import { deleteApi, getApi, postApi, putApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
+import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
 
 
 const LocationManagement = () => {
@@ -34,21 +34,26 @@ const LocationManagement = () => {
     const [page, setPage] = useState<number>(0);
     const [rowsPerPage, setRowsPerPage] = useState<number>(10);
     const [total, setTotal] = useState<number>(0);
-    const [selectedLocation, setSelectedLocation] = useState<LocationResponse | null>(null);
+    const [selectedLocation, setSelectedLocation] = useState<locationdata | null>(null);
     const [addEditModalOpen, setAddEditModalOpen] = useState<boolean>(false);
     const [isEditing, setIsEditing] = useState<boolean>(false);
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<LocationFilterState>(INITIAL_LOCATION_FILTERS);
-    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
+    const [locationData, setLocationData] = useState<locationdata[]>([]);
 
     const [loading, setLoading] = useState(false);
+    const [addloading, setAddLoading] = useState(false);
+    const [editloading, setEditLoading] = useState(false);
 
     const FetchLocations = async () => {
-        await getApi<{
-            data: LocationResponse[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallLocationsData(page + 1, rowsPerPage), {
+        await getApi<locationResponse>(endPoints.getallLocationsData(
+            {
+                page: page + 1,
+                page_size: rowsPerPage,
+                name: appliedFilters.searchTerm,
+                projectid: appliedFilters.projectIdFilter,
+            }
+        ), {
             setLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Location!",
@@ -63,14 +68,7 @@ const LocationManagement = () => {
 
     useEffect(() => {
         FetchLocations();
-    }, [page, rowsPerPage]);
-
-
-    const locationRecords: LocationResponse[] = locationData;
-
-    // Custom hooks for optimized calculations
-    // const filteredLocation = useLocationFilters(locationRecords, appliedFilters);
-
+    }, [page, rowsPerPage, appliedFilters]);
 
 
     const handleChangePage = useCallback(
@@ -79,6 +77,7 @@ const LocationManagement = () => {
         },
         []
     );
+
     const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         setRowsPerPage(parseInt(event.target.value, 10));
         setPage(0);
@@ -102,7 +101,7 @@ const LocationManagement = () => {
     }, []);
 
 
-    const handleEditCamera = useCallback((location: LocationResponse) => {
+    const handleEditCamera = useCallback((location: locationdata) => {
         setSelectedLocation(location);
         setIsEditing(true);
         setAddEditModalOpen(true);
@@ -113,13 +112,11 @@ const LocationManagement = () => {
     }, []);
 
 
-
     const handleDelete = useCallback(
         async (id: string) => {
             const res = await deleteApi(
                 endPoints.deleteLocation(id),
                 {
-                    setLoading,
                     useAuth: true,
                     successMsg: "Location deleted successfully",
                     errorMsg: "Failed to delete location",
@@ -137,11 +134,11 @@ const LocationManagement = () => {
     const handleSaveLocation = useCallback(
         async (payload: Partial<CreateLocationPayload>) => {
             if (isEditing && selectedLocation) {
-                const updatedLocation = await putApi<LocationResponse>(
+                const updatedLocation = await putApi<locationdata>(
                     `${endPoints.editLocation(selectedLocation.id)}`,
                     payload,
                     {
-                        setLoading,
+                        setLoading: setEditLoading,
                         useAuth: true,
                         successMsg: "Location updated successfully",
                         errorMsg: "Failed to update location",
@@ -157,11 +154,11 @@ const LocationManagement = () => {
                     FetchLocations();
                 }
             } else {
-                const newLocation = await postApi<LocationResponse>(
+                const newLocation = await postApi<locationdata>(
                     endPoints.createLocation,
                     payload,
                     {
-                        setLoading,
+                        setLoading: setAddLoading,
                         useAuth: true,
                         successMsg: "Location created successfully",
                         errorMsg: "Failed to create location",
@@ -170,7 +167,7 @@ const LocationManagement = () => {
 
                 if (newLocation) {
                     setLocationData(prev => [...prev, newLocation]);
-                     FetchLocations();
+                    FetchLocations();
                 }
             }
 
@@ -244,51 +241,46 @@ const LocationManagement = () => {
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
                         filteredCount={locationData.length}
-                        totalCount={locationRecords.length}
+                        totalCount={locationData.length}
                     />
 
                     {/* Table */}
-                    <TableContainer sx={{
-                        border: '1px solid rgba(0, 119, 255, 0.2)',
-                        '& .MuiTable-root': {
-                            borderCollapse: 'collapse',
-                        }
-                    }}>
-                        <Table sx={{ minWidth: 650 }} size="small">
-                            <TableHead sx={{
-                                background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
-                                '& .MuiTableCell-root': {
-                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                    '&:last-child': {
-                                        borderRight: 'none',
+                    {loading ?
+                        <CameraTableSkeleton rows={rowsPerPage} header={5} />
+                        :
+                        <TableContainer sx={{
+                            border: '1px solid rgba(0, 119, 255, 0.2)',
+                            '& .MuiTable-root': {
+                                borderCollapse: 'collapse',
+                            }
+                        }}>
+                            <Table sx={{ minWidth: 650 }} size="small">
+                                <TableHead sx={{
+                                    background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
+                                    '& .MuiTableCell-root': {
+                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                        '&:last-child': {
+                                            borderRight: 'none',
+                                        }
                                     }
-                                }
-                            }}>
-                                <TableRow>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
-                                    {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location ID</TableCell> */}
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location Name</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Project Name</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Create at</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody sx={{
-                                '& .MuiTableCell-root': {
-                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                    '&:last-child': {
-                                        borderRight: 'none',
-                                    }
-                                }
-                            }}>
-                                {loading ? (
+                                }}>
                                     <TableRow>
-                                        <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
-                                            <Typography variant="body1">Loading locations...</Typography>
-                                        </TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location Name</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Project Name</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Create at</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
                                     </TableRow>
-                                ) :
-                                    locationData.length > 0 ? (
+                                </TableHead>
+                                <TableBody sx={{
+                                    '& .MuiTableCell-root': {
+                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                        '&:last-child': {
+                                            borderRight: 'none',
+                                        }
+                                    }
+                                }}>
+                                    {locationData.length > 0 ? (
                                         locationData.map((location, index) => (
                                             <LocationTableRow
                                                 key={location.id}
@@ -329,10 +321,11 @@ const LocationManagement = () => {
                                             </TableCell>
                                         </TableRow>
                                     )}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
 
+                    }
                     {/* Pagination */}
                     <TablePagination
                         rowsPerPageOptions={[10, 15, 20]}
@@ -368,6 +361,7 @@ const LocationManagement = () => {
                 onSave={handleSaveLocation}
                 location={selectedLocation}
                 isEdit={isEditing}
+                loading={isEditing ? editloading : addloading}
             />
 
             <LocationFiltersModal

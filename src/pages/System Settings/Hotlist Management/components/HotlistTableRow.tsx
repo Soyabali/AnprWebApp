@@ -8,6 +8,7 @@ import {
     IconButton,
     Tooltip,
     Typography,
+    CircularProgress,
 } from "@mui/material";
 import {
     Visibility,
@@ -30,6 +31,7 @@ interface HotlistTableRowProps {
     onEditVehicle: (vehicle: HotlistVehicleRecord) => void;
     onToggle: (id: string, enabled: boolean) => void;
     onDelete: (id: string) => void;
+    toggleLoadingId: string
 }
 
 const HotlistTableRow = ({
@@ -41,6 +43,7 @@ const HotlistTableRow = ({
     onEditVehicle,
     onDelete,
     onToggle,
+    toggleLoadingId
 }: HotlistTableRowProps) => {
 
 
@@ -54,7 +57,6 @@ const HotlistTableRow = ({
     };
 
     const statusInfo = getStatusInfo(vehicle.status);
-
 
 
     const handleDeleteClick = () => {
@@ -85,7 +87,7 @@ const HotlistTableRow = ({
                 onConfirm={handleConfirmDelete}
                 title="Delete Camera"
                 message="Are you sure you want to delete this camera?"
-                itemName={vehicle.id}
+                 itemName={`Hotlist Vehicle-${vehicle.registration_number}`}
                 loading={isDeleting}
             />
             <TableRow
@@ -103,7 +105,6 @@ const HotlistTableRow = ({
                 <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                     {vehicle.registration_number}
                 </TableCell>
-
 
                 <TableCell sx={{ p: 1.5 }}>
                     <Box>
@@ -132,6 +133,7 @@ const HotlistTableRow = ({
                 <TableCell sx={{ p: 1.5 }}>
                     {vehicle.added_date}
                 </TableCell>
+
                 <TableCell sx={{ p: 1.5 }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                         <Chip
@@ -146,6 +148,7 @@ const HotlistTableRow = ({
                         />
                     </Box>
                 </TableCell>
+
                 <TableCell sx={{ p: 1.5 }}>
                     <Typography variant="body2" align="center">
                         {vehicle.detections_count}
@@ -179,6 +182,7 @@ const HotlistTableRow = ({
                         <Tooltip title={vehicle.alert_enabled ? "Alerts Enabled" : "Alerts Disabled"}>
                             <IconButton
                                 size="small"
+                                disabled={toggleLoadingId === vehicle.id}
                                 sx={{
                                     color: vehicle.alert_enabled ? "#4caf50" : "#9e9e9e",
                                     "&:hover": { background: "rgba(0, 0, 0, 0.04)" },
@@ -187,7 +191,9 @@ const HotlistTableRow = ({
                                     onToggle(vehicle.id, !vehicle.alert_enabled)
                                 }
                             >
-                                {vehicle.alert_enabled ? (
+                                {toggleLoadingId === vehicle.id ? (
+                                    <CircularProgress size={16} thickness={5} />
+                                ) : vehicle.alert_enabled ? (
                                     <NotificationsActive fontSize="small" />
                                 ) : (
                                     <NotificationsOff fontSize="small" />

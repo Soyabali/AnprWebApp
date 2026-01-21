@@ -1,39 +1,24 @@
 /** @format */
 
-export interface QueryRecord {
-    id: string;
-    registrationNumber: string;
-    licensePlateImage: string;
-    date: string;
-    time: string;
-    siteName: string;
-    cameraLocation: string;
-    vehicleType: string;
+export interface FiltersApplied {
+    from_date: string | null;
+    to_date: string | null;
+    vehicle_type: "two-wheeler" | "three-wheeler" | "four-wheeler" | string;
+    site_id: string | null;
+    location_id: string | null;
+    camera_id: string | null;
+    registration_number: string | null;
+    search_text: string | null;
 }
 
-export interface DownloadHistory {
-    id: string;
-    fileName: string;
-    fileType: 'Excel' | 'PDF' | 'CSV';
-    filtersApplied: string[];
-    recordCount: number;
-    generatedAt: Date;
-    status: 'Pending' | 'Processing' | 'Completed' | 'Failed';
-    progress?: number;
-    downloadUrl?: string;
-    size?: string;
+export interface FilterPreviewResponse {
+    status: "success" | "error";
+    message: string;
+    record_count: number;
+    filters_applied: FiltersApplied;
+    preview_id: string;
 }
 
-export interface FilterState {
-    searchTerm: string;
-    fromDateFilter: number | null;
-    toDateFilter: number | null;
-    vehicleTypeFilter: string;
-    siteFilter: string;
-    locationFilter: string;
-    cameraFilter: string;
-    reportTypeFilter: string;
-}
 
 export interface Filter {
     vehicle_type: string
@@ -50,23 +35,17 @@ export interface ReportFormData {
     filters: Filter | null;
 }
 
-export interface FilterPreviewResponse {
-    status: "success" | "error";
-    message: string;
-    record_count: number;
-    filters_applied: FiltersApplied;
-    preview_id: string;
-}
 
-export interface FiltersApplied {
-    from_date: string | null;
-    to_date: string | null;
-    vehicle_type: "two-wheeler" | "three-wheeler" | "four-wheeler" | string;
-    site_id: string | null;
-    location_id: string | null;
-    camera_id: string | null;
-    registration_number: string | null;
-    search_text: string | null;
+
+export interface FilterState {
+    searchTerm: string;
+    fromDateFilter: number | null;
+    toDateFilter: number | null;
+    vehicleTypeFilter: string;
+    siteFilter: string;
+    locationFilter: string;
+    cameraFilter: string;
+    reportTypeFilter: string;
 }
 
 export interface FileFilterState {
@@ -83,6 +62,8 @@ export interface FiltersSectionProps {
     showExportButtons: boolean;
     filteredRecordsCount: number;
     activeFiltersCount: number;
+    loadingfilter: boolean;
+    generatloading: boolean;
     onFilterChange: (key: keyof FilterState, value: string) => void;
     onResetFilters: () => void;
     onApplyFilters: () => void;
@@ -95,12 +76,6 @@ export interface FiltersSectionProps {
 
 
 
-export interface ReportHistoryResponse {
-    data: {
-        records: ReportHistoryRecord[];
-        meta: PaginationMeta;
-    };
-}
 
 export interface ReportHistoryRecord {
     report_id: string;
@@ -120,6 +95,14 @@ export interface PaginationMeta {
     total_pages: number;
 }
 
+export interface ReportHistoryResponse {
+    data: {
+        records: ReportHistoryRecord[];
+        meta: PaginationMeta;
+    };
+}
+
+
 
 export interface downloadreportresponse {
     res: File
@@ -128,4 +111,13 @@ export interface downloadreportresponse {
 export interface GenerateReportPayload {
     report_format: "csv" | "pdf" | "excel";
     preview_id: string;
+}
+
+
+
+export interface DownloadFiltersModalProps {
+    open: boolean;
+    onClose: () => void;
+    onApplyFilters: (filters: FileFilterState) => void;
+    initialFilters: FileFilterState;
 }

@@ -3,7 +3,7 @@
 
 export const INITIAL_LOCATION_FILTERS = {
     searchTerm: "",
-    projectId: null,
+    projectIdFilter: 'all',
 };
 
 
@@ -11,6 +11,7 @@ export const INITIAL_LOCATION_FILTERS = {
 
 export const INITIAL_SITE_FILTERS = {
     searchTerm: "",
+    locationidFilter: "all",
 };
 
 

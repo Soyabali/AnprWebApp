@@ -32,6 +32,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
     const getActiveFilterCount = () => {
         let count = 0;
         if (appliedFilters.searchTerm) count++;
+        if (appliedFilters.projectIdFilter !== "all") count++;
         return count;
     };
 

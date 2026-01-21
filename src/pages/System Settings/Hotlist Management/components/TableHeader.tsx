@@ -29,8 +29,6 @@ const TableHeader: React.FC<TableHeaderProps> = ({
     appliedFilters,
     filteredCount,
     totalCount,
-
-
 }) => {
     const getActiveFilterCount = () => {
         let count = 0;

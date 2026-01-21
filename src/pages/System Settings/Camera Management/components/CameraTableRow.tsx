@@ -76,7 +76,7 @@ const CameraTableRow: React.FC<CameraTableRowProps> = ({
                 onConfirm={handleConfirmDelete}
                 title="Delete Camera"
                 message="Are you sure you want to delete this camera?"
-                itemName={camera.camera_id}
+                itemName={`Camera-${camera.camera_id}`}
                 loading={loading}
             />
             <TableRow

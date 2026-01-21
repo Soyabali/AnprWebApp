@@ -13,7 +13,8 @@ import {
     FormControl,
     InputLabel,
     Stack,
-    Box
+    Box,
+    CircularProgress
 } from "@mui/material";
 import {
     Search,
@@ -38,6 +39,8 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
     showExportButtons,
     filteredRecordsCount,
     activeFiltersCount,
+    loadingfilter,
+    generatloading,
     onFilterChange,
     onResetFilters,
     onApplyFilters,
@@ -48,12 +51,14 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
     const [locationData, setLocationData] = useState<LocationResponse[]>([]);
     const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
     const [cameraData, setCameraData] = useState<Camera[]>([]);
-    const [loading, setLoading] = useState(false);
+    const [locationloading, setLocationLoading] = useState(false);
+    const [siteloading, setSiteLoading] = useState(false);
+    const [cameraloading, setCameraLoading] = useState(false);
 
 
     const FetchLocations = useCallback(async () => {
         await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
-            setLoading,
+            setLoading: setLocationLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch locations!",
             additionalFunctions: [
@@ -70,7 +75,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                 total: number;
             };
         }>(endPoints.getallSitesData(1, 100), {
-            setLoading,
+            setLoading: setSiteLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Site!",
             additionalFunctions: [
@@ -92,7 +97,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                 page_size: 100,
             }
         ), {
-            setLoading,
+            setLoading: setCameraLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Cameras!",
             additionalFunctions: [
@@ -111,12 +116,24 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
     }, [FetchLocations, FetchSites, FetchCameras]);
 
 
+    const isAnyFilterSelected = () => {
+        return Boolean(
+            filters.searchTerm ||
+            filters.fromDateFilter ||
+            filters.toDateFilter ||
+            (filters.vehicleTypeFilter && filters.vehicleTypeFilter !== "all") ||
+            (filters.siteFilter && filters.siteFilter !== "all") ||
+            (filters.locationFilter && filters.locationFilter !== "all") ||
+            (filters.cameraFilter && filters.cameraFilter !== "all")
+        );
+    };
 
+    const disableApply = !isAnyFilterSelected() || loadingfilter;
 
     return (
         <Card sx={{
             p: 2,
-            borderRadius: 1,
+            borderRadius: '5px',
             height: '80vh',
             background: "#fff",
             border: "1px solid rgba(0, 119, 255, 0.1)",
@@ -243,11 +260,11 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                         <InputLabel>Location</InputLabel>
                         <Select
                             value={filters.locationFilter}
-                            label="Select Location"
+                            label="Location"
                             onChange={(e) => onFilterChange('locationFilter', e.target.value)}
                             startAdornment={<CameraAlt sx={{ mr: 1, fontSize: 16 }} />}
                         >
-                            {loading ? (
+                            {locationloading ? (
                                 <MenuItem value="" disabled>
                                     Loading locations...
                                 </MenuItem>
@@ -276,11 +293,11 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                         <InputLabel>Site</InputLabel>
                         <Select
                             value={filters.siteFilter}
-                            label="Select Site"
+                            label="Site"
                             onChange={(e) => onFilterChange('siteFilter', e.target.value)}
                             startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
                         >
-                            {loading ? (
+                            {siteloading ? (
                                 <MenuItem value="" disabled>
                                     Loading sites...
                                 </MenuItem>
@@ -304,15 +321,15 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                             height: 45
                         },
                     }}>
-                        <InputLabel>Select Camera Id</InputLabel>
+                        <InputLabel>Camera Id</InputLabel>
                         <Select
                             value={filters.cameraFilter}
-                            label="Select Camera Id"
+                            label="Camera Id"
                             onChange={(e) => onFilterChange('cameraFilter', e.target.value)}
                             startAdornment={<LocationOn sx={{ mr: 1, fontSize: 16 }} />}
                         >
                             <MenuItem value="all"></MenuItem>
-                            {loading ? (
+                            {cameraloading ? (
                                 <MenuItem value="" disabled>
                                     Loading camers...
                                 </MenuItem>
@@ -336,6 +353,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                             color="primary"
                             size="small"
                             onClick={onResetFilters}
+                            disabled={!isAnyFilterSelected()}
                             startIcon={<Refresh />}
                             fullWidth
                             sx={{
@@ -350,15 +368,23 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                             color="primary"
                             size="small"
                             onClick={onApplyFilters}
-                            startIcon={<FilterList />}
+                            disabled={disableApply}
+                            startIcon={
+                                loadingfilter ? (
+                                    <CircularProgress size={18} color="inherit" />
+                                ) : (
+                                    <FilterList />
+                                )
+                            }
                             fullWidth
                             sx={{
-                                borderRadius: '5px',
-                                height: 45
+                                borderRadius: "5px",
+                                height: 45,
                             }}
                         >
-                            Apply Filters
+                            {loadingfilter ? "Applying..." : "Apply Filters"}
                         </Button>
+
                     </Stack>
                 </Grid>
             </Grid>
@@ -366,33 +392,51 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
             {/* Results Summary */}
             {showExportButtons && (
                 <Box sx={{ mt: 2, pt: 1, borderTop: "1px solid rgba(0, 119, 255, 0.1)" }}>
-                    <Grid container spacing={2} alignItems="center">
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            {showExportButtons && (
-                                <>
-                                    <Typography variant="body1" fontWeight={600} gutterBottom>
-                                        Ready to Export
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        <strong>{filteredRecordsCount}</strong> records match your criteria
-                                    </Typography>
-                                    <Typography variant="caption" color="primary" sx={{ display: 'block', mt: 0.5 }}>
-                                        {activeFiltersCount} active filters applied
-                                    </Typography>
-                                </>
-                            )}
+                    {filteredRecordsCount === 0 ? (
+                        <Box
+                            sx={{
+                                textAlign: "center",
+                                py: 3,
+                                color: "text.secondary",
+                            }}
+                        >
+                            <Typography variant="body2">
+                                No records found for selected filters.
+                            </Typography>
+                            <Typography variant="caption">
+                                Try adjusting your filters or date range.
+                            </Typography>
+                        </Box>
+                    ) : (
+                        <Grid container spacing={2} alignItems="center">
+                            <Grid size={{ xs: 12, md: 6 }}>
+                                {showExportButtons && (
+                                    <>
+                                        <Typography variant="body1" fontWeight={600} gutterBottom>
+                                            Ready to Export
+                                        </Typography>
+                                        <Typography variant="body2" color="text.secondary">
+                                            <strong>{filteredRecordsCount}</strong> records match your criteria
+                                        </Typography>
+                                        <Typography variant="caption" color="primary" sx={{ display: 'block', mt: 0.5 }}>
+                                            {activeFiltersCount - 1} active filters applied
+                                        </Typography>
+                                    </>
+                                )}
+                            </Grid>
+                            <Grid size={{ xs: 12, md: 6 }}>
+                                {showExportButtons && (
+                                    <ExportSection
+                                        showExportButtons={showExportButtons}
+                                        onExportExcel={onExportExcel}
+                                        onExportPDF={onExportPDF}
+                                        onExportCSV={onExportCSV}
+                                        generatloading={generatloading}
+                                    />
+                                )}
+                            </Grid>
                         </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            {showExportButtons && (
-                                <ExportSection
-                                    showExportButtons={showExportButtons}
-                                    onExportExcel={onExportExcel}
-                                    onExportPDF={onExportPDF}
-                                    onExportCSV={onExportCSV}
-                                />
-                            )}
-                        </Grid>
-                    </Grid>
+                    )}
                 </Box>
             )}
         </Card>

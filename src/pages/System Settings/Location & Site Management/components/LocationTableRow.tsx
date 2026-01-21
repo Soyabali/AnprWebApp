@@ -12,16 +12,16 @@ import {
     Edit,
     Delete,
 } from "@mui/icons-material";
-import { LocationResponse } from '../types/locationType';
+import { locationdata } from '../types/locationType';
 import { DeleteConfirmationModal } from '../../../../components/Modals';
 import { formatDateTime } from '../../../../utils/utils';
 
 interface LocationTableRowProps {
-    location: LocationResponse;
+    location: locationdata;
     index: number;
     page: number;
     rowsPerPage: number;
-    onEditLocation: (location: LocationResponse) => void;
+    onEditLocation: (location: locationdata) => void;
     onDelete: (id: string) => void;
 }
 
@@ -81,9 +81,6 @@ const LocationTableRow: React.FC<LocationTableRowProps> = ({
                 <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                     {page * rowsPerPage + index + 1}
                 </TableCell>
-                {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                    {location.id}
-                </TableCell> */}
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{location.name}</TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{location.project_name}</TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{formatDateTime(location.created_at)}</TableCell>

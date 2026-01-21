@@ -38,7 +38,10 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                         color: "text.secondary",
                     }}
                 >
-                    No live detection
+                    <Typography variant="h6" fontWeight={600}>
+                         No live detection
+                    </Typography>
+                  
                 </Box>
                 :
                 <>
@@ -46,9 +49,9 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                         <Typography variant="h6" fontWeight={600}>
                             Live Monitoring Feed
                         </Typography>
-                        <Typography variant="caption" color="text.secondary">
+                        {/* <Typography variant="caption" color="text.secondary">
                             Updated 2 min ago
-                        </Typography>
+                        </Typography> */}
                     </Box>
 
                     <Box
@@ -219,12 +222,6 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                                                 </Box>
                                             </Grid>
                                         </Grid>
-
-                                        {/* <Box sx={{ mt: 1, p: 1.5, background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)", borderRadius: 1 }}>
-                                <Typography variant="body2" color="white" sx={{ opacity: 0.9 }}>Site Name</Typography>
-                                <Typography variant="h6" color="white" fontWeight={600} fontSize={15}>ANPR Command Center</Typography>
-                                <Typography variant="caption" color="white" sx={{ opacity: 0.8 }}>Synergy Telematics Pvt Ltd</Typography>
-                            </Box> */}
                                     </Box>
                                 </Box>
                             </Grid>

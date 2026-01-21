@@ -8,7 +8,6 @@ import { ScrollToTop } from "./utils/utils";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import { registerToast } from "./components/common/toastService";
 import Toast from "./components/common/Toast";
-import { AuthProvider } from "./components/context/AuthContext";
 
 const Loader: React.FC = () => {
   return (
@@ -66,11 +65,11 @@ const App: React.FC = () => {
                   isPublic ? (
                     <routeConfig.component />
                   ) : (
-                    <AuthProvider>
+                    // <AuthProvider>
                       <ProtectedRoute>
                         <routeConfig.component />
                       </ProtectedRoute>
-                    </AuthProvider>
+                    // </AuthProvider>
                   )
                 }
               />

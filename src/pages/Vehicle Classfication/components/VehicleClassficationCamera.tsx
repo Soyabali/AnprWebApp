@@ -22,16 +22,20 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                         color: "text.secondary",
                     }}
                 >
-                    No live detection
+
+
+                    <Typography variant="h6" fontWeight={600}>
+                        No live detection
+                    </Typography>
                 </Box>
                 : <>
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
                         <Typography variant="h6" fontWeight={600}>
                             Latest Classified Vehicle
                         </Typography>
-                        <Typography variant="caption" color="text.secondary">
+                        {/* <Typography variant="caption" color="text.secondary">
                             Updated 2 min ago
-                        </Typography>
+                        </Typography> */}
                     </Box>
 
                     <Box

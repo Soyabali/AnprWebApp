@@ -24,14 +24,6 @@ export const SEVERITY_LEVELS = [
     { value: 'CRITICAL', label: 'Critical', color: '#d32f2f' },
 ] as const;
 
-export const VEHICLE_TYPES = [
-    { value: 'CAR', label: 'Car' },
-    { value: 'SUV', label: 'SUV' },
-    { value: 'TRUCK', label: 'Truck' },
-    { value: 'MOTORCYCLE', label: 'Motorcycle' },
-    { value: 'BUS', label: 'Bus' },
-    { value: 'OTHER', label: 'Other' },
-] as const;
 
 export const STATUS_OPTIONS = [
     { value: 'active', label: 'Active', color: '#4caf50' },

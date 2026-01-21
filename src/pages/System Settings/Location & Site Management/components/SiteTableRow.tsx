@@ -12,16 +12,16 @@ import {
     Edit,
     Delete,
 } from "@mui/icons-material";
-import { SiteLocationResponse } from '../types/locationType';
+import { SiteLocationdata } from '../types/locationType';
 import { DeleteConfirmationModal } from '../../../../components/Modals';
 import { formatDateTime } from '../../../../utils/utils';
 
 interface LocationTableRowProps {
-    site: SiteLocationResponse;
+    site: SiteLocationdata;
     index: number;
     page: number;
     rowsPerPage: number;
-    onEditSite: (site: SiteLocationResponse) => void;
+    onEditSite: (site: SiteLocationdata) => void;
     onDelete: (id: string) => void;
 }
 
@@ -67,7 +67,7 @@ const SiteTableRow: React.FC<LocationTableRowProps> = ({
                 onConfirm={handleConfirmDelete}
                 title="Delete Site"
                 message="Are you sure you want to delete this site?"
-                itemName={`${site?.site?.site_name}`}
+                itemName={`Site-${site?.site?.site_name}`}
                 loading={isDeleting}
             />
             <TableRow
@@ -81,9 +81,6 @@ const SiteTableRow: React.FC<LocationTableRowProps> = ({
                 <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
                     {page * rowsPerPage + index + 1}
                 </TableCell>
-                {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                    {site?.site?.site_id}
-                </TableCell> */}
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{site?.site?.site_name}</TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{site?.location?.location_name}</TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{formatDateTime(site?.created_at)}</TableCell>

@@ -1,6 +1,6 @@
 /** @format */
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect } from "react";
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import {
     Box,
@@ -40,29 +40,10 @@ const QueryRecordsPage = () => {
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<QueryRecordFilterState>(INITIAL_FILTER_STATE);
 
-    const isFirstLoad = useRef(true);
 
 
-    const isSameDetectionList = (
-        prev: QueryRecord[],
-        next: QueryRecord[]
-    ): boolean => {
-        if (prev.length !== next.length) return false;
 
-        for (let i = 0; i < prev.length; i++) {
-            if (
-                prev[i].id !== next[i].id ||
-                prev[i].captured_at !== next[i].captured_at
-            ) {
-                return false;
-            }
-        }
-
-        return true;
-    };
-
-
-    const fetchMonitoring = async (silent = false) => {
+    const fetchMonitoring = async () => {
         await getApi<QueryRecordsResponse>(
             endPoints.getQueryRecordsData(
                 {
@@ -78,18 +59,13 @@ const QueryRecordsPage = () => {
                 }
             ),
             {
-                setLoading: silent ? undefined : setLoading,
+                setLoading,
                 useAuth: true,
                 errorMsg: "Failed to fetch monitoring data!",
                 additionalFunctions: [
                     (res) => {
-                        setMonitoringData(prev => {
-                            const next = res.records;
-                            return isSameDetectionList(prev, next) ? prev : next;
-                        });
-
+                        setMonitoringData(res.records);
                         setTotal(res.meta.total);
-                        isFirstLoad.current = false;
                     },
                 ],
             }
@@ -97,17 +73,11 @@ const QueryRecordsPage = () => {
     };
 
     useEffect(() => {
-        fetchMonitoring(false);
+        fetchMonitoring();
     }, [page, rowsPerPage, appliedFilters]);
 
 
-    useEffect(() => {
-        const interval = setInterval(() => {
-            fetchMonitoring(true);
-        }, 5000);
 
-        return () => clearInterval(interval);
-    }, [page, rowsPerPage, appliedFilters]);
 
 
     const queryRecords = monitoringData;

@@ -49,10 +49,17 @@ export interface UserFormData {
 
 
 export interface UserRole {
-  id: number;
+  id: string;
   name: string;
-  permissions: string[];
+  created_at:string
+  permissions: Permission[];
 }
+
+export interface UsersRoleListResponse {
+    data: UserRole[];
+    pagination: Pagination;
+}
+
 
 export interface CreateUserRolePayload {
   name: string;
@@ -71,7 +78,7 @@ export interface Permissions {
 
 export interface UserFilterState {
   searchTerm: string;
-  role: string;
+  roleFilter: string;
 }
 
 export interface UserRoleFilterState {
@@ -92,6 +99,7 @@ export interface AddEditUserModalProps {
   onSave: (user: Partial<CreateUserPayload>) => void;
   user?: User | null;
   isEdit: boolean;
+  loading:boolean
 }
 
 
@@ -103,4 +111,28 @@ export interface AddEditUserRoleModalProps {
   onSave: (user: Partial<UserRole>) => void;
   userrole?: UserRole | null;
   isEdit: boolean;
+  loading:boolean
+}
+
+
+
+export interface UserFiltersModalProps {
+    open: boolean;
+    onClose: () => void;
+    onApplyFilters: (filters: UserFilterState) => void;
+    initialFilters: UserFilterState;
+}
+
+
+export interface UserRoleFiltersModalProps {
+    open: boolean;
+    onClose: () => void;
+    onApplyFilters: (filters: UserRoleFilterState) => void;
+    initialFilters: UserRoleFilterState;
+}
+
+export interface UserDetailsModalProps {
+    open: boolean;
+    onClose: () => void;
+    user: User | null;
 }

@@ -10,7 +10,8 @@ import {
     LinearProgress,
     Stack,
     IconButton,
-    Tooltip
+    Tooltip,
+    CircularProgress
 } from "@mui/material";
 import {
     TableChart,
@@ -30,9 +31,10 @@ interface DownloadHistoryItemProps {
     item: ReportHistoryRecord;
     onDownload: (id: string) => void;
     onDelete: (id: string) => void;
+    downloadingId: string | null;
 }
 
-const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownload, onDelete }) => {
+const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownload, onDelete, downloadingId }) => {
     const [deleteModalOpen, setDeleteModalOpen] = useState<boolean>(false);
     const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
@@ -40,7 +42,7 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
     const getFileTypeIcon = (type: ReportHistoryRecord['file_type']) => {
         switch (type) {
             case 'Excel': return <TableChart fontSize="small" />;
-            case 'PDF': return <PictureAsPdf fontSize="small" />;
+            case 'Pdf': return <PictureAsPdf fontSize="small" />;
             case 'Csv': return <Description fontSize="small" />;
         }
     };
@@ -114,7 +116,7 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                             <Chip
                                 label={item.status}
                                 size="small"
-                                // color={STATUS_CONFIG[item.status].color as any}
+                                color={STATUS_CONFIG[item.status].color as any}
                                 variant="outlined"
                             />
                             {item.file_size && (
@@ -151,9 +153,16 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                                     size="small"
                                     color="primary"
                                     onClick={() => onDownload(item.report_id)}
-                                    disabled={item.status !== 'completed'}
+                                    disabled={
+                                        item.status !== "completed" ||
+                                        downloadingId === item.report_id
+                                    }
                                 >
-                                    <GetApp fontSize="small" />
+                                    {downloadingId === item.report_id ? (
+                                        <CircularProgress size={18} />
+                                    ) : (
+                                        <GetApp fontSize="small" />
+                                    )}
                                 </IconButton>
                             </Tooltip>
                         )}

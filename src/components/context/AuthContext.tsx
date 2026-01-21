@@ -21,12 +21,14 @@ interface AuthContextType {
     user: UserProfile | null;
     permissions: string[];
     loading: boolean;
+    logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType>({
     user: null,
     permissions: [],
     loading: true,
+    logout: () => { },
 });
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
@@ -35,8 +37,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [loading, setLoading] = useState(true);
 
 
+    const logout = () => {
+        localStorage.removeItem("access_token");
+        setUser(null);
+        setPermissions([]);
+        window.location.href = "/";
+    };
+
 
     const fetchProfile = async () => {
+        const accessToken = localStorage.getItem("access_token");
+
+
+        // Don't fetch if no token
+        if (!accessToken) {
+            setLoading(false);
+            return;
+        }
+
         await getApi<UserProfile>(endPoints.getProfile, {
             setLoading,
             useAuth: true,
@@ -56,7 +74,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }, []);
 
     return (
-        <AuthContext.Provider value={{ user, permissions, loading }}>
+        <AuthContext.Provider value={{ user, permissions, loading, logout }}>
             {children}
         </AuthContext.Provider>
     );

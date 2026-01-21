@@ -1,5 +1,4 @@
 
-type SortDir = "asc" | "desc";
 
 type ID = string | number;
 
@@ -8,81 +7,81 @@ type ID = string | number;
 ------------------------------------- */
 
 const endPoints = {
-    /* -------- Auth -------- */
-
     loginAdmin: "auth/login/",
     getProfile: "auth/users/me",
 
-    /* -------- Dashboard -------- */
-
-
-    /* -------- Monitoring -------- */
-
-    getallMonitoringData: (
-        page?: number,
-        page_size?: number,
-        start_ts?: string,
-        end_ts?: string,
-        violation_type?: string,
-        location_id?: ID,
-        camera_id?: ID,
-        min_composite?: number,
-        max_composite?: number,
-        site_name?: string,
-        plate_text?: string,
-        min_quality?: number,
-        q?: string,
-        sort_by?: string,
-        sort_dir?: SortDir
-    ): string =>
-        `plate_records?${page ? `page=${page}&` : ""}${page_size ? `page_size=${page_size}&` : ""}${start_ts ? `start_ts=${start_ts}&` : ""}${end_ts ? `end_ts=${end_ts}&` : ""}${site_name ? `site_name=${site_name}&` : ""}${violation_type ? `violation_type=${violation_type}&` : ""}${location_id ? `location_id=${location_id}&` : ""}${camera_id ? `camera_id=${camera_id}&` : ""}${plate_text ? `plate_text=${plate_text}&` : ""}${min_quality ? `min_quality=${min_quality}&` : ""}${min_composite ? `min_composite=${min_composite}&` : ""}${max_composite ? `max_composite=${max_composite}&` : ""}${q ? `q=${q}&` : ""}${sort_by ? `sort_by=${sort_by}&` : ""}${sort_dir ? `sort_dir=${sort_dir}` : ""}`,
-
-    getallpdfMonitoringData: (
-        start_ts?: string,
-        end_ts?: string,
-        violation_type?: string,
-        location_id?: ID,
-        camera_id?: ID,
-        site_name?: string,
-        plate_text?: string,
-        min_composite?: number,
-        max_composite?: number
-    ): string =>
-        `plate_records/export/pdf?${start_ts ? `start_ts=${start_ts}&` : ""}${end_ts ? `end_ts=${end_ts}&` : ""}${site_name ? `site_name=${site_name}&` : ""}${violation_type ? `violation_type=${violation_type}&` : ""}${location_id ? `location_id=${location_id}&` : ""}${camera_id ? `camera_id=${camera_id}&` : ""}${plate_text ? `plate_text=${plate_text}&` : ""}${min_composite ? `min_composite=${min_composite}&` : ""}${max_composite ? `max_composite=${max_composite}&` : ""}`,
-
-    getallexcelMonitoringData: (
-        start_ts?: string,
-        end_ts?: string,
-        violation_type?: string,
-        location_id?: ID,
-        camera_id?: ID,
-        site_name?: string,
-        plate_text?: string,
-        min_composite?: number,
-        max_composite?: number
-    ): string =>
-        `plate_records/export/excel?${start_ts ? `start_ts=${start_ts}&` : ""}${end_ts ? `end_ts=${end_ts}&` : ""}${site_name ? `site_name=${site_name}&` : ""}${violation_type ? `violation_type=${violation_type}&` : ""}${location_id ? `location_id=${location_id}&` : ""}${camera_id ? `camera_id=${camera_id}&` : ""}${plate_text ? `plate_text=${plate_text}&` : ""}${min_composite ? `min_composite=${min_composite}&` : ""}${max_composite ? `max_composite=${max_composite}&` : ""}`,
-
-
-    /* -------- System / Export -------- */
-
-    getsystemdata: "system-status",
-    downloadpdfCamera: "cameras/export/pdf",
-    downloadexcelCamera: "cameras/export/excel",
-
-    /* -------- Users & Cameras & locatin & sites -------- */
-
-    getallUserData: "auth/users",
-    getallUserRoleData: "auth/roles/",
-
     getallProjectData: "cameras/project/get/",
     getMapConfig: "maps/config",
+    dashboardsummary: "dashboard/summary",
+    systemummary: "server/overview",
+    getserverOverview: "server/status",
 
-    getallLocationsData: (page?: number, limit?: number): string =>
-        `cameras/location/get?page=${page}&page_size=${limit}`,
-    getallSitesData: (page?: number, limit?: number,): string =>
-        `cameras/site/get?page=${page}&page_size=${limit}`,
+    getallUserData: (
+        params: {
+            page?: number;
+            page_size?: number;
+            username?: string;
+            role?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
 
+        return `auth/users?${query}`;
+    },
+
+    getallUserRoleData: (
+        params: {
+            page?: number;
+            page_size?: number;
+            role?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `auth/roles/?${query}`;
+    },
+
+    getallLocationsData: (
+        params: {
+            page?: number;
+            page_size?: number;
+            name?: string;
+            projectid?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `cameras/location/get?${query}`;
+    },
+
+    getallSitesData: (
+        params: {
+            page?: number;
+            page_size?: number;
+            name?: string;
+            locationid?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `cameras/site/get?${query}`;
+    },
 
     getallCameraData: (
         params: {
@@ -90,7 +89,7 @@ const endPoints = {
             page_size?: number;
             camera_id?: string;
             health_status?: string;
-            ip_address?: number;
+            ip_address?: string;
             location_id?: string;
             site_id?: string;
         }
@@ -103,7 +102,6 @@ const endPoints = {
 
         return `cameras/get_all?${query}`;
     },
-
 
     getallHotlistData: (
         params: {
@@ -125,8 +123,6 @@ const endPoints = {
 
         return `all/hotlist?${query}`;
     },
-
-
 
     getliveMontoringData: (
         params: {
@@ -165,7 +161,6 @@ const endPoints = {
         return `vehicle-classification/live-monitoring?${query}`;
     },
 
-
     getQueryRecordsData: (
         params: {
             page?: number;
@@ -187,12 +182,8 @@ const endPoints = {
 
         return `plate-records/query-records?${query}`;
     },
-    dashboardsummary: "dashboard/summary",
-    systemummary: "server/overview",
-    getserverOverview: "server/status",
 
     donwloadfile: (id: ID): string => `reports/download/${id}`,
-
 
     getallDonwloadhistoryData: (
         params: {
@@ -202,7 +193,7 @@ const endPoints = {
             to_date?: number;
             file_type?: string;
             status?: string;
-            registration_number?:string
+            file_name?: string
         }
     ): string => {
         const query = new URLSearchParams(
@@ -228,6 +219,7 @@ const endPoints = {
 
         return `dashboard/vehicle-detections?${query}`;
     },
+
     streamUrl: (id: string): string => `camera/streaming/${id}/start`,
     stopStreamUrl: (id: string): string => `camera/streaming/${id}/stop`,
 

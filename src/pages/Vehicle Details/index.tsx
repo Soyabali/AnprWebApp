@@ -37,6 +37,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getApi, putApi } from '../../Repository/Api';
 import endPoints from '../../Repository/apiConfig';
 import { StatCardItem } from '../Dashboard/type/dashboard';
+import CameraTableSkeleton from '../../components/Skeleton/CameraTableSkeleton';
 
 const mapCountSummaryToStats = (
     summary: DetectionSummary
@@ -79,7 +80,6 @@ const Vehicledetails = () => {
     const navigate = useNavigate()
     const { id } = useParams()
 
-
     // State
     const [page, setPage] = useState<number>(0);
     const [rowsPerPage, setRowsPerPage] = useState<number>(10);
@@ -90,6 +90,7 @@ const Vehicledetails = () => {
     const [monitoringData, setMonitoringData] = useState<VehicledetailsRecords[]>([]);
     const [stats, setStats] = useState<StatCardItem[]>([]);
     const [loading, setLoading] = useState(false);
+    const [editloading, setEditLoading] = useState(false);
 
     const [EditingModal, setEditingModal] = useState(false);
 
@@ -167,7 +168,7 @@ const Vehicledetails = () => {
                 endPoints.Updateregistrationnumber(currentDetection.registration_number),
                 payload,
                 {
-                    setLoading,
+                    setLoading: setEditLoading,
                     useAuth: true,
                     successMsg: "Vehicle number updated successfully",
                     errorMsg: "Failed to update vehicle number",
@@ -185,7 +186,6 @@ const Vehicledetails = () => {
                     fetchMonitoring(payload.new_plate_text);
                 }, 2000);
 
-                // 🧹 optional cleanup if component unmounts
                 return () => clearTimeout(timeoutId);
             }
         },
@@ -261,90 +261,93 @@ const Vehicledetails = () => {
                             />
 
                             {/* Table */}
-                            <TableContainer sx={{
-                                border: '1px solid rgba(0, 119, 255, 0.2)',
-                                '& .MuiTable-root': {
-                                    borderCollapse: 'collapse',
-                                }
-                            }}>
-                                <Table sx={{ minWidth: 650 }} size="small">
-                                    <TableHead sx={{
-                                        background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
-                                        '& .MuiTableCell-root': {
-                                            borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                            '&:last-child': {
-                                                borderRight: 'none',
+                            {loading ?
+                                <CameraTableSkeleton rows={rowsPerPage} header={6} />
+                                :
+                                <TableContainer sx={{
+                                    border: '1px solid rgba(0, 119, 255, 0.2)',
+                                    '& .MuiTable-root': {
+                                        borderCollapse: 'collapse',
+                                    }
+                                }}>
+                                    <Table sx={{ minWidth: 650 }} size="small">
+                                        <TableHead sx={{
+                                            background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
+                                            '& .MuiTableCell-root': {
+                                                borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                                '&:last-child': {
+                                                    borderRight: 'none',
+                                                }
                                             }
-                                        }
-                                    }}>
-                                        <TableRow>
-                                            <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                                                Sr No.
-                                            </TableCell>
-                                            <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Registration Number</TableCell>
-                                            <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>License Plate</TableCell>
-                                            <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Date & Time</TableCell>
-                                            <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site Name</TableCell>
-                                            <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Camera Location</TableCell>
-                                        </TableRow>
-                                    </TableHead>
-                                    <TableBody
-                                        sx={{
-                                            "& .MuiTableCell-root": {
-                                                borderRight: "1px solid rgba(0, 119, 255, 0.15)",
-                                                "&:last-child": {
-                                                    borderRight: "none",
-                                                },
-                                            },
-                                        }}
-                                    >
-                                        {monitoringData.length > 0 ? (
-                                            monitoringData
-                                                .map((record, index) => (
-                                                    <VehicleDetailsRow
-                                                        key={record.id}
-                                                        record={record}
-                                                        index={index}
-                                                        page={page}
-                                                        rowsPerPage={rowsPerPage}
-                                                        selected={currentDetection?.id === record.id}
-                                                        onSelect={() => setCurrentDetection(record)}
-                                                    />
-                                                ))
-                                        ) : (
+                                        }}>
                                             <TableRow>
-                                                <TableCell
-                                                    colSpan={6}
-                                                    align="center"
-                                                    sx={{
-                                                        py: 6,
+                                                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                                                    Sr No.
+                                                </TableCell>
+                                                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Registration Number</TableCell>
+                                                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>License Plate</TableCell>
+                                                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Date & Time</TableCell>
+                                                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site Name</TableCell>
+                                                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Camera Location</TableCell>
+                                            </TableRow>
+                                        </TableHead>
+                                        <TableBody
+                                            sx={{
+                                                "& .MuiTableCell-root": {
+                                                    borderRight: "1px solid rgba(0, 119, 255, 0.15)",
+                                                    "&:last-child": {
                                                         borderRight: "none",
-                                                    }}
-                                                >
-                                                    <Box
+                                                    },
+                                                },
+                                            }}
+                                        >
+                                            {monitoringData.length > 0 ? (
+                                                monitoringData
+                                                    .map((record, index) => (
+                                                        <VehicleDetailsRow
+                                                            key={record.id}
+                                                            record={record}
+                                                            index={index}
+                                                            page={page}
+                                                            rowsPerPage={rowsPerPage}
+                                                            selected={currentDetection?.id === record.id}
+                                                            onSelect={() => setCurrentDetection(record)}
+                                                        />
+                                                    ))
+                                            ) : (
+                                                <TableRow>
+                                                    <TableCell
+                                                        colSpan={6}
+                                                        align="center"
                                                         sx={{
-                                                            display: "flex",
-                                                            flexDirection: "column",
-                                                            alignItems: "center",
-                                                            gap: 1,
-                                                            color: "text.secondary",
+                                                            py: 6,
+                                                            borderRight: "none",
                                                         }}
                                                     >
-                                                        <Typography variant="h6" fontWeight={600}>
-                                                            No records found
-                                                        </Typography>
-                                                        <Typography variant="body2">
-                                                            Try adjusting your filters or search keywords.
-                                                        </Typography>
-                                                    </Box>
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
-                                    </TableBody>
+                                                        <Box
+                                                            sx={{
+                                                                display: "flex",
+                                                                flexDirection: "column",
+                                                                alignItems: "center",
+                                                                gap: 1,
+                                                                color: "text.secondary",
+                                                            }}
+                                                        >
+                                                            <Typography variant="h6" fontWeight={600}>
+                                                                No records found
+                                                            </Typography>
+                                                            <Typography variant="body2">
+                                                                Try adjusting your filters or search keywords.
+                                                            </Typography>
+                                                        </Box>
+                                                    </TableCell>
+                                                </TableRow>
+                                            )}
+                                        </TableBody>
 
-                                </Table>
-                            </TableContainer>
-
+                                    </Table>
+                                </TableContainer>
+                            }
                             {/* Pagination */}
                             <Grid container spacing={2} alignItems="center" sx={{ p: 1 }}>
                                 <Grid size={{ xs: 12, md: 6 }}>
@@ -384,6 +387,7 @@ const Vehicledetails = () => {
                 onClose={() => setEditingModal(false)}
                 onSave={handleUpdateRegistrationNumber}
                 vehicle={currentDetection}
+                editloading={editloading}
             />
         </DashboardLayout>
     );

@@ -70,7 +70,7 @@ const CameraManagement = () => {
                     page_size: rowsPerPage,
                     location_id: appliedFilters.locationFilter,
                     site_id: appliedFilters.siteFilter,
-                    ip_address: appliedFilters?.searchTerm ?? undefined,
+                    ip_address: appliedFilters?.searchTerm,
                     health_status: appliedFilters.statusFilter,
                 }
             ),
@@ -156,9 +156,15 @@ const CameraManagement = () => {
         []
     );
 
+    const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+        setRowsPerPage(parseInt(event.target.value, 10));
+        setPage(0);
+    }, []);
+
     const handleOpenFilters = useCallback(() => {
         setFiltersModalOpen(true);
     }, []);
+
 
     // Event Handlers
     const handleApplyFilters = useCallback((newFilters: CameraFilterState) => {
@@ -166,12 +172,6 @@ const CameraManagement = () => {
         setPage(0);
         setFiltersModalOpen(false);
     }, []);
-
-    const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0);
-    }, []);
-
 
     const handleViewVideo = useCallback((camera: Camera) => {
         setSelectedCamera(camera);
@@ -201,7 +201,6 @@ const CameraManagement = () => {
     const handleSaveCamera = useCallback(
         async (payload: Partial<CameraFormData>) => {
             if (isEditing && selectedCamera) {
-                // 🔵 EDIT Camera
                 const updatedCamera = await patchApi<Camera>(
                     `${endPoints.editCamera(selectedCamera.camera_id)}`,
                     payload,
@@ -222,7 +221,6 @@ const CameraManagement = () => {
                     FetchCameras();
                 }
             } else {
-                // 🟢 ADD Camera
                 const newCamera = await postApi<Camera>(
                     endPoints.createcamera,
                     payload,

@@ -26,6 +26,7 @@ import HotlistTableRow from "./components/HotlistTableRow";
 import { AddEditHotlistVehicleModal, HotlistDetailsModal, HotlistFiltersModal } from "../../../components/Modals";
 import { deleteApi, getApi, patchApi, postApi, putApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
+import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
 
 
 const HotlistManagement = () => {
@@ -41,6 +42,10 @@ const HotlistManagement = () => {
     const [appliedFilters, setAppliedFilters] = useState<HotlistFilterState>(INITIAL_HOTLIST_FILTERS);
     const [hotlistData, setHotlistData] = useState<HotlistVehicleRecord[]>([]);
     const [loading, setLoading] = useState(false);
+    const [addloading, setAddLoading] = useState(false);
+    const [Editloading, setEditLoading] = useState(false);
+    const [toggleLoadingId, setToggleLoadingId] = useState<string | null>(null);
+
 
 
     const fetchHotlists = useCallback(async () => {
@@ -133,13 +138,12 @@ const HotlistManagement = () => {
                     `${endPoints.edithotlist(selectedVehicle.id)}`,
                     payload,
                     {
-                        setLoading,
+                        setLoading: setEditLoading,
                         useAuth: true,
                         successMsg: "Hotlist Vehicle updated successfully",
                         errorMsg: "Failed to update hotlist vehicle",
                     }
                 );
-
                 if (updatedHotlistlist) {
                     setHotlistData(prev =>
                         prev.map(hot =>
@@ -153,13 +157,12 @@ const HotlistManagement = () => {
                     endPoints.createHotlist,
                     payload,
                     {
-                        setLoading,
+                        setLoading: setAddLoading,
                         useAuth: true,
                         successMsg: "Hotlist Vehicle created successfully",
                         errorMsg: "Failed to hotlist vehicle",
                     }
                 );
-
                 if (newVehicle) {
                     setHotlistData(prev => [...prev, newVehicle]);
                     fetchHotlists();
@@ -178,13 +181,11 @@ const HotlistManagement = () => {
             const res = await deleteApi(
                 endPoints.deleteHotlist(id),
                 {
-                    setLoading,
                     useAuth: true,
                     successMsg: "Hotlist Vehicle deleted successfully",
                     errorMsg: "Failed to delete hotlist vehicle",
                 }
             );
-
             if (res !== null) {
                 fetchHotlists();
             }
@@ -195,26 +196,31 @@ const HotlistManagement = () => {
     const handleToggle = useCallback(
         async (id: string, enabled: boolean) => {
             if (!id) return;
+            try {
+                setToggleLoadingId(id);
 
-            const res = await patchApi(
-                endPoints.togleAlertHotlist(id),
-                { alert_enabled: enabled }, 
-                {
-                    setLoading,
-                    useAuth: true,
-                    successMsg: enabled
-                        ? "Hotlist vehicle alert enabled successfully"
-                        : "Hotlist vehicle alert disabled successfully",
-                    errorMsg: "Failed to update hotlist vehicle alert",
+                const res = await patchApi(
+                    endPoints.togleAlertHotlist(id),
+                    { alert_enabled: enabled },
+                    {
+                        useAuth: true,
+                        successMsg: enabled
+                            ? "Hotlist vehicle alert enabled successfully"
+                            : "Hotlist vehicle alert disabled successfully",
+                        errorMsg: "Failed to update hotlist vehicle alert",
+                    }
+                );
+
+                if (res !== null) {
+                    fetchHotlists();
                 }
-            );
-
-            if (res !== null) {
-                fetchHotlists();
+            } finally {
+                setToggleLoadingId(null);
             }
         },
-        [isEditing, fetchHotlists]
+        [fetchHotlists]
     );
+
 
     // Call it like this:
     const handleToggleFromRow = (id: string, enabled: boolean) => {
@@ -285,51 +291,47 @@ const HotlistManagement = () => {
                     />
 
                     {/* Table */}
-                    <TableContainer sx={{
-                        border: '1px solid rgba(0, 119, 255, 0.2)',
-                        '& .MuiTable-root': {
-                            borderCollapse: 'collapse',
-                        }
-                    }}>
-                        <Table sx={{ minWidth: 650 }} size="small">
-                            <TableHead sx={{
-                                background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
-                                '& .MuiTableCell-root': {
-                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                    '&:last-child': {
-                                        borderRight: 'none',
+                    {loading ?
+                        <CameraTableSkeleton rows={rowsPerPage} header={9} />
+                        :
+                        <TableContainer sx={{
+                            border: '1px solid rgba(0, 119, 255, 0.2)',
+                            '& .MuiTable-root': {
+                                borderCollapse: 'collapse',
+                            }
+                        }}>
+                            <Table sx={{ minWidth: 650 }} size="small">
+                                <TableHead sx={{
+                                    background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
+                                    '& .MuiTableCell-root': {
+                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                        '&:last-child': {
+                                            borderRight: 'none',
+                                        }
                                     }
-                                }
-                            }}>
-                                <TableRow>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>#</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Vehicle</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Vehicle Type</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Last seen</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Last seen Location</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Reason</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Added Date</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Status</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Detections</TableCell>
-                                    <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody sx={{
-                                '& .MuiTableCell-root': {
-                                    borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                    '&:last-child': {
-                                        borderRight: 'none',
-                                    }
-                                }
-                            }}>
-                                {loading ? (
+                                }}>
                                     <TableRow>
-                                        <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
-                                            <Typography variant="body1">Loading hotlist vehicles...</Typography>
-                                        </TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>#</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Vehicle</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Vehicle Type</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Last seen</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Last seen Location</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Reason</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Added Date</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Status</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Detections</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
                                     </TableRow>
-                                ) :
-                                    hotlistData.length > 0 ? (
+                                </TableHead>
+                                <TableBody sx={{
+                                    '& .MuiTableCell-root': {
+                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
+                                        '&:last-child': {
+                                            borderRight: 'none',
+                                        }
+                                    }
+                                }}>
+                                    {hotlistData.length > 0 ? (
                                         hotlistData.map((vehicle, index) => (
                                             <HotlistTableRow
                                                 key={vehicle.id}
@@ -337,6 +339,7 @@ const HotlistManagement = () => {
                                                 page={page}
                                                 rowsPerPage={rowsPerPage}
                                                 vehicle={vehicle}
+                                                toggleLoadingId={toggleLoadingId ?? ''}
                                                 onViewDetails={handleViewDetails}
                                                 onEditVehicle={handleEditVehicle}
                                                 onDelete={handleDelete}
@@ -372,9 +375,10 @@ const HotlistManagement = () => {
                                             </TableCell>
                                         </TableRow>
                                     )}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    }
 
                     {/* Pagination */}
                     <TablePagination
@@ -411,6 +415,7 @@ const HotlistManagement = () => {
                 onSave={handleSaveVehicle}
                 vehicle={selectedVehicle}
                 isEdit={isEditing}
+                loading={isEditing ? Editloading : addloading}
             />
 
             <HotlistDetailsModal

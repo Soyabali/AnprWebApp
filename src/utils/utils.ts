@@ -43,44 +43,56 @@ export const formatDateTime = (isoString?: string | null): string => {
     return `${day}-${month}-${year} ${formattedHours}:${minutes}:${seconds} ${ampm}`;
 };
 
-export const getCurrentDateTime = (): string => {
-    const now = new Date();
-    const offset = now.getTimezoneOffset();
-    const localTime = new Date(now.getTime() - offset * 60000);
-
-    // YYYY-MM-DDTHH:mm
-    return localTime.toISOString().slice(0, 16);
-};
-
 
 export const formatDate = (isoString?: string | null): string => {
-  if (!isoString) return "";
+    if (!isoString) return "";
 
-  const date = new Date(isoString);
+    const date = new Date(isoString);
 
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const year = date.getFullYear();
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = date.getFullYear();
 
-  return `${day}-${month}-${year}`;
+    return `${day}-${month}-${year}`;
 };
 
 
 export const formatTime = (isoString?: string | null): string => {
-  if (!isoString) return "";
+    if (!isoString) return "";
 
-  const date = new Date(isoString);
+    const date = new Date(isoString);
 
-  let hours = date.getHours();
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  const seconds = String(date.getSeconds()).padStart(2, "0");
+    let hours = date.getHours();
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    const seconds = String(date.getSeconds()).padStart(2, "0");
 
-  const ampm: "AM" | "PM" = hours >= 12 ? "PM" : "AM";
-  hours = hours % 12 || 12;
+    const ampm: "AM" | "PM" = hours >= 12 ? "PM" : "AM";
+    hours = hours % 12 || 12;
 
-  const formattedHours = String(hours).padStart(2, "0");
+    const formattedHours = String(hours).padStart(2, "0");
 
-  return `${formattedHours}:${minutes}:${seconds} ${ampm}`;
+    return `${formattedHours}:${minutes}:${seconds} ${ampm}`;
+};
+
+
+export const formatToIST = (isoDate: string): string => {
+    if (!isoDate) return "-";
+
+    // 🔴 Force UTC by appending Z
+    const utcDate = new Date(isoDate + "Z");
+
+    return (
+        utcDate.toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true,
+        })
+    );
 };
 
 
@@ -129,12 +141,62 @@ export const getViolationArray = (
 
 // utils/camera.ts
 export const getStatusColor = (status: Camera["health_status"]) => {
+    switch (status) {
+        case "online": return "#2e7d32";
+        case "offline": return "#d32f2f";
+        case "warning": return "#ed6c02";
+        case "maintenance": return "#9c27b0";
+        default: return "#666";
+    }
+};
+
+
+
+
+// ==================== UTILITY FUNCTIONS ====================
+export const formatBytes = (bytes: number): string => {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
+
+export const formatUptime = (seconds: number): string => {
+  const days = Math.floor(seconds / (24 * 3600));
+  const hours = Math.floor((seconds % (24 * 3600)) / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+
+  if (days > 0) {
+    return `${days}d ${hours}h ${minutes}m`;
+  } else if (hours > 0) {
+    return `${hours}h ${minutes}m ${secs}s`;
+  } else if (minutes > 0) {
+    return `${minutes}m ${secs}s`;
+  } else {
+    return `${secs}s`;
+  }
+};
+
+export const getSeverityColor = (percent: number): 'success' | 'warning' | 'error' => {
+  if (percent < 70) return 'success';
+  if (percent < 90) return 'warning';
+  return 'error';
+};
+
+export const getStatusColorServer = (
+  status: string
+): 'success' | 'error' | 'warning' | 'info' => {
   switch (status) {
-    case "online": return "#2e7d32";
-    case "offline": return "#d32f2f";
-    case "warning": return "#ed6c02";
-    case "maintenance": return "#9c27b0";
-    default: return "#666";
+    case 'ok':
+      return 'success';
+    case 'error':
+      return 'error';
+    case 'warning':
+      return 'warning';
+    default:
+      return 'info';
   }
 };
 
