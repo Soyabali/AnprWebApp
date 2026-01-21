@@ -152,8 +152,6 @@ const ReportsPage = () => {
 
 
 
-
-
     const FetchDownloadHistroy = useCallback(async () => {
         await getApi<ReportHistoryResponse>
             (endPoints.getallDonwloadhistoryData(
@@ -249,8 +247,6 @@ const ReportsPage = () => {
         },
         [FetchDownloadHistroy]
     );
-
-
 
 
 

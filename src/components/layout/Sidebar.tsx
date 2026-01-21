@@ -36,37 +36,37 @@ const navItems = [
     label: "Dashboard",
     path: "/dashboard",
     icon: <Dashboard />,
-    permission: "dashboard permission",
+    permission: "dashboard:read",
   },
   {
     label: "Live Monitoring",
     path: "/live-monitoring",
     icon: <LiveTv />,
-    permission: "live monitoring permission",
+    permission: "livemontoring:read",
   },
   {
     label: "Vehicle Classification",
     path: "/vehicle-classification",
     icon: <DirectionsCarIcon />,
-    permission: "vehicle classfication permission",
+    permission: "vehicleclassification:read",
   },
   {
     label: "Query Records",
     path: "/query-records",
     icon: <Search />,
-    permission: "query records permission",
+    permission: "queryrecords:read",
   },
   {
     label: "Reports",
     path: "/reports",
     icon: <Assessment />,
-    permission: "reports permission",
+    permission: "report:read",
   },
   {
     label: "System Settings",
     path: "/system-settings",
     icon: <Settings />,
-    permission: "manage_settings",
+    alwaysVisible: true,
   },
 ];
 
@@ -85,10 +85,17 @@ const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
   };
 
   const isSuperAdmin = user?.role?.name === "superadmin";
-  
+
   const allowedNavItems = isSuperAdmin
     ? navItems
-    : navItems.filter(item => permissions.includes(item.permission));
+    : navItems.filter((item) => {
+      // Always show System Settings
+      if (item.alwaysVisible) return true;
+
+      // Show only if permission exists
+      return item.permission && permissions.includes(item.permission);
+    });
+
 
   const drawerContent = (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>

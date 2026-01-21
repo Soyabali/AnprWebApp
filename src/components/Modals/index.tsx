@@ -1711,22 +1711,33 @@ export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit, 
         "queryrecords:read",
         "report:read",
         "report:write",
+        "report:delete",
         "report:export",
         "users:read",
         "users:write",
+        "users:delete",
         "roles:read",
         "roles:write",
+        "roles:delete",
         "cameras:read",
         "cameras:write",
+        "cameras:delete",
         "location:read",
         "location:write",
+        "location:delete",
         "site:read",
         "site:write",
+        "site:delete",
         "hotlists:read",
         "hotlists:write",
+        "hotlists:delete",
         "map:read",
         "map:write",
         "server:read",
+        "test",
+        "approve_tasks",
+        "export_data",
+        "abcdrfgh"
     ]
 
 
@@ -2221,7 +2232,7 @@ export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isE
                     sx={{ borderRadius: '5px' }}
                     disabled={!isFormValid}
                 >
-                     {loading
+                    {loading
                         ? isEdit
                             ? "Updating..."
                             : "Saving..."
