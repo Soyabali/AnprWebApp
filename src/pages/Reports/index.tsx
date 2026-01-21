@@ -19,9 +19,6 @@ const ReportsPage = () => {
     const [generatloading, setGeneratLoading] = useState(false);
     const [filters, setFilters] = useState<FilterState>(appliedFilters);
 
-
-
-
     const removeEmpty = <T extends Record<string, any>>(obj: T): Partial<T> => {
         return Object.fromEntries(
             Object.entries(obj).filter(
@@ -286,7 +283,6 @@ const ReportsPage = () => {
                         />
                     </Grid>
 
-                    {/* Right Column - Download History */}
                     <Grid size={{ xs: 12, lg: 6 }}>
                         <DownloadHistorySection
                             downloadHistory={downloadHistory}
