@@ -28,7 +28,7 @@ import {
 import { FiltersSectionProps } from '../Types/types';
 import { VEHICLE_TYPES } from '../constants/constants';
 import ExportSection from '../components/ExportSection';
-import { LocationResponse, SiteLocationResponse } from '../../System Settings/Location & Site Management/types/locationType';
+import { locationdata, locationResponse, SiteLocationdata, SiteResponse, } from '../../System Settings/Location & Site Management/types/locationType';
 import { Camera } from '../../System Settings/Camera Management/types/camera';
 import { getApi } from '../../../Repository/Api';
 import endPoints from '../../../Repository/apiConfig';
@@ -48,8 +48,8 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
     onExportPDF,
     onExportCSV
 }) => {
-    const [locationData, setLocationData] = useState<LocationResponse[]>([]);
-    const [siteData, setSiteData] = useState<SiteLocationResponse[]>([]);
+    const [locationData, setLocationData] = useState<locationdata[]>([]);
+    const [siteData, setSiteData] = useState<SiteLocationdata[]>([]);
     const [cameraData, setCameraData] = useState<Camera[]>([]);
     const [locationloading, setLocationLoading] = useState(false);
     const [siteloading, setSiteLoading] = useState(false);
@@ -57,7 +57,12 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
 
 
     const FetchLocations = useCallback(async () => {
-        await getApi<{ data: LocationResponse[]; }>(endPoints.getallLocationsData(1, 100), {
+        await getApi<locationResponse>(endPoints.getallLocationsData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading: setLocationLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch locations!",
@@ -70,11 +75,12 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
     }, []);
 
     const FetchSites = useCallback(async () => {
-        await getApi<{
-            data: SiteLocationResponse[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallSitesData(1, 100), {
+        await getApi<SiteResponse>(endPoints.getallSitesData(
+            {
+                page: 1,
+                page_size: 100,
+            }
+        ), {
             setLoading: setSiteLoading,
             useAuth: true,
             errorMsg: "Failed to Fetch Site!",
