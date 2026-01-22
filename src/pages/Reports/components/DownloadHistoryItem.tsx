@@ -17,14 +17,14 @@ import {
     TableChart,
     PictureAsPdf,
     Description,
-    CheckCircle,
-    Pending,
-    Error,
+    // CheckCircle,
+    // Pending,
+    // Error,
     GetApp,
     Delete
 } from "@mui/icons-material";
 import { ReportHistoryRecord } from '../Types/types';
-import { STATUS_CONFIG } from '../constants/constants';
+// import { STATUS_CONFIG } from '../constants/constants';
 import { DeleteConfirmationModal } from '../../../components/Modals';
 
 interface DownloadHistoryItemProps {
@@ -47,11 +47,11 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
         }
     };
 
-    const getStatusIcon = (status: ReportHistoryRecord['status']) => {
-        const IconComponent = STATUS_CONFIG[status].icon === 'CheckCircle' ? CheckCircle :
-            STATUS_CONFIG[status].icon === 'Error' ? Error : Pending;
-        return <IconComponent fontSize="small" />;
-    };
+    // const getStatusIcon = (status: ReportHistoryRecord['status']) => {
+    //     const IconComponent = STATUS_CONFIG[status].icon === 'CheckCircle' ? CheckCircle :
+    //         STATUS_CONFIG[status].icon === 'Error' ? Error : Pending;
+    //     return <IconComponent fontSize="small" />;
+    // };
 
     const formatDate = (date: Date | number | null) => {
         if (!date) return '';
