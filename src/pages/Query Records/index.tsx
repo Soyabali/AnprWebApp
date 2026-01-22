@@ -53,7 +53,7 @@ const QueryRecordsPage = () => {
                     vehicle_type: appliedFilters.vehicleTypeFilter,
                     from_date: appliedFilters.fromDateFilter ?? undefined,
                     to_date: appliedFilters.toDateFilter ?? undefined,
-                    location_name: appliedFilters.locationFilter,
+                    location_id: appliedFilters.locationFilter,
                     site_name: appliedFilters.siteFilter,
                     camera_id: appliedFilters.cameraFilter,
                 }

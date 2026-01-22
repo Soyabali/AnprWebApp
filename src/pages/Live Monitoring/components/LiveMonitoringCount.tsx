@@ -1,6 +1,6 @@
 /** @format */
 
-import { Box, Grid, Typography } from "@mui/material";
+import { Box, Grid, Typography, Card } from '@mui/material';
 import { memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { StatCardSkeleton } from "../../../components/Skeleton/StatCardSkeleton";
@@ -19,7 +19,6 @@ interface DashboardStatsProps {
     data: DashboardStat[];
 }
 
-/* 🔹 Base styles extracted (not recreated per render) */
 const cardBaseSx = {
     p: 2,
     borderRadius: 0,
@@ -59,110 +58,91 @@ const LiveMonitoringCount = ({ data, loading }: DashboardStatsProps) => {
                 <Grid
                     key={index}
                     size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}
-                    onClick={() => item.path && navigate(item.path)}
-                    sx={{
-                        ...cardBaseSx,
-                        background: item.gradient,
-                        cursor: item.path ? "pointer" : "default",
-                    }}
                 >
-                    {/* Decorative circles in background */}
-                    <Box
+                    <Card
+                        onClick={() => item.path && navigate(item.path)}
                         sx={{
-                            position: "absolute",
-                            top: -20,
-                            right: -20,
-                            width: 80,
-                            height: 80,
-                            borderRadius: "50%",
-                            background: "rgba(255, 255, 255, 0.1)",
-                            zIndex: 0,
+                            ...cardBaseSx,
+                            background: item.gradient,
+                            cursor: item.path ? "pointer" : "default",
                         }}
-                    />
-                    <Box
-                        sx={{
-                            position: "absolute",
-                            bottom: -30,
-                            left: -30,
-                            width: 100,
-                            height: 100,
-                            borderRadius: "50%",
-                            background: "rgba(255, 255, 255, 0.05)",
-                            zIndex: 0,
-                        }}
-                    />
+                    >
 
-                    <Box sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "flex-start",
-                        position: "relative",
-                        zIndex: 1,
-                    }}>
-                        <Box sx={{ flex: 1 }}>
-                            <Typography
-                                variant="caption"
-                                sx={{
-                                    color: "rgba(255, 255, 255, 0.9)",
-                                    fontWeight: 500,
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 0.5,
-                                    mb: 0.5,
-                                    fontSize: "0.8rem",
-                                }}
-                            >
-                                {item.label}
-                            </Typography>
+                        {/* Decorative circles in background */}
+                        <Box
+                            sx={{
+                                position: "absolute",
+                                top: -20,
+                                right: -20,
+                                width: 80,
+                                height: 80,
+                                borderRadius: "50%",
+                                background: "rgba(255, 255, 255, 0.1)",
+                                zIndex: 0,
+                            }}
+                        />
+                        <Box
+                            sx={{
+                                position: "absolute",
+                                bottom: -30,
+                                left: -30,
+                                width: 100,
+                                height: 100,
+                                borderRadius: "50%",
+                                background: "rgba(255, 255, 255, 0.05)",
+                                zIndex: 0,
+                            }}
+                        />
 
-                            <Typography
-                                variant="h5"
-                                fontWeight={700}
-                                sx={{
-                                    background: "white",
-                                    WebkitBackgroundClip: "text",
-                                    WebkitTextFillColor: "transparent",
-                                    mb: 0.5,
-                                    fontSize: { xs: "1.5rem", sm: "1.75rem" },
-                                }}
-                            >
-                                {typeof item.value === "number" ? item.value.toLocaleString() : item.value}
-                            </Typography>
-
-                            {/* Description */}
-                            {item.description && (
+                        <Box sx={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "flex-start",
+                            position: "relative",
+                            zIndex: 1,
+                        }}>
+                            <Box sx={{ flex: 1 }}>
                                 <Typography
                                     variant="caption"
                                     sx={{
-                                        color: "rgba(255, 255, 255, 0.8)",
-                                        fontSize: "0.7rem",
-                                        display: "block",
+                                        color: "white",
+                                        fontWeight: 500,
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 0.5,
+                                        mb: 0.5,
+                                        fontSize: "1rem",
                                     }}
                                 >
-                                    {item.description}
+                                    {item.label}
                                 </Typography>
-                            )}
-                        </Box>
 
-                        {/* Optional Icon - if not provided, show decorative element */}
-                        {item.icon ? (
-                            <Box
-                                sx={{
-                                    width: 50,
-                                    height: 50,
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                }}
-                            >
-                                <Box
-                                    component="img"
-                                    src={item.icon}
-                                    alt={item.label}
-                                    sx={{ width: 40, height: 40, filter: "brightness(0) invert(1)" }}
-                                />
+                                <Typography
+                                    variant="h5"
+                                    fontWeight={800}
+                                    sx={{
+                                        background: "white",
+                                        WebkitBackgroundClip: "text",
+                                        WebkitTextFillColor: "transparent",
+                                        mb: 0.5,
+                                        fontSize: { xs: "1.5rem", sm: "1.75rem" },
+                                    }}
+                                >
+                                    {typeof item.value === "number" ? item.value.toLocaleString() : item.value}
+                                </Typography>
+                                {item.description && (
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            color: "white",
+                                            fontSize: "0.9rem",
+                                            display: "block",
+                                        }}
+                                    >
+                                        {item.description}
+                                    </Typography>
+                                )}
                             </Box>
-                        ) : (
                             <Box
                                 sx={{
                                     width: 40,
@@ -185,8 +165,8 @@ const LiveMonitoringCount = ({ data, loading }: DashboardStatsProps) => {
                                     }}
                                 />
                             </Box>
-                        )}
-                    </Box>
+                        </Box>
+                    </Card>
                 </Grid>
             ))}
         </Grid>

@@ -30,6 +30,15 @@ import { CameraTableRowProps } from "../type/dashboard";
 import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
 
 
+const cardSx = {
+  p: 2,
+  borderRadius: '5px',
+  height: "100%",
+  display: "flex",
+  flexDirection: "column",
+  background: "#ffffff",
+  boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
+};
 
 
 const CameraListTable: React.FC<CameraTableRowProps> = ({
@@ -49,7 +58,7 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
   return (
     <>
 
-      <Card sx={{ p: 2, borderRadius: 0, height: "100%", display: "flex", flexDirection: "column", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
+      <Card sx={cardSx}>
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
           <Typography variant="h6" fontWeight={600}>
             Camera List
@@ -132,7 +141,7 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
                             color: "#fff",
                             fontWeight: 500,
                             "& .MuiChip-icon": { color: "#fff" },
-                             textTransform: "capitalize", 
+                            textTransform: "capitalize",
                           }}
                         />
                       </TableCell>

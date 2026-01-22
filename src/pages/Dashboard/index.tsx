@@ -77,28 +77,28 @@ const mapvehicleTypeCount = (
         return {
           name: "Two Wheeler",
           value: item.count,
-          color: "#ff4081",
+          color: "#1976d2",
         };
 
       case "Three Wheeler":
         return {
           name: "Three Wheeler",
           value: item.count,
-          color: "#0077ff",
+          color: "#2e7d32",
         };
 
       case "Four Wheeler":
         return {
           name: "Four Wheeler",
           value: item.count,
-          color: "#2e7d32",
+          color: "#ed6c02",
         };
 
       case "Heavy Vehicle":
         return {
           name: "Heavy Vehicle",
           value: item.count,
-          color: "#f57c00",
+          color: "#d32f2f",
         };
 
       default:
@@ -328,7 +328,7 @@ const DashboardPage = () => {
             </Box>
 
             {/* Main Content Grid */}
-            <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }} >
+            <Grid container spacing={2} alignItems="stretch" sx={{ mb: 2 }} >
               <Grid size={{ xs: 12, lg: 6 }}>
                 <VehicleDetectionsCard
                   data={vehicleDetection}

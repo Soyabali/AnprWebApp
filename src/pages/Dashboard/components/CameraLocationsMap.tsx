@@ -28,6 +28,18 @@ L.Icon.Default.mergeOptions({
 });
 
 
+const cardSx = {
+  p: 2,
+  borderRadius: '5px',
+  height: "100%",
+  display: "flex",
+  flexDirection: "column",
+  background: "#ffffff",
+  boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
+};
+
+
+
 /* ------------------ Leaflet tile styles ------------------ */
 const TILE_STYLES = {
     roadmap: {
@@ -193,10 +205,9 @@ const CameraLocationsMap: React.FC<CameraMapProps> = ({
 
 
     return (
-        <Card sx={{ p: 2, borderRadius: 0, height: "100%", display: "flex", flexDirection: "column", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
+        <Card sx={cardSx}>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
                 <Typography variant="h6" fontWeight={600}>
-                    {/* <LocationOn sx={{ mr: 1.5, verticalAlign: "middle", color: "#0077ff" }} /> */}
                     Camera Locations
                 </Typography>
             </Box>
@@ -205,19 +216,19 @@ const CameraLocationsMap: React.FC<CameraMapProps> = ({
             <Stack direction="row" spacing={2} sx={{ mb: 2, flexWrap: 'wrap', gap: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#2e7d32', mr: 1 }} />
-                    <Typography variant="caption" fontSize="1rem" fontWeight="600">Online ({statusCount.online})</Typography>
+                    <Typography variant="caption" fontSize="0.9rem" fontWeight="600">Online ({statusCount.online})</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#d32f2f', mr: 1 }} />
-                    <Typography variant="caption" fontSize="1rem" fontWeight="600">Offline ({statusCount.offline})</Typography>
+                    <Typography variant="caption" fontSize="0.9rem" fontWeight="600">Offline ({statusCount.offline})</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#ed6c02', mr: 1 }} />
-                    <Typography variant="caption" fontSize="1rem" fontWeight="600">Warning ({statusCount.warning})</Typography>
+                    <Typography variant="caption" fontSize="0.9rem" fontWeight="600">Warning ({statusCount.warning})</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#9c27b0', mr: 1 }} />
-                    <Typography variant="caption" fontSize="1rem" fontWeight="600">Maintenance ({statusCount.maintenance})</Typography>
+                    <Typography variant="caption" fontSize="0.9rem" fontWeight="600">Maintenance ({statusCount.maintenance})</Typography>
                 </Box>
             </Stack>
 

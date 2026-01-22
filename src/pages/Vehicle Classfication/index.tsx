@@ -123,7 +123,7 @@ const VehicleClassficationPage = () => {
         {
           page: p.page + 1,
           page_size: p.rowsPerPage,
-          location_name: p.appliedFilters.locationFilter,
+          location_id: p.appliedFilters.locationFilter,
           site_name: p.appliedFilters.siteFilter,
           camera_id: p.appliedFilters.cameraFilter,
           vehicle_type: p.appliedFilters.vehicleTypeFilter,

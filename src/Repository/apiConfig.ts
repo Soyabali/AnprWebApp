@@ -128,7 +128,7 @@ const endPoints = {
         params: {
             page?: number;
             page_size?: number;
-            location_name?: string;
+            location_id?: string;
             site_name?: string;
             camera_id?: string;
         }
@@ -146,7 +146,7 @@ const endPoints = {
         params: {
             page?: number;
             page_size?: number;
-            location_name?: string;
+            location_id?: string;
             site_name?: string;
             camera_id?: string;
             vehicle_type?: string;
@@ -169,7 +169,7 @@ const endPoints = {
             to_date?: number;
             registration_number?: string;
             vehicle_type?: string;
-            location_name?: string;
+            location_id?: string;
             site_name?: string;
             camera_id?: string;
         }
