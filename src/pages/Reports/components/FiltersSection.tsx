@@ -29,7 +29,7 @@ import { FiltersSectionProps } from '../Types/types';
 import { VEHICLE_TYPES } from '../constants/constants';
 import ExportSection from '../components/ExportSection';
 import { locationdata, locationResponse, SiteLocationdata, SiteResponse, } from '../../System Settings/Location & Site Management/types/locationType';
-import { Camera } from '../../System Settings/Camera Management/types/camera';
+import { Camera, CameraListApiResponse } from '../../System Settings/Camera Management/types/camera';
 import { getApi } from '../../../Repository/Api';
 import endPoints from '../../../Repository/apiConfig';
 
@@ -74,11 +74,12 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
         });
     }, []);
 
-    const FetchSites = useCallback(async () => {
+    const FetchSites = useCallback(async (locationId?: string) => {
         await getApi<SiteResponse>(endPoints.getallSitesData(
             {
                 page: 1,
                 page_size: 100,
+                ...(locationId && { location_id: locationId }),
             }
         ), {
             setLoading: setSiteLoading,
@@ -92,15 +93,13 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
         });
     }, []);
 
-    const FetchCameras = useCallback(async () => {
-        await getApi<{
-            data: Camera[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallCameraData(
+    const FetchCameras = useCallback(async (siteId?: string, locationId?: string) => {
+        await getApi<CameraListApiResponse>(endPoints.getallCameraData(
             {
                 page: 1,
                 page_size: 100,
+                ...(siteId && { site_id: siteId }),
+                ...(locationId && { location_id: locationId }),
             }
         ), {
             setLoading: setCameraLoading,
@@ -114,12 +113,34 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
         });
     }, []);
 
+    useEffect(() => {
+        if (filters.locationFilter === "all") {
+            FetchSites();
+        } else {
+            FetchSites(filters.locationFilter);
+        }
+        onFilterChange("siteFilter", "all");
+        // onFilterChange("cameraFilter", "all");
+    }, [filters.locationFilter, FetchSites]);
+
+
+
+    useEffect(() => {
+        if (filters.siteFilter === "all" && filters.locationFilter === "all") {
+            FetchCameras();
+        } else {
+            FetchCameras(filters.siteFilter, filters.locationFilter);
+        }
+        onFilterChange("cameraFilter", "all");
+    }, [filters.siteFilter, filters.locationFilter, FetchCameras]);
+
 
     useEffect(() => {
         FetchLocations();
-        FetchSites();
-        FetchCameras();
+        FetchSites();     // all sites initially
+        FetchCameras();   // all cameras initially
     }, [FetchLocations, FetchSites, FetchCameras]);
+
 
 
     const isAnyFilterSelected = () => {
@@ -274,13 +295,17 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                                 <MenuItem value="" disabled>
                                     Loading locations...
                                 </MenuItem>
+                            ) : locationData.length === 0 ? (
+                                <MenuItem value="all">
+                                    No Location found
+                                </MenuItem>
                             ) : (
-                                <MenuItem value="all" disabled>
+                                <MenuItem value="all">
                                     All Locations
                                 </MenuItem>
                             )}
                             {locationData.map((loc, index) => (
-                                <MenuItem key={index} value={loc.name}>
+                                <MenuItem key={index} value={loc.id}>
                                     {loc.name}
                                 </MenuItem>
                             ))}
@@ -307,13 +332,17 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                                 <MenuItem value="" disabled>
                                     Loading sites...
                                 </MenuItem>
+                            ) : siteData.length === 0 ? (
+                                <MenuItem value="all">
+                                    No Site found
+                                </MenuItem>
                             ) : (
                                 <MenuItem value="all" disabled>
                                     All Sites
                                 </MenuItem>
                             )}
                             {siteData.map(site => (
-                                <MenuItem key={site?.site?.site_id} value={site?.site?.site_name}>{site?.site?.site_name}</MenuItem>
+                                <MenuItem key={site?.site?.site_id} value={site?.site?.site_id}>{site?.site?.site_name}</MenuItem>
                             ))}
                         </Select>
                     </FormControl>
@@ -338,6 +367,10 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                             {cameraloading ? (
                                 <MenuItem value="" disabled>
                                     Loading camers...
+                                </MenuItem>
+                            ) : cameraData.length === 0 ? (
+                                <MenuItem value="all">
+                                    No Camera found
                                 </MenuItem>
                             ) : (
                                 <MenuItem value="all" disabled>

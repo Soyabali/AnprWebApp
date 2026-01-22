@@ -71,7 +71,7 @@ const endPoints = {
             page?: number;
             page_size?: number;
             name?: string;
-            locationid?: string;
+            location_id?: string;
         }
     ): string => {
         const query = new URLSearchParams(

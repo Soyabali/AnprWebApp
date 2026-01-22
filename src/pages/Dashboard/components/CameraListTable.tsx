@@ -132,6 +132,7 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
                             color: "#fff",
                             fontWeight: 500,
                             "& .MuiChip-icon": { color: "#fff" },
+                             textTransform: "capitalize", 
                           }}
                         />
                       </TableCell>

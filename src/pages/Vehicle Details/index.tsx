@@ -301,9 +301,9 @@ const Vehicledetails = () => {
                                                 },
                                             }}
                                         >
-                                            {monitoringData.length > 0 ? (
+                                            {monitoringData?.length > 0 ? (
                                                 monitoringData
-                                                    .map((record, index) => (
+                                                    ?.map((record, index) => (
                                                         <VehicleDetailsRow
                                                             key={record.id}
                                                             record={record}

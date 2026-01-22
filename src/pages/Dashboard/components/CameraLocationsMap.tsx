@@ -72,7 +72,8 @@ const createCameraIcon = (status: string) => {
           color: white;
           font-size: 12px;
           font-weight: bold;
-        ">📷</div>
+        ">
+📷</div>
         <div style="
           position: absolute;
           bottom: -5px;
@@ -80,7 +81,7 @@ const createCameraIcon = (status: string) => {
           width: 12px;
           height: 12px;
           border-radius: 50%;
-          background: ${status === "Online" ? "#2e7d32" : status === "Warning" ? "#ed6c02" : status === "Maintenance" ? '#9c27b0' : "#d32f2f"};
+          background: ${status === "online" ? "#2e7d32" : status === "warning" ? "#ed6c02" : status === "maintenance" ? '#9c27b0' : "#d32f2f"};
           border: 2px solid white;
         "></div>
       </div>
@@ -137,9 +138,9 @@ const CameraLocationsMap: React.FC<CameraMapProps> = ({
 
     const getStatusIcon = (status: Camera["health_status"]) => {
         switch (status) {
-            case "online": return <Wifi sx={{ fontSize: 14 }} />;
-            case "offline": return <WifiOff sx={{ fontSize: 14 }} />;
-            default: return <Wifi sx={{ fontSize: 14 }} />;
+            case "online": return <Wifi sx={{ fontSize: 15 }} />;
+            case "offline": return <WifiOff sx={{ fontSize: 15 }} />;
+            default: return <Wifi sx={{ fontSize: 15, }} />;
         }
     };
 
@@ -204,19 +205,19 @@ const CameraLocationsMap: React.FC<CameraMapProps> = ({
             <Stack direction="row" spacing={2} sx={{ mb: 2, flexWrap: 'wrap', gap: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#2e7d32', mr: 1 }} />
-                    <Typography variant="caption">Online ({statusCount.online})</Typography>
+                    <Typography variant="caption" fontSize="1rem" fontWeight="600">Online ({statusCount.online})</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#d32f2f', mr: 1 }} />
-                    <Typography variant="caption">Offline ({statusCount.offline})</Typography>
+                    <Typography variant="caption" fontSize="1rem" fontWeight="600">Offline ({statusCount.offline})</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#ed6c02', mr: 1 }} />
-                    <Typography variant="caption">Warning ({statusCount.warning})</Typography>
+                    <Typography variant="caption" fontSize="1rem" fontWeight="600">Warning ({statusCount.warning})</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#9c27b0', mr: 1 }} />
-                    <Typography variant="caption">Maintenance ({statusCount.maintenance})</Typography>
+                    <Typography variant="caption" fontSize="1rem" fontWeight="600">Maintenance ({statusCount.maintenance})</Typography>
                 </Box>
             </Stack>
 
@@ -266,36 +267,37 @@ const CameraLocationsMap: React.FC<CameraMapProps> = ({
                             icon={icons[camera.health_status]}
                         >
                             <Popup>
-                                <Box sx={{ p: 1, minWidth: 200, }}>
+                                <Box sx={{ p: '1px', minWidth: 200, }}>
                                     <Box sx={{ display: 'flex', alignItems: 'center', mb: 1.5 }}>
                                         <Videocam sx={{ mr: 1, color: getStatusColor(camera.health_status) }} />
-                                        <Typography variant="subtitle1" fontWeight={600}>
+                                        <Typography variant="subtitle1" fontSize="1.1rem" fontWeight={600}>
                                             {camera.camera_id}
                                         </Typography>
                                     </Box>
 
                                     <Stack spacing={1}>
                                         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                            <Typography variant="caption" sx={{ minWidth: 80, color: '#666' }}>Camera ID:</Typography>
-                                            <Typography variant="caption" fontWeight={500}>{camera.camera_id}</Typography>
+                                            <Typography variant="caption" fontSize="1rem" fontWeight="600" sx={{ minWidth: 80, color: '#000' }}>Camera ID-:</Typography>
+                                            <Typography variant="caption" fontWeight={700} fontSize="1rem" sx={{ml: 1, color:"black"}}>{camera.camera_id}</Typography>
                                         </Box>
                                         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                            <Typography variant="caption" sx={{ minWidth: 80, color: '#666' }}>Location:</Typography>
-                                            <Typography variant="caption" fontWeight={500}>{camera.location.location_name}</Typography>
+                                            <Typography variant="caption" fontSize="1rem" fontWeight="600" sx={{ minWidth: 80, color: '#000' }}>Location-:</Typography>
+                                            <Typography variant="caption" fontWeight={700} fontSize="1rem" sx={{ml: 1, color:"black"}}>{camera.location.location_name}</Typography>
                                         </Box>
                                         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                            <Typography variant="caption" sx={{ minWidth: 80, color: '#666' }}>Site:</Typography>
-                                            <Typography variant="caption" fontWeight={500}>{camera.site.site_name}</Typography>
+                                            <Typography variant="caption" fontSize="1rem" fontWeight="600" sx={{ minWidth: 80, color: '#000' }}>Site-:</Typography>
+                                            <Typography variant="caption" fontWeight={700} fontSize="1rem" sx={{ml: 1, color:"black"}}>{camera.site.site_name}</Typography>
                                         </Box>
                                         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                            <Typography variant="caption" sx={{ minWidth: 80, color: '#666' }}>Status:</Typography>
+                                            <Typography variant="caption" fontSize="1rem" fontWeight="600" sx={{ minWidth: 80, color: '#000' }}>Status-:</Typography>
                                             <Chip
                                                 label={camera.health_status}
                                                 size="small"
                                                 icon={getStatusIcon(camera.health_status)}
                                                 sx={{
-                                                    height: 20,
-                                                    fontSize: '0.7rem',
+                                                    height: 30,
+
+                                                    fontSize: '1rem',
                                                     bgcolor: getStatusColor(camera.health_status) + '20',
                                                     color: getStatusColor(camera.health_status),
                                                     border: `1px solid ${getStatusColor(camera.health_status)}40`,

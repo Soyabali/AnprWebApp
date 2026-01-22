@@ -111,27 +111,27 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                                 label={item.file_type}
                                 size="small"
                                 variant="outlined"
-                                icon={getStatusIcon(item.status)}
+                                // icon={getStatusIcon(item?.status)}
                             />
                             <Chip
                                 label={item.status}
                                 size="small"
-                                color={STATUS_CONFIG[item.status].color as any}
+                                // color={STATUS_CONFIG[item?.status].color as any}
                                 variant="outlined"
                             />
-                            {item.file_size && (
+                            {item?.file_size && (
                                 <Typography variant="caption" color="text.secondary">
-                                    {item.file_size}
+                                    {item?.file_size}
                                 </Typography>
                             )}
                         </Box>
                         <Typography variant="caption" color="text.secondary" display="block">
-                            {formatDate(item.created_at)}
+                            {formatDate(item?.downloaded_at)}
                         </Typography>
                         <Typography variant="caption" color="text.secondary" display="block">
                             {item.record_count} records
                         </Typography>
-                        {item.status === 'processing' !== undefined && (
+                        {item?.status === 'processing' !== undefined && (
                             <Box sx={{ mt: 1 }}>
                                 <LinearProgress
                                     variant="determinate"
@@ -147,7 +147,7 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                 </TableCell>
                 <TableCell align="right">
                     <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                        {item.status === 'completed' && (
+                        {item?.status === 'completed' && (
                             <Tooltip title="Download">
                                 <IconButton
                                     size="small"

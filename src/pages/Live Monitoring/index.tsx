@@ -7,7 +7,7 @@ import LiveMonitoringCount from "./components/LiveMonitoringCount";
 import LiveMonitoringCamera from "./components/LiveMonitoringCamera";
 import LiveMonitoringTable from "./components/LiveMonitoringTable";
 import { useEffect, useState } from 'react';
-import { DetectionRecord, LiveMonitorFilterState, LiveMonitoringApiResponse, PaginationMeta } from './Types/livemontoringtype';
+import { DetectionRecord, LiveMonitorFilterState, LiveMonitoringApiResponse, counts } from './Types/livemontoringtype';
 import { getApi } from '../../Repository/Api';
 import endPoints from '../../Repository/apiConfig';
 import { INITIAL_FILTER_STATE } from './constants/livemonitoring';
@@ -16,36 +16,36 @@ import { useRef } from "react";
 import { StatCardItem } from '../Dashboard/type/dashboard';
 
 const mapCountSummaryToStats = (
-    summary: PaginationMeta
+    summary: counts
 ): StatCardItem[] => {
     return [
         {
             label: "Today",
-            value: summary.total,
+            value: summary.today,
             gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
             description: "Detections today",
         },
         {
             label: "This Week",
-            value: summary.total,
+            value: summary.week,
             gradient: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
             description: "Weekly total",
         },
         {
             label: "This Month",
-            value: summary.total,
+            value: summary.month,
             gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
             description: "Monthly total",
         },
         {
             label: "This Year",
-            value: summary.total,
+            value: summary.year,
             gradient: "linear-gradient(135deg, #ff4081 0%, #ff6b6b 100%)",
             description: "Yearly total",
         },
         {
             label: "Total Records",
-            value: summary.total,
+            value: summary.year,
             gradient: "linear-gradient(135deg, #009688 0%, #4db6ac 100%)",
             description: "Total vehicle records captured",
         },
@@ -142,7 +142,7 @@ const LiveMonitoringPage = () => {
                         });
 
                         setTotal(res.data.live_detections.meta.total);
-                        setStats(mapCountSummaryToStats(res.data.live_detections.meta));
+                        setStats(mapCountSummaryToStats(res.counts));
                         isFirstLoad.current = false;
                     },
                 ],

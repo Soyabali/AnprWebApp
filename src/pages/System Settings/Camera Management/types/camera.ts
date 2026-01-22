@@ -65,20 +65,11 @@ export interface CameraStatistics {
 
 export interface CameraFormData {
     camera_id: string;
-    site_id: string | null;
+    site_id: string | null
     location_id: string | null;
-    ip_address: string;
-    port: number | null;
-    protocol: string;
-    username: string;
-    password: string;
-    channel: number | null,
-    subtype: number | null,
     stream_url: string;
     latitude: number | null;
     longitude: number | null;
-    fps: number | null;
-    model: string;
     health_status: "online" | "offline" | "warning" | "maintenance";
 }
 

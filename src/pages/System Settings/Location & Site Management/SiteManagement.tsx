@@ -52,7 +52,7 @@ const SiteManagement = () => {
                 page: page + 1,
                 page_size: rowsPerPage,
                 name: appliedFilters.searchTerm,
-                locationid: appliedFilters.locationidFilter,
+                location_id: appliedFilters.locationidFilter,
             }
         ), {
             setLoading,

@@ -53,9 +53,9 @@ const Navbar = ({ onSidebarToggle }: NavbarProps) => {
       elevation={0}
       sx={{
         height: 60,
-        background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
-        borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
-        backdropFilter: "blur(10px)",
+        background: "#fff",
+        // borderBottom: "2px solid rgba(21, 83, 216, 0.1)",
+        boxShadow:'rgba(0, 0, 0, 0.24) 0px 3px 8px'
       }}
     >
       <Toolbar sx={{ display: "flex", justifyContent: "space-between", px: 3 }}>
@@ -79,8 +79,8 @@ const Navbar = ({ onSidebarToggle }: NavbarProps) => {
             src={synergyLogo}
             alt="Synergy Logo"
             sx={{
-              height: 35,
-              filter: "brightness(0) invert(1)",
+              height: 40,
+              width: "200px",
             }}
           />
         </Box>
@@ -139,8 +139,8 @@ const Navbar = ({ onSidebarToggle }: NavbarProps) => {
                 }}
               >
                 <Box>
-                  <Typography variant="subtitle2" fontWeight={600} sx={{fontSize:"1rem"}} color="text.primary">
-                     Name:  {user?.username.toUpperCase()}
+                  <Typography variant="subtitle2" fontWeight={600} sx={{ fontSize: "1rem" }} color="text.primary">
+                    Name:  {user?.username.toUpperCase()}
                   </Typography>
                   <Typography
                     variant="body2"
@@ -150,10 +150,10 @@ const Navbar = ({ onSidebarToggle }: NavbarProps) => {
                       gap: 1,
                       mt: 1,
                       fontWeight: 600,
-                      fontSize:'1rem'
+                      fontSize: '1rem'
                     }}
                   >
-                    Role: 
+                    Role:
                     <SecurityIcon fontSize="small" color="primary" />
                     {user?.role.name.toUpperCase()}
                   </Typography>

@@ -107,7 +107,7 @@ const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
           alignItems: "center",
           justifyContent: collapsed ? "center" : "space-between",
           borderBottom: "1px solid rgba(0, 119, 255, 0.1)",
-          background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
+          // background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
         }}
       >
         {!collapsed && (

@@ -32,35 +32,35 @@ const mapCountSummaryToStats = (
     {
       label: "Plates Captured",
       value: summary.platecapured,
-      gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+      gradient: "#1976d2",
       description: "Total captured plates",
       path: "/live-monitoring",
     },
     {
       label: "Vehicle Classification",
       value: summary.vehicleclassified,
-      gradient: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
+      gradient: "#2e7d32",
       description: "Total captured vehicle classified",
       path: "/vehicle-classification",
     },
     {
       label: "Reports",
       value: summary.totalreports,
-      gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
+      gradient: "#ed6c02",
       description: "Total generated reports",
       path: "/reports",
     },
     {
-      label: "Hotlist vehicles",
+      label: "Hotlist Vehicles",
       value: summary.totalhotlistvehicle,
-      gradient: "linear-gradient(135deg, #ff4081 0%, #ff6b6b 100%)",
+      gradient: "#d32f2f",
       description: "Total hotlist vehicles",
       path: "/system-settings/hotlist-management",
     },
     {
       label: "Users",
       value: summary.totaluser,
-      gradient: "linear-gradient(135deg, #009688 0%, #4db6ac 100%)",
+      gradient: "#455a64",
       description: "Total user accounts",
       path: "/system-settings/user-management",
     },
@@ -91,14 +91,14 @@ const mapvehicleTypeCount = (
         return {
           name: "Four Wheeler",
           value: item.count,
-          color: "#00ff88",
+          color: "#2e7d32",
         };
 
       case "Heavy Vehicle":
         return {
           name: "Heavy Vehicle",
           value: item.count,
-          color: "#ff9800",
+          color: "#f57c00",
         };
 
       default:
@@ -322,7 +322,7 @@ const DashboardPage = () => {
           </>
         ) : (
           <>
-            {/* Header Section */}  
+            {/* Header Section */}
             <Box sx={{ mb: 2 }}>
               <LiveMonitoringCount data={stats} loading={dashbordloading} />
             </Box>

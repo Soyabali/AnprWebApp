@@ -34,8 +34,8 @@ const ReportsPage = () => {
     const buildReportPayload = (filters: FilterState): ReportFormData => {
         const appliedFilters: Filter = removeEmpty({
             vehicle_type: filters.vehicleTypeFilter,
-            site_id: filters.siteFilter,
-            location_id: filters.locationFilter,
+            location_name: filters.locationFilter,
+            site_name: filters.siteFilter,
             camera_id: filters.cameraFilter,
             from_date: filters.fromDateFilter,
             to_date: filters.toDateFilter,
@@ -168,11 +168,11 @@ const ReportsPage = () => {
                 {
                     setLoading: setDownloadLoading,
                     useAuth: true,
-                    errorMsg: "Failed to Fetch download history!",
+                    // errorMsg: "Failed to Fetch download history!",
                     additionalFunctions: [
                         (res) => {
-                            setDownloadHistory(res.data.records);
-                            setTotal(res.data.meta.total);
+                            setDownloadHistory(res.history);
+                            setTotal(res.total);
                         },
                     ],
                 });

@@ -50,7 +50,7 @@ import {
 } from "@mui/icons-material";
 
 import { useTheme, useMediaQuery } from "@mui/material";
-import { AddEditCameraModalProps, Camera, CameraFiltersModalProps, CameraFilterState, CameraFormData } from "../../pages/System Settings/Camera Management/types/camera";
+import { AddEditCameraModalProps, Camera, CameraFiltersModalProps, CameraFilterState, CameraFormData, CameraListApiResponse } from "../../pages/System Settings/Camera Management/types/camera";
 import { DeleteConfirmationModalProps, VEHICLE_TYPES } from "./constants/modal";
 import { Delete, Warning, } from '@mui/icons-material';
 import { formatDateTime, getStatusColor } from "../../utils/utils";
@@ -553,16 +553,7 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
         camera_id: camera?.camera_id ?? '',
         site_id: camera?.site.site_id ?? '',
         location_id: camera?.location.location_id ?? '',
-        ip_address: camera?.ip_address ?? "",
-        port: camera?.port ?? null,
-        channel: camera?.channel ?? null,
-        subtype: camera?.subtype ?? null,
-        protocol: camera?.protocol ?? "RTSP",
-        username: camera?.username ?? "",
-        password: "",
         stream_url: camera?.stream_url ?? "",
-        fps: camera?.fps ?? null,
-        model: camera?.model ?? "",
         health_status: camera?.health_status ?? "online",
         latitude: camera?.latitude ?? null,
         longitude: camera?.longitude ?? null,
@@ -573,6 +564,50 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
     const [locationloading, setLocationLoading] = useState(false);
     const [siteloading, setSiteLoading] = useState(false);
     const [hasFetchedLocations, setHasFetchedLocations] = useState(false);
+
+
+    const resetForm = () => {
+        setFormData({
+            camera_id: '',
+            site_id: '',
+            location_id: '',
+            stream_url: "",
+            health_status: "online",
+            latitude: null,
+            longitude: null,
+        });
+    };
+
+    useEffect(() => {
+        if (open && camera) {
+            setFormData({
+                camera_id: camera.camera_id ?? '',
+                location_id: camera.location?.location_id ?? '',
+                site_id: camera.site?.site_id ?? '',
+                stream_url: camera.stream_url ?? "",
+                health_status: camera.health_status ?? "online",
+                latitude: camera.latitude ?? null,
+                longitude: camera.longitude ?? null,
+            });
+        } else if (!open) {
+            setHasFetchedLocations(false);
+            setLocationData([]);
+            setSiteData([]);
+            resetForm();
+        }
+    }, [open, camera]);
+
+    useEffect(() => {
+        if (!formData.location_id) {
+            setSiteData([]);
+            setFormData(prev => ({ ...prev, site_id: '' }));
+            return;
+        }
+
+        FetchSites();
+    }, [formData.location_id]);
+
+
 
     const FetchLocations = async () => {
         await getApi<locationResponse>(endPoints.getallLocationsData(
@@ -597,6 +632,7 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
             {
                 page: 1,
                 page_size: 100,
+                location_id: formData.location_id ?? ''
             }
         ), {
             setLoading: setSiteLoading,
@@ -610,127 +646,12 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
         });
     };
 
-
-    // Fetch locations when modal opens
     useEffect(() => {
         if (open && !hasFetchedLocations) {
             FetchLocations();
             setHasFetchedLocations(true);
         }
     }, [open, hasFetchedLocations]);
-
-    useEffect(() => {
-        if (open && camera) {
-            setFormData(prev => ({
-                ...prev,
-                camera_id: camera.camera_id ?? '',
-                location_id: camera.location?.location_id ?? '',
-                site_id: camera.site?.site_id ?? '',
-                ip_address: camera.ip_address ?? "",
-                port: camera.port ?? null,
-                channel: camera.channel ?? null,
-                subtype: camera.subtype ?? null,
-                protocol: camera.protocol ?? "RTSP",
-                username: camera.username ?? "",
-                password: "",
-                stream_url: camera.stream_url ?? "",
-                fps: camera.fps ?? null,
-                model: camera.model ?? "",
-                health_status: camera.health_status ?? "online",
-                latitude: camera?.latitude ?? null,
-                longitude: camera?.longitude ?? null,
-            }));
-
-            if (camera.location?.location_id) {
-                FetchSites();
-            } else {
-                setSiteData([]);
-            }
-        } else if (!open) {
-            setHasFetchedLocations(false);
-            setLocationData([]);
-            setSiteData([]);
-            resetForm()
-        }
-    }, [open, camera]);
-
-    useEffect(() => {
-        if (formData.location_id) {
-            FetchSites();
-        } else {
-            setSiteData([]);
-            setFormData(prev => ({ ...prev, site_id: null }));
-        }
-    }, [formData.location_id]);
-
-    const generateStreamUrl = (data: CameraFormData) => {
-        const {
-            username,
-            password,
-            ip_address,
-            port,
-            channel,
-            subtype,
-        } = data;
-
-        if (
-            !username ||
-            !password ||
-            !ip_address ||
-            !port ||
-            channel === null ||
-            subtype === null
-        ) {
-            return "";
-        }
-
-        return `rtsp://${username}:${password}@${ip_address}:${port}/cam/realmonitor?channel=${channel}&subtype=${subtype}`;
-    };
-
-    useEffect(() => {
-        if (isEdit && !formData.password) {
-            return;
-        }
-
-        const url = generateStreamUrl(formData);
-
-        setFormData(prev => ({
-            ...prev,
-            stream_url: url,
-        }));
-    }, [
-        isEdit,
-        formData.username,
-        formData.password,
-        formData.ip_address,
-        formData.port,
-        formData.channel,
-        formData.subtype,
-    ]);
-
-
-
-
-    const resetForm = () => {
-        setFormData({
-            camera_id: '',
-            site_id: '',
-            location_id: '',
-            ip_address: "",
-            port: null,
-            channel: null,
-            subtype: null,
-            protocol: "RTSP",
-            username: "",
-            password: "",
-            stream_url: "",
-            fps: null,
-            model: "",
-            health_status: "online",
-            latitude: null,
-            longitude: null,
-        });
-    };
 
 
     const handleChange = <K extends keyof CameraFormData>(
@@ -739,33 +660,17 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
     ) => {
         setFormData(prev => ({ ...prev, [field]: value }));
     };
+
+
     const validateForm = (data: CameraFormData): string | null => {
         if (data.site_id === null) return "Site is required";
         if (data.location_id === null) return "Location is required";
-        if (!data.ip_address.trim()) return "IP address is required";
-
-        if (data.port === null) return "Port is required";
-        if (data.channel === null) return "Channel is required";
-        if (data.subtype === null) return "Subtype is required";
-
-        if (!data.protocol) return "Protocol is required";
-        if (!data.username.trim()) return "Username is required";
-        if (!isEdit && !data.password.trim()) {
-            return "Password is required";
-        }
-
-        if (data.fps === null) return "FPS is required";
-        if (!data.model.trim()) return "Model is required";
-
         if (data.latitude === null || isNaN(data.latitude))
             return "Latitude is required";
-
         if (data.longitude === null || isNaN(data.longitude))
             return "Longitude is required";
-
         return null;
     };
-
 
     const handleSubmit = () => {
         const error = validateForm(formData);
@@ -774,26 +679,13 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
             showToast(error, "error");
             return;
         }
-
         const payload: CameraFormData | Partial<CameraFormData> = {
             site_id: formData.site_id,
-            ip_address: formData.ip_address,
-            port: formData.port,
-            protocol: formData.protocol,
-            username: formData.username,
-            channel: formData.channel,
-            subtype: formData.subtype,
-            fps: formData.fps,
-            model: formData.model,
+            stream_url: formData.stream_url,
             health_status: "online",
             latitude: formData.latitude,
             longitude: formData.longitude,
         };
-        // ✅ Only include password if user typed it
-        if (!isEdit || formData.password.trim()) {
-            payload.password = formData.password;
-        }
-
         onSave(payload);
         resetForm();
         setLocationData([]);
@@ -808,12 +700,7 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
         setSiteData([]);
     };
 
-
-
-
     const isFormValid = !validateForm(formData);
-
-
 
     return (
         <Dialog
@@ -997,188 +884,15 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
                             Network Configuration
                         </Typography>
                     </Grid>
-
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <TextField
-                            fullWidth
-                            label="Protocol"
-                            value={formData.protocol}
-                            size="small"
-                            sx={{ mb: 1 }}
-                            InputProps={{
-                                readOnly: true,
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                            helperText="Protocol is fixed to RTSP by default"
-                        />
-                    </Grid>
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <TextField
-                            fullWidth
-                            label="Username"
-                            value={formData.username}
-                            onChange={(e) => handleChange("username", e.target.value)}
-                            size="small"
-                            sx={{ mb: 1 }}
-                            InputProps={{
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                        />
-                    </Grid>
-
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <TextField
-                            fullWidth
-                            label="Password"
-                            type="password"
-                            value={formData.password}
-                            onChange={(e) => handleChange("password", e.target.value)}
-                            size="small"
-                            sx={{ mb: 1 }}
-                            InputProps={{
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                            helperText={isEdit ? "Leave blank to keep current password" : ""}
-                        />
-                    </Grid>
-
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <TextField
-                            fullWidth
-                            label="IP Address"
-                            value={formData.ip_address}
-                            onChange={(e) => handleChange("ip_address", e.target.value)}
-                            size="small"
-                            required
-                            sx={{ mb: 1 }}
-                            InputProps={{
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                        />
-                    </Grid>
-
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <TextField
-                            fullWidth
-                            label="Port"
-                            type="number"
-                            value={formData.port}
-                            onChange={(e) => handleChange("port", parseInt(e.target.value))}
-                            size="small"
-                            sx={{ mb: 1 }}
-                            InputProps={{
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                        />
-                    </Grid>
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <TextField
-                            fullWidth
-                            label="Channel"
-                            type="number"
-                            value={formData.channel}
-                            onChange={(e) => handleChange("channel", parseInt(e.target.value))}
-                            size="small"
-                            sx={{ mb: 1 }}
-                            InputProps={{
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                        />
-                    </Grid>
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <TextField
-                            fullWidth
-                            label="Subtype"
-                            type="number"
-                            value={formData.subtype}
-                            onChange={(e) => handleChange("subtype", parseInt(e.target.value))}
-                            size="small"
-                            sx={{ mb: 1 }}
-                            InputProps={{
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                        />
-                    </Grid>
-
-
-                    <Grid size={{ xs: 12, md: 6 }}>
+                    <Grid size={{ xs: 12, md: 12 }}>
                         <TextField
                             fullWidth
                             label="Stream URL"
                             value={formData.stream_url}
+                            onChange={(e) => handleChange("stream_url", e.target.value)}
                             size="small"
                             sx={{ mb: 1 }}
                             placeholder="rtsp://192.168.1.100:554/stream"
-                            InputProps={{
-                                readOnly: true,
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                            helperText={
-                                isEdit
-                                    ? "Stream URL shown from existing configuration. Enter password to regenerate."
-                                    : "Stream URL is auto-generated"
-                            }
-                        />
-                    </Grid>
-
-                    {/* Camera Specifications */}
-                    <Grid size={{ xs: 12 }}>
-                        <Divider sx={{ my: 2 }} />
-                        <Typography variant="subtitle1" fontWeight={600} color="#0077ff" gutterBottom>
-                            <CameraAlt sx={{ mr: 1, verticalAlign: 'middle' }} />
-                            Camera Specifications
-                        </Typography>
-                    </Grid>
-
-
-                    <Grid size={{ xs: 12, md: 6 }} sx={{ mb: 2 }}>
-                        <TextField
-                            fullWidth
-                            label="FPS (Frames Per Second)"
-                            type="number"
-                            value={formData.fps}
-                            onChange={(e) => handleChange("fps", parseInt(e.target.value))}
-                            size="small"
-                            InputProps={{
-                                sx: {
-                                    height: 45,
-                                    borderRadius: '5px',
-                                },
-                            }}
-                        />
-                    </Grid>
-
-                    <Grid size={{ xs: 12, md: 6 }}>
-                        <TextField
-                            fullWidth
-                            label="Model"
-                            value={formData.model}
-                            onChange={(e) => handleChange("model", e.target.value)}
-                            size="small"
                             InputProps={{
                                 sx: {
                                     height: 45,
@@ -2923,9 +2637,26 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
     const hasFetchedRef = useRef(false);
 
 
-    const handleFilterChange = (key: keyof LiveMonitorFilterState, value: string) => {
-        setFilters(prev => ({ ...prev, [key]: value }));
+    const handleFilterChange = (
+        key: keyof LiveMonitorFilterState,
+        value: string
+    ) => {
+        setFilters(prev => {
+            const updated = { ...prev, [key]: value };
+
+            if (key === "locationFilter") {
+                updated.siteFilter = "all";
+                updated.cameraFilter = "all";
+            }
+
+            if (key === "siteFilter") {
+                updated.cameraFilter = "all";
+            }
+
+            return updated;
+        });
     };
+
 
     const handleReset = () => {
         setFilters({
@@ -2967,11 +2698,12 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
         });
     }, []);
 
-    const FetchSites = useCallback(async () => {
+    const FetchSites = useCallback(async (locationId?: string) => {
         await getApi<SiteResponse>(endPoints.getallSitesData(
             {
                 page: 1,
                 page_size: 100,
+                ...(locationId && { location_id: locationId }),
             }
         ), {
             setLoading,
@@ -2985,15 +2717,13 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
         });
     }, []);
 
-    const FetchCameras = useCallback(async () => {
-        await getApi<{
-            data: Camera[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallCameraData(
+    const FetchCameras = useCallback(async (siteId?: string, locationId?: string) => {
+        await getApi<CameraListApiResponse>(endPoints.getallCameraData(
             {
                 page: 1,
                 page_size: 100,
+                ...(siteId && { site_id: siteId }),
+                ...(locationId && { location_id: locationId }),
             }
         ), {
             setLoading,
@@ -3009,6 +2739,24 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
 
 
     useEffect(() => {
+        if (filters.locationFilter === "all") {
+            FetchSites();
+        } else {
+            FetchSites(filters.locationFilter);
+        }
+    }, [filters.locationFilter, FetchSites]);
+
+
+    useEffect(() => {
+        if (filters.siteFilter === "all" && filters.locationFilter === "all") {
+            FetchCameras();
+        } else {
+            FetchCameras(filters.siteFilter, filters.locationFilter);
+        }
+    }, [filters.siteFilter, filters.locationFilter, FetchCameras]);
+
+
+    useEffect(() => {
         if (!open || hasFetchedRef.current) return;
 
         FetchLocations();
@@ -3017,6 +2765,7 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
 
         hasFetchedRef.current = true;
     }, [open, FetchLocations, FetchSites, FetchCameras]);
+
 
 
 
@@ -3088,13 +2837,17 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
                                         <MenuItem value="" disabled>
                                             Loading locations...
                                         </MenuItem>
+                                    ) : locationData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Location found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Locations
                                         </MenuItem>
                                     )}
                                     {locationData.map((loc, index) => (
-                                        <MenuItem key={index} value={loc.name}>
+                                        <MenuItem key={index} value={loc.id}>
                                             {loc.name}
                                         </MenuItem>
                                     ))}
@@ -3121,13 +2874,17 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
                                         <MenuItem value="" disabled>
                                             Loading sites...
                                         </MenuItem>
+                                    ) : siteData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Site found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Sites
                                         </MenuItem>
                                     )}
                                     {siteData.map(site => (
-                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_name}>{site?.site?.site_name}</MenuItem>
+                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_id}>{site?.site?.site_name}</MenuItem>
                                     ))}
                                 </Select>
                             </FormControl>
@@ -3153,8 +2910,12 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
                                         <MenuItem value="" disabled>
                                             Loading camers...
                                         </MenuItem>
+                                    ) : cameraData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Camera found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Camera Id's
                                         </MenuItem>
                                     )}
@@ -3267,9 +3028,24 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
     const [loading, setLoading] = useState(false);
     const hasFetchedRef = useRef(false);
 
+    const handleFilterChange = (
+        key: keyof VehicleClassifiedFilterState,
+        value: string
+    ) => {
+        setFilters(prev => {
+            const updated = { ...prev, [key]: value };
 
-    const handleFilterChange = (key: keyof VehicleClassifiedFilterState, value: string) => {
-        setFilters(prev => ({ ...prev, [key]: value }));
+            if (key === "locationFilter") {
+                updated.siteFilter = "all";
+                updated.cameraFilter = "all";
+            }
+
+            if (key === "siteFilter") {
+                updated.cameraFilter = "all";
+            }
+
+            return updated;
+        });
     };
 
     const handleReset = () => {
@@ -3314,11 +3090,12 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
         });
     }, []);
 
-    const FetchSites = useCallback(async () => {
+    const FetchSites = useCallback(async (locationId?: string) => {
         await getApi<SiteResponse>(endPoints.getallSitesData(
             {
                 page: 1,
                 page_size: 100,
+                ...(locationId && { location_id: locationId }),
             }
         ), {
             setLoading,
@@ -3332,15 +3109,13 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
         });
     }, []);
 
-    const FetchCameras = useCallback(async () => {
-        await getApi<{
-            data: Camera[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallCameraData(
+    const FetchCameras = useCallback(async (siteId?: string, locationId?: string) => {
+        await getApi<CameraListApiResponse>(endPoints.getallCameraData(
             {
                 page: 1,
                 page_size: 100,
+                ...(siteId && { site_id: siteId }),
+                ...(locationId && { location_id: locationId }),
             }
         ), {
             setLoading,
@@ -3354,6 +3129,21 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
         });
     }, []);
 
+    useEffect(() => {
+        if (filters.locationFilter === "all") {
+            FetchSites();
+        } else {
+            FetchSites(filters.locationFilter);
+        }
+    }, [filters.locationFilter, FetchSites]);
+
+    useEffect(() => {
+        if (filters.siteFilter === "all" && filters.locationFilter === "all") {
+            FetchCameras();
+        } else {
+            FetchCameras(filters.siteFilter, filters.locationFilter);
+        }
+    }, [filters.siteFilter, filters.locationFilter, FetchCameras]);
 
     useEffect(() => {
         if (!open || hasFetchedRef.current) return;
@@ -3459,13 +3249,17 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
                                         <MenuItem value="" disabled>
                                             Loading locations...
                                         </MenuItem>
+                                    ) : locationData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Location found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Locations
                                         </MenuItem>
                                     )}
                                     {locationData.map((loc, index) => (
-                                        <MenuItem key={index} value={loc.name}>
+                                        <MenuItem key={index} value={loc.id}>
                                             {loc.name}
                                         </MenuItem>
                                     ))}
@@ -3492,13 +3286,17 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
                                         <MenuItem value="" disabled>
                                             Loading sites...
                                         </MenuItem>
+                                    ) : siteData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Site found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Sites
                                         </MenuItem>
                                     )}
                                     {siteData.map(site => (
-                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_name}>{site?.site?.site_name}</MenuItem>
+                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_id}>{site?.site?.site_name}</MenuItem>
                                     ))}
                                 </Select>
                             </FormControl>
@@ -3524,8 +3322,12 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
                                         <MenuItem value="" disabled>
                                             Loading camers...
                                         </MenuItem>
+                                    ) : cameraData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Camera found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Camera Id's
                                         </MenuItem>
                                     )}
@@ -3649,9 +3451,26 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
     const [loading, setLoading] = useState(false);
     const hasFetchedRef = useRef(false);
 
-    const handleFilterChange = (key: keyof QueryRecordFilterState, value: string) => {
-        setFilters(prev => ({ ...prev, [key]: value }));
+    const handleFilterChange = (
+        key: keyof QueryRecordFilterState,
+        value: string
+    ) => {
+        setFilters(prev => {
+            const updated = { ...prev, [key]: value };
+
+            if (key === "locationFilter") {
+                updated.siteFilter = "all";
+                updated.cameraFilter = "all";
+            }
+
+            if (key === "siteFilter") {
+                updated.cameraFilter = "all";
+            }
+
+            return updated;
+        });
     };
+
 
     const handleReset = () => {
         setFilters({
@@ -3701,11 +3520,12 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
         });
     }, []);
 
-    const FetchSites = useCallback(async () => {
+    const FetchSites = useCallback(async (locationId?: string) => {
         await getApi<SiteResponse>(endPoints.getallSitesData(
             {
                 page: 1,
                 page_size: 100,
+                ...(locationId && { location_id: locationId }),
             }
         ), {
             setLoading,
@@ -3719,15 +3539,13 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
         });
     }, []);
 
-    const FetchCameras = useCallback(async () => {
-        await getApi<{
-            data: Camera[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallCameraData(
+    const FetchCameras = useCallback(async (siteId?: string, locationId?: string) => {
+        await getApi<CameraListApiResponse>(endPoints.getallCameraData(
             {
                 page: 1,
                 page_size: 100,
+                ...(siteId && { site_id: siteId }),
+                ...(locationId && { location_id: locationId }),
             }
         ), {
             setLoading,
@@ -3740,6 +3558,23 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
             ],
         });
     }, []);
+
+    useEffect(() => {
+        if (filters.locationFilter === "all") {
+            FetchSites();
+        } else {
+            FetchSites(filters.locationFilter);
+        }
+    }, [filters.locationFilter, FetchSites]);
+
+
+    useEffect(() => {
+        if (filters.siteFilter === "all" && filters.locationFilter === "all") {
+            FetchCameras();
+        } else {
+            FetchCameras(filters.siteFilter, filters.locationFilter);
+        }
+    }, [filters.siteFilter, filters.locationFilter, FetchCameras]);
 
 
     useEffect(() => {
@@ -3906,13 +3741,17 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                                         <MenuItem value="" disabled>
                                             Loading locations...
                                         </MenuItem>
+                                    ) : locationData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Location found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Locations
                                         </MenuItem>
                                     )}
                                     {locationData.map((loc, index) => (
-                                        <MenuItem key={index} value={loc.name}>
+                                        <MenuItem key={index} value={loc.id}>
                                             {loc.name}
                                         </MenuItem>
                                     ))}
@@ -3938,13 +3777,17 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                                         <MenuItem value="" disabled>
                                             Loading sites...
                                         </MenuItem>
+                                    ) : siteData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Site found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Sites
                                         </MenuItem>
                                     )}
                                     {siteData.map(site => (
-                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_name}>{site?.site?.site_name}</MenuItem>
+                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_id}>{site?.site?.site_name}</MenuItem>
                                     ))}
                                 </Select>
                             </FormControl>
@@ -3970,8 +3813,12 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                                         <MenuItem value="" disabled>
                                             Loading camers...
                                         </MenuItem>
+                                    ) : cameraData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Camera found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Camera Id's
                                         </MenuItem>
                                     )}
@@ -4114,8 +3961,19 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
     const hasFetchedRef = useRef(false);
 
 
-    const handleFilterChange = (key: keyof CameraFilterState, value: string) => {
-        setFilters(prev => ({ ...prev, [key]: value }));
+    const handleFilterChange = (
+        key: keyof CameraFilterState,
+        value: string
+    ) => {
+        setFilters(prev => {
+            const updated = { ...prev, [key]: value };
+
+            if (key === "locationFilter") {
+                updated.siteFilter = "all";
+            }
+
+            return updated;
+        });
     };
 
     const handleReset = () => {
@@ -4160,11 +4018,12 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
         });
     }, []);
 
-    const FetchSites = useCallback(async () => {
+    const FetchSites = useCallback(async (locationId?: string) => {
         await getApi<SiteResponse>(endPoints.getallSitesData(
             {
                 page: 1,
                 page_size: 100,
+                ...(locationId && { location_id: locationId }),
             }
         ), {
             setLoading,
@@ -4177,6 +4036,14 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
             ],
         });
     }, []);
+
+    useEffect(() => {
+        if (filters.locationFilter === "all") {
+            FetchSites();
+        } else {
+            FetchSites(filters.locationFilter);
+        }
+    }, [filters.locationFilter, FetchSites]);
 
 
     useEffect(() => {
@@ -4306,8 +4173,12 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                                         <MenuItem value="" disabled>
                                             Loading locations...
                                         </MenuItem>
+                                    ) : locationData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Location found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Locations
                                         </MenuItem>
                                     )}
@@ -4339,8 +4210,12 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                                         <MenuItem value="" disabled>
                                             Loading sites...
                                         </MenuItem>
+                                    ) : siteData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Site found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Sites
                                         </MenuItem>
                                     )}
@@ -4460,8 +4335,24 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
     const [loading, setLoading] = useState(false);
     const hasFetchedRef = useRef(false);
 
-    const handleFilterChange = (key: keyof VehicleFilterState, value: string) => {
-        setFilters(prev => ({ ...prev, [key]: value }));
+    const handleFilterChange = (
+        key: keyof VehicleFilterState,
+        value: string
+    ) => {
+        setFilters(prev => {
+            const updated = { ...prev, [key]: value };
+
+            if (key === "locationFilter") {
+                updated.siteFilter = "all";
+                updated.cameraFilter = "all";
+            }
+
+            if (key === "siteFilter") {
+                updated.cameraFilter = "all";
+            }
+
+            return updated;
+        });
     };
 
 
@@ -4512,11 +4403,12 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
         });
     }, []);
 
-    const FetchSites = useCallback(async () => {
+    const FetchSites = useCallback(async (locationId?: string) => {
         await getApi<SiteResponse>(endPoints.getallSitesData(
             {
                 page: 1,
                 page_size: 100,
+                ...(locationId && { location_id: locationId }),
             }
         ), {
             setLoading,
@@ -4530,15 +4422,13 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
         });
     }, []);
 
-    const FetchCameras = useCallback(async () => {
-        await getApi<{
-            data: Camera[]; meta: {
-                total: number;
-            };
-        }>(endPoints.getallCameraData(
+    const FetchCameras = useCallback(async (siteId?: string, locationId?: string) => {
+        await getApi<CameraListApiResponse>(endPoints.getallCameraData(
             {
                 page: 1,
                 page_size: 100,
+                ...(siteId && { site_id: siteId }),
+                ...(locationId && { location_id: locationId }),
             }
         ), {
             setLoading,
@@ -4551,6 +4441,24 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
             ],
         });
     }, []);
+
+
+    useEffect(() => {
+        if (filters.locationFilter === "all") {
+            FetchSites();
+        } else {
+            FetchSites(filters.locationFilter);
+        }
+    }, [filters.locationFilter, FetchSites]);
+
+
+    useEffect(() => {
+        if (filters.siteFilter === "all" && filters.locationFilter === "all") {
+            FetchCameras();
+        } else {
+            FetchCameras(filters.siteFilter, filters.locationFilter);
+        }
+    }, [filters.siteFilter, filters.locationFilter, FetchCameras]);
 
 
     useEffect(() => {
@@ -4725,13 +4633,17 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                                         <MenuItem value="" disabled>
                                             Loading locations...
                                         </MenuItem>
+                                    ) : locationData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Location found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Locations
                                         </MenuItem>
                                     )}
                                     {locationData.map((loc, index) => (
-                                        <MenuItem key={index} value={loc.name}>
+                                        <MenuItem key={index} value={loc.id}>
                                             {loc.name}
                                         </MenuItem>
                                     ))}
@@ -4757,13 +4669,17 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                                         <MenuItem value="" disabled>
                                             Loading sites...
                                         </MenuItem>
+                                    ) : siteData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Site found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Sites
                                         </MenuItem>
                                     )}
                                     {siteData.map(site => (
-                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_name}>{site?.site?.site_name}</MenuItem>
+                                        <MenuItem key={site?.site?.site_id} value={site?.site?.site_id}>{site?.site?.site_name}</MenuItem>
                                     ))}
                                 </Select>
                             </FormControl>
@@ -4789,8 +4705,12 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                                         <MenuItem value="" disabled>
                                             Loading camers...
                                         </MenuItem>
+                                    ) : cameraData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Camera found
+                                        </MenuItem>
                                     ) : (
-                                        <MenuItem value="all" disabled>
+                                        <MenuItem value="all">
                                             All Camera Id's
                                         </MenuItem>
                                     )}
@@ -5744,6 +5664,10 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
                                         <MenuItem value="" disabled>
                                             Loading projects...
                                         </MenuItem>
+                                    ) : projectData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Project found
+                                        </MenuItem>
                                     ) : (
                                         <MenuItem value="all">All Projects</MenuItem>
                                     )}
@@ -5970,13 +5894,17 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
                                         <MenuItem value="" disabled>
                                             Loading locations...
                                         </MenuItem>
+                                    ) : locationData.length === 0 ? (
+                                        <MenuItem value="all">
+                                            No Location found
+                                        </MenuItem>
                                     ) : (
                                         <MenuItem value="all" disabled>
                                             All Locations
                                         </MenuItem>
                                     )}
                                     {locationData.map((loc, index) => (
-                                        <MenuItem key={index} value={loc.name}>
+                                        <MenuItem key={index} value={loc.id}>
                                             {loc.name}
                                         </MenuItem>
                                     ))}

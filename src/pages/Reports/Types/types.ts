@@ -84,7 +84,7 @@ export interface ReportHistoryRecord {
     status: "pending" | "processing" | "completed" | "failed";
     file_size: string;
     record_count: number;
-    created_at: number | null;
+    downloaded_at: number | null;
     download_url: string;
 }
 
@@ -96,10 +96,11 @@ export interface PaginationMeta {
 }
 
 export interface ReportHistoryResponse {
-    data: {
-        records: ReportHistoryRecord[];
-        meta: PaginationMeta;
-    };
+    history: ReportHistoryRecord[];
+    total: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
 }
 
 

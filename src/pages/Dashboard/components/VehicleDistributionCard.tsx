@@ -175,11 +175,10 @@ const VehicleDistributionCard = ({ vehicleCategory, loading }: VehicleDistributi
               justifyContent: "space-between",
               mb: 1.5,
               p: 1,
-              borderRadius: 2,
-              background: "rgba(0, 0, 0, 0.02)",
+              borderRadius: '5px',
+              background: "rgba(0, 119, 255, 0.05)",
               transition: "all 0.2s ease",
               "&:hover": {
-                background: "rgba(0, 119, 255, 0.05)",
                 transform: "translateX(4px)",
               },
             }}
@@ -195,13 +194,13 @@ const VehicleDistributionCard = ({ vehicleCategory, loading }: VehicleDistributi
                   boxShadow: `0 2px 4px ${item.color}40`,
                 }}
               />
-              <Typography variant="body2" fontWeight={500}>
+              <Typography variant="body2" fontSize="1rem" fontWeight={700}>
                 {item.name}
               </Typography>
             </Box>
 
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Typography variant="body2" fontWeight={600} color={item.color}>
+              <Typography variant="body2" fontSize="1rem" fontWeight={700} color={item.color}>
                 {item.value}
               </Typography>
               <Box

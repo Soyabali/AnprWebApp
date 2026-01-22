@@ -52,7 +52,7 @@ const VehicleDetailsRow: React.FC<VehicleDetailsRowProps> = ({
 
             <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
                 <Typography variant="body2" fontWeight={600} color="#1a237e">
-                    {record.registration_number}
+                    {record?.registration_number}
                 </Typography>
             </TableCell>
 
@@ -69,7 +69,7 @@ const VehicleDetailsRow: React.FC<VehicleDetailsRowProps> = ({
                 >
                     <Box
                         component="img"
-                        src={`http://192.168.5.101:8001/${record.license_plate_image}`}
+                        src={`http://192.168.5.101:8001/${record?.license_plate_image}`}
                         alt="License Plate"
                         sx={{
                             width: "100%",
@@ -86,27 +86,27 @@ const VehicleDetailsRow: React.FC<VehicleDetailsRowProps> = ({
                     <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
                         <CalendarToday sx={{ fontSize: 12, mr: 0.5, color: '#666' }} />
                         <Typography variant="body2" fontWeight={500}>
-                            {formatDate(record.captured_at)}
+                            {formatDate(record?.captured_at)}
                         </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <AccessTime sx={{ fontSize: 12, mr: 0.5, color: '#666' }} />
                         <Typography variant="body2" color="text.secondary">
-                            {formatTime(record.captured_at)}
+                            {formatTime(record?.captured_at)}
                         </Typography>
                     </Box>
                 </Box>
             </TableCell>
 
             <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
-                {record.camera.site.site_name}
+                {record?.camera?.site?.site_name}
             </TableCell>
 
             <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
                 <Box sx={{ display: '-flex', alignItems: 'center' }}>
                     <LocationOn sx={{ fontSize: 14, mr: 0.5, color: '#ff4444' }} />
                     <Typography variant="body2">
-                        {record.camera.location.location_name}
+                        {record?.camera?.location?.location_name}
                     </Typography>
                 </Box>
             </TableCell>

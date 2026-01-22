@@ -153,7 +153,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
       const vehicleColor =
         appliedFilters.vehicleTypeFilter === "two_wheeler" ? "#0077ff" :
           appliedFilters.vehicleTypeFilter === "three_wheeler" ? "#ff4081" :
-            appliedFilters.vehicleTypeFilter === "four_wheeler" ? "#00ff88" : "#ff9800";
+            appliedFilters.vehicleTypeFilter === "four_wheeler" ? "#2e7d32" : "#f57c00";
 
       return (
         <Box
@@ -261,12 +261,12 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
                   <stop offset="95%" stopColor="#ff4081" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="colorTruck" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#00ff88" stopOpacity={0.8} />
-                  <stop offset="95%" stopColor="#00ff88" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#2e7d32" stopOpacity={0.8} />
+                  <stop offset="95%" stopColor="#2e7d32" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="colorBus" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#ff9800" stopOpacity={0.8} />
-                  <stop offset="95%" stopColor="#ff9800" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#f57c00" stopOpacity={0.8} />
+                  <stop offset="95%" stopColor="#f57c00" stopOpacity={0} />
                 </linearGradient>
               </defs>
 
@@ -315,7 +315,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
                     type="monotone"
                     dataKey="Four Wheeler"
                     stackId="1"
-                    stroke="#00ff88"
+                    stroke="#2e7d32"
                     fill="url(#colorTruck)"
                     strokeWidth={1}
                   />
@@ -323,7 +323,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
                     type="monotone"
                     dataKey="Heavy Vehicle"
                     stackId="1"
-                    stroke="#ff9800"
+                    stroke="#f57c00"
                     fill="url(#colorBus)"
                     strokeWidth={1}
                   />
@@ -353,7 +353,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
                     <Area
                       type="monotone"
                       dataKey="Four Wheeler"
-                      stroke="#00ff88"
+                      stroke="#2e7d32"
                       fill="url(#colorTruck)"
                       strokeWidth={2}
                     />
@@ -362,7 +362,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
                     <Area
                       type="monotone"
                       dataKey="Heavy Vehicle"
-                      stroke="#ff9800"
+                      stroke="#f57c00"
                       fill="url(#colorBus)"
                       strokeWidth={2}
                     />
@@ -394,7 +394,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
             <Typography variant="caption" color="text.secondary">
               Peak Detection
             </Typography>
-            <Typography fontWeight={700} color="#0077ff">
+            <Typography  fontWeight={700} fontSize="1.2rem" color="#0077ff">
               {peakHour.hour} ({peakHour.value})
             </Typography>
           </Box>
@@ -414,7 +414,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
             <Typography variant="caption" color="text.secondary">
               Two Wheeler
             </Typography>
-            <Typography fontWeight={700} color="#0077ff">
+            <Typography variant="h5" fontWeight={700} color="#0077ff">
               {totals.Two.toLocaleString()}
             </Typography>
           </Box>
@@ -424,7 +424,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
             <Typography variant="caption" color="text.secondary">
               Three Wheeler
             </Typography>
-            <Typography fontWeight={700} color="#ff4081">
+            <Typography variant="h5" fontWeight={700} color="#ff4081">
               {totals.Three.toLocaleString()}
             </Typography>
           </Box>
@@ -434,7 +434,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
             <Typography variant="caption" color="text.secondary">
               Four Wheeler
             </Typography>
-            <Typography fontWeight={700} color="#00ff88">
+            <Typography variant="h5" fontWeight={800} color="#2e7d32">
               {totals.Four.toLocaleString()}
             </Typography>
           </Box>
@@ -444,7 +444,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
             <Typography variant="caption" color="text.secondary">
               Heavy Vehicle
             </Typography>
-            <Typography fontWeight={700} color="#ff9800">
+            <Typography variant="h5" fontWeight={800} color="#f57c00">
               {totals.Heavy.toLocaleString()}
             </Typography>
           </Box>

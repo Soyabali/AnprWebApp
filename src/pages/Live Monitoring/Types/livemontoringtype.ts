@@ -22,10 +22,10 @@ export interface DetectionRecord {
     registration_number: string;
     license_plate_image: string;
     vehicle_image: string;
-    vehicle_type: string; 
+    vehicle_type: string;
     vehicle_make: string | null;
     vehicle_model: string | null;
-    captured_at: string; 
+    captured_at: string;
     camera: Camera;
 }
 
@@ -49,9 +49,17 @@ export interface LiveMonitoringData {
     live_detections: LiveDetections;
 }
 
+export interface counts {
+    today: number,
+    week: number,
+    month: number,
+    year: number
+}
+
 
 export interface LiveMonitoringApiResponse {
     data: LiveMonitoringData;
+    counts: counts
 }
 
 
@@ -69,7 +77,7 @@ export interface LiveMonitorFilterState {
 }
 
 export interface LiveMonitoringTableProps {
-    loading:boolean,
+    loading: boolean,
     data: DetectionRecord[];
     page: number;
     rowsPerPage: number;

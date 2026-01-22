@@ -65,11 +65,9 @@ const App: React.FC = () => {
                   isPublic ? (
                     <routeConfig.component />
                   ) : (
-                    // <AuthProvider>
                       <ProtectedRoute>
                         <routeConfig.component />
                       </ProtectedRoute>
-                    // </AuthProvider>
                   )
                 }
               />
