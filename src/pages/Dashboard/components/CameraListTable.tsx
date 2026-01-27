@@ -60,7 +60,15 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
 
       <Card sx={cardSx}>
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-          <Typography variant="h6" fontWeight={600}>
+          <Typography
+            component="h2"
+            sx={{
+              fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+              fontWeight: 600,
+              color: "text.primary",
+              lineHeight: 1.3,
+            }}
+          >
             Camera List
           </Typography>
           <Button
@@ -72,86 +80,126 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
             View All Cameras
           </Button>
         </Box>
-        {loading ? <CameraTableSkeleton /> :
+        {loading ?
+          <CameraTableSkeleton />
+          :
           <TableContainer component={Paper} variant="outlined" sx={{
             '& .MuiTable-root': {
               borderCollapse: 'collapse',
             }
           }}>
-            <Table sx={{ minWidth: 650 }} size="small">
+            <Table size="small">
               <TableHead sx={{
                 background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
-                '& .MuiTableCell-root': {
-                  borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                  '&:last-child': {
-                    borderRight: 'none',
-                  }
-                }
+                borderBottom: "1px solid rgba(0,0,0,0.08)",
+                "& .MuiTableCell-root": {
+                  fontWeight: 600,
+                  fontSize: { xs: 12, sm: 13 },
+                  color: "black",
+                  px: { xs: 1, sm: 1.2 },
+                  py: 1,
+                  whiteSpace: { xs: "normal", sm: "nowrap" }
+                },
               }}>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1 }}>Camera ID</TableCell>
-                  <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1 }}>Site</TableCell>
-                  <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1 }}>Location</TableCell>
-                  <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1 }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1 }} align="center">Actions</TableCell>
+                  {[
+                    "Camera ID",
+                    "Site",
+                    "Location",
+                    "Status",
+                    "Actions",
+                  ].map((label) => (
+                    <TableCell
+                      key={label}
+                      align={label === "Actions" ? "center" : "left"}
+                    >
+                      {label}
+                    </TableCell>
+                  ))}
                 </TableRow>
               </TableHead>
-              <TableBody sx={{
-                '& .MuiTableCell-root': {
-                  borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                  '&:last-child': {
-                    borderRight: 'none',
-                  }
-                }
-              }}
+              <TableBody
+                sx={{
+                  "& .MuiTableCell-root": {
+                    borderBottom: "1px solid rgba(0, 119, 255, 0.15)",
+                    px: { xs: 1, sm: 1.5 },
+                    py: { xs: 0.75, sm: 1 },
+                    fontSize: { xs: 12, sm: 13 },
+                  },
+                }}
               >
                 {cameraData?.length > 0 ? (
-                  cameraData?.map((camera) => (
+                  cameraData.map((camera) => (
                     <TableRow
                       key={camera.camera_id}
                       hover
                       sx={{
-                        '&:hover': {
-                          backgroundColor: 'rgba(0, 119, 255, 0.02)',
+                        "&:hover": {
+                          backgroundColor: "rgba(25, 118, 210, 0.04)",
                         },
                       }}
                     >
-                      <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1 }}>
+                      {/* Camera ID */}
+                      <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
                         {camera.camera_id}
                       </TableCell>
 
-                      <TableCell sx={{ whiteSpace: "nowrap", p: 1 }}>
+                      {/* Site */}
+                      <TableCell
+                        sx={{
+                          whiteSpace: { xs: "normal", md: "nowrap" },
+                          maxWidth: 160,
+                        }}
+                      >
                         {camera.site.site_name}
                       </TableCell>
 
-                      <TableCell sx={{ whiteSpace: "nowrap", p: 1 }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                          <LocationOn sx={{ fontSize: 14, mr: 0.5, color: '#ff4444' }} />
-                          {camera.location.location_name}
+                      {/* Location (hide on very small screens) */}
+                      <TableCell
+                        sx={{
+                          // display: { xs: "none", sm: "table-cell" },
+                          maxWidth: 200,
+                        }}
+                      >
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                          <LocationOn sx={{ fontSize: 14, color: "#e53935" }} />
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {camera.location.location_name}
+                          </Typography>
                         </Box>
                       </TableCell>
 
-                      <TableCell sx={{ whiteSpace: "nowrap", p: 1 }}>
+                      {/* Status */}
+                      <TableCell>
                         <Chip
                           label={camera.health_status}
                           size="small"
                           icon={camera.health_status === "online" ? <Wifi /> : <WifiOff />}
                           sx={{
+                            height: 22,
+                            fontSize: 11,
+                            fontWeight: 500,
                             bgcolor: getStatusColor(camera.health_status),
                             color: "#fff",
-                            fontWeight: 500,
-                            "& .MuiChip-icon": { color: "#fff" },
+                            "& .MuiChip-icon": { color: "#fff", fontSize: 14 },
                             textTransform: "capitalize",
                           }}
                         />
                       </TableCell>
 
-                      <TableCell align="center" sx={{ whiteSpace: "nowrap", p: 1 }}>
+                      {/* Actions */}
+                      <TableCell align="center">
                         <Stack direction="row" spacing={0.5} justifyContent="center">
                           <IconButton
                             size="small"
                             color="primary"
-                            title="View Details"
                             onClick={() => onViewDetails(camera)}
                             aria-label="View camera details"
                           >
@@ -161,9 +209,9 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
                           <IconButton
                             size="small"
                             color="success"
-                            title="Live Feed"
                             onClick={() => onViewVideo(camera)}
                             disabled={camera.health_status !== "online"}
+                            aria-label="View live feed"
                           >
                             <PlayArrow fontSize="small" />
                           </IconButton>
@@ -173,37 +221,27 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell
-                      colSpan={9}
-                      align="center"
-                      sx={{
-                        py: 6,
-                        borderRight: "none",
-                      }}
-                    >
-                      <Box
+                    <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                      <Typography
                         sx={{
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          gap: 1,
+                          fontSize: 14,
+                          fontWeight: 500,
                           color: "text.secondary",
                         }}
                       >
-                        <Typography variant="h6" fontWeight={600}>
-                          No records found
-                        </Typography>
-                      </Box>
+                        No records found
+                      </Typography>
                     </TableCell>
                   </TableRow>
                 )}
               </TableBody>
+
             </Table>
           </TableContainer>
         }
 
         <TablePagination
-          rowsPerPageOptions={[8, 15, 20]}
+          rowsPerPageOptions={[6]}
           component="div"
           count={total}
           rowsPerPage={rowsPerPage}
@@ -211,22 +249,6 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
           onPageChange={handleChangePage}
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
-
-        {/* Summary */}
-        <Box sx={{
-          mt: 5,
-          pt: 0,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center"
-        }}>
-          <Typography variant="caption" color="text.secondary">
-            Showing {Math.min(rowsPerPage, cameraData?.length - page * rowsPerPage)} of {cameraData?.length} cameras
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {cameraData?.filter(cam => cam.health_status === "online").length} online
-          </Typography>
-        </Box>
       </Card>
     </>
   );

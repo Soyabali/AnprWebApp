@@ -7,6 +7,7 @@ import {
     Stack,
     IconButton,
     Tooltip,
+    Typography,
 } from "@mui/material";
 import {
     Edit,
@@ -78,13 +79,45 @@ const SiteTableRow: React.FC<LocationTableRowProps> = ({
                         backgroundColor: 'rgba(0, 119, 255, 0.02)'
                     }
                 }}>
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell sx={{ fontWeight: 600 }}>
                     {page * rowsPerPage + index + 1}
                 </TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{site?.site?.site_name}</TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{site?.location?.location_name}</TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{formatDateTime(site?.created_at)}</TableCell>
-                <TableCell align="center" sx={{ whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {site?.site?.site_name}
+                    </Typography>
+                </TableCell>
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            fontWeight: '700',
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {site?.location?.location_name}
+                    </Typography>
+                </TableCell>
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            fontWeight: '700',
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {formatDateTime(site?.created_at)}
+                    </Typography>
+                </TableCell>
+                <TableCell>
                     <Stack direction="row" spacing={0.5} justifyContent="center">
                         <Tooltip title="Edit Site">
                             <IconButton

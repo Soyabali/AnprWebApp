@@ -16,6 +16,7 @@ import {
     Grid,
     IconButton,
     Chip,
+    Paper,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
@@ -46,31 +47,31 @@ const mapCountSummaryToStats = (
         {
             label: "Today",
             value: summary.today,
-            gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+            gradient: "#1976d2",
             description: "Captured today",
         },
         {
             label: "This Week",
             value: summary.this_week,
-            gradient: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
+            gradient: "#2e7d32",
             description: "Captured this week",
         },
         {
             label: "This Month",
             value: summary.this_month,
-            gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
+            gradient: "#ed6c02",
             description: "Captured this month",
         },
         {
             label: "This Year",
             value: summary.this_year,
-            gradient: "linear-gradient(135deg, #ff4081 0%, #ff6b6b 100%)",
+            gradient: "#d32f2f",
             description: "Captured this year",
         },
         {
             label: "Total Records",
             value: summary.total_records,
-            gradient: "linear-gradient(135deg, #009688 0%, #4db6ac 100%)",
+            gradient: "#455a64",
             description: "All-time captured count",
         },
     ];
@@ -202,7 +203,7 @@ const Vehicledetails = () => {
     return (
         <DashboardLayout>
             <Box>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
                     <IconButton
                         onClick={() => navigate(-1)}
                         sx={{
@@ -212,10 +213,16 @@ const Vehicledetails = () => {
                             },
                         }}
                     >
-                        <ArrowBackIcon />
+                        <ArrowBackIcon sx={{ fontSize: "20px" }} />
                     </IconButton>
                     <Box>
-                        <Typography variant="h5" fontWeight={700}>
+                        <Typography component="h2"
+                            sx={{
+                                fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+                                fontWeight: 600,
+                                color: "text.primary",
+                                lineHeight: 1.3,
+                            }}>
                             Vehicle Details
                             <Chip
                                 label={id}
@@ -224,7 +231,7 @@ const Vehicledetails = () => {
                                 sx={{
                                     ml: 1,
                                     fontWeight: 600,
-                                    fontSize: '1rem',
+                                    fontSize: '0.9rem',
                                     height: 30,
                                     borderRadius: 0,
                                     letterSpacing: 2
@@ -233,12 +240,12 @@ const Vehicledetails = () => {
                         </Typography>
                     </Box>
                 </Box>
-                <Box sx={{ mt: 2 }}>
+                <Box>
                     <VehicleCounts data={stats} />
                 </Box>
 
                 <Grid container spacing={1} alignItems="stretch" sx={{ mt: 2 }} >
-                    <Grid size={{ xs: 12, lg: 5 }}  >
+                    <Grid size={{ xs: 12, lg: 4.9 }}  >
                         <VehicleDetailsLeft
                             currentDetection={currentDetection}
                             loading={loading}
@@ -246,12 +253,15 @@ const Vehicledetails = () => {
                         />
                     </Grid>
 
-                    <Grid size={{ xs: 12, lg: 7 }}>
+                    <Grid size={{ xs: 12, lg: 7.1 }}>
                         <Card sx={{
-                            borderRadius: 0,
-                            border: "1px solid rgba(0, 119, 255, 0.1)",
-                            boxShadow: "0 4px 12px rgba(0, 119, 255, 0.05)",
-                            overflow: "hidden"
+                            p: 2,
+                            borderRadius: '5px',
+                            height: "100%",
+                            background: "#ffffff",
+                            display: "flex",
+                            flexDirection: "column",
+                            boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
                         }}>
                             <TableHeader
                                 onOpenFilters={handleOpenFilters}
@@ -264,40 +274,55 @@ const Vehicledetails = () => {
                             {loading ?
                                 <CameraTableSkeleton rows={rowsPerPage} header={6} />
                                 :
-                                <TableContainer sx={{
-                                    border: '1px solid rgba(0, 119, 255, 0.2)',
-                                    '& .MuiTable-root': {
-                                        borderCollapse: 'collapse',
-                                    }
-                                }}>
-                                    <Table sx={{ minWidth: 650 }} size="small">
+                                <TableContainer component={Paper}
+                                    variant="outlined"
+                                    sx={{
+                                        border: '1px solid rgba(0, 119, 255, 0.2)',
+                                        borderRadius: 1,
+                                        '& .MuiTable-root': {
+                                            borderCollapse: 'collapse',
+                                            borderRadius: 0
+                                        }
+                                    }}>
+                                    <Table size="small">
                                         <TableHead sx={{
                                             background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
-                                            '& .MuiTableCell-root': {
-                                                borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                                '&:last-child': {
-                                                    borderRight: 'none',
-                                                }
-                                            }
+                                            borderBottom: "1px solid rgba(0,0,0,0.08)",
+                                            "& .MuiTableCell-root": {
+                                                fontWeight: 600,
+                                                fontSize: { xs: 12, sm: 13 },
+                                                color: "black",
+                                                px: { xs: 1, sm: 1.2 },
+                                                py: { xs: 0.75, sm: 1 },
+                                                whiteSpace: { xs: "nowrap", sm: "nowrap" }
+                                            },
                                         }}>
                                             <TableRow>
-                                                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                                                    Sr No.
-                                                </TableCell>
-                                                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Registration Number</TableCell>
-                                                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>License Plate</TableCell>
-                                                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Date & Time</TableCell>
-                                                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site Name</TableCell>
-                                                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Camera Location</TableCell>
+                                                {[
+                                                    "Sr No.",
+                                                    "Reg. No.",
+                                                    "Plate",
+                                                    "Captured",
+                                                    "Site",
+                                                    "Location",
+                                                ].map((label) => (
+                                                    <TableCell
+                                                        key={label}
+                                                        align='left'
+                                                    >
+                                                        {label}
+                                                    </TableCell>
+                                                ))}
                                             </TableRow>
                                         </TableHead>
                                         <TableBody
                                             sx={{
                                                 "& .MuiTableCell-root": {
-                                                    borderRight: "1px solid rgba(0, 119, 255, 0.15)",
-                                                    "&:last-child": {
-                                                        borderRight: "none",
-                                                    },
+                                                    borderBottom: "1px solid rgba(0, 119, 255, 0.15)",
+                                                    px: { xs: 1, sm: 1.2 },
+                                                    py: { xs: 0.75, sm: 1 },
+                                                    fontSize: { xs: 12, sm: 13 },
+                                                    whiteSpace: { xs: "nowrap", sm: "nowrap" },
                                                 },
                                             }}
                                         >
@@ -349,7 +374,7 @@ const Vehicledetails = () => {
                                 </TableContainer>
                             }
                             {/* Pagination */}
-                            <Grid container spacing={2} alignItems="center" sx={{ p: 1 }}>
+                            <Grid container spacing={2} alignItems="center">
                                 <Grid size={{ xs: 12, md: 6 }}>
                                     <Typography variant="caption" color="text.secondary">
                                         Showing {monitoringData?.length === 0 ? 0 : start}–{end} of {total} records
@@ -366,7 +391,7 @@ const Vehicledetails = () => {
                                         onRowsPerPageChange={handleChangeRowsPerPage}
                                         sx={{
                                             '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-                                                fontSize: '0.875rem'
+                                                fontSize: '0.8rem'
                                             }
                                         }}
                                     />

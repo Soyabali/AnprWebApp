@@ -254,14 +254,19 @@ const ReportsPage = () => {
         <DashboardLayout>
             <Box>
                 {/* Page Header */}
-                <Box sx={{ mb: 2 }}>
-                    <Typography variant="h5" fontWeight={700} gutterBottom>
+                <Box sx={{ mb: 1 }}>
+                    <Typography component="h2"
+                        sx={{
+                            fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+                            fontWeight: 600,
+                            color: "text.primary",
+                            lineHeight: 1.3,
+                        }}>
                         Reports
                     </Typography>
                 </Box>
 
-                <Grid container spacing={3}>
-                    {/* Left Column - Filters and Export */}
+                <Grid container spacing={2}>
                     <Grid size={{ xs: 12, lg: 6 }}>
                         <FiltersSection
                             filters={filters}

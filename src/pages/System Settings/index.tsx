@@ -181,7 +181,13 @@ const SystemSettingsPage = () => {
         <DashboardLayout>
             <Box>
                 <Box sx={{ mb: 1 }}>
-                    <Typography variant="h4" fontWeight={700} gutterBottom>
+                    <Typography component="h2"
+                        sx={{
+                            fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+                            fontWeight: 600,
+                            color: "text.primary",
+                            lineHeight: 1.3,
+                        }}>
                         System Settings
                     </Typography>
                 </Box>
@@ -198,7 +204,7 @@ const SystemSettingsPage = () => {
                                     <Card
                                         onClick={() => handleItemClick(item)}
                                         sx={{
-                                            p: 2.5,
+                                            p: 1.5,
                                             borderRadius: '5px',
                                             cursor: "pointer",
                                             transition: "all 0.3s ease",
@@ -221,12 +227,12 @@ const SystemSettingsPage = () => {
                                             display: "flex",
                                             justifyContent: "space-between",
                                             alignItems: "flex-start",
-                                            mb: 2
+                                            mb: 1
                                         }}>
                                             <Box sx={{
-                                                width: 56,
-                                                height: 56,
-                                                borderRadius: 2,
+                                                width: 50,
+                                                height: 50,
+                                                borderRadius: '5px',
                                                 display: "flex",
                                                 alignItems: "center",
                                                 justifyContent: "center",
@@ -255,16 +261,16 @@ const SystemSettingsPage = () => {
                                         </Box>
 
                                         {/* Title and Description */}
-                                        <Typography variant="subtitle1" fontWeight={600} gutterBottom>
+                                        <Typography variant="subtitle1" fontSize='15px' fontWeight={600} gutterBottom>
                                             {item.title}
                                         </Typography>
-                                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                                        <Typography variant="body2" fontSize='14px' color="text.secondary">
                                             {item.description}
                                         </Typography>
 
                                         {/* Stats if available */}
                                         {item.stats && (
-                                            <Box sx={{ mt: 2, mb: 2 }}>
+                                            <Box sx={{ mt: 2, mb: 3 }}>
                                                 <Grid container spacing={1}>
                                                     {item.stats.map((stat, index) => (
                                                         <Grid size={{ xs: 6 }} key={index}>
@@ -274,7 +280,7 @@ const SystemSettingsPage = () => {
                                                                 borderRadius: 1,
                                                                 background: "rgba(0, 0, 0, 0.02)"
                                                             }}>
-                                                                <Typography variant="caption" color="text.secondary" display="block">
+                                                                <Typography variant="caption" fontWeight={600} color="text.secondary" display="block">
                                                                     {stat.label}
                                                                 </Typography>
                                                                 <Typography variant="body2" fontWeight={600} color={item.color}>
@@ -292,7 +298,7 @@ const SystemSettingsPage = () => {
                                             className="settings-arrow"
                                             sx={{
                                                 position: "absolute",
-                                                bottom: 5,
+                                                bottom: 0,
                                                 right: 16,
                                                 color: item.color,
                                                 opacity: 0.7,
@@ -322,7 +328,7 @@ const SystemSettingsPage = () => {
                         startIcon={<Refresh />}
                         sx={{
                             background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
-                            borderRadius: 2
+                            borderRadius: '5px'
                         }}
                         onClick={() => fetchSystemSummary()}
                     >

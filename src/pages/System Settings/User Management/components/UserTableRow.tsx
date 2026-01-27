@@ -8,6 +8,7 @@ import {
     Stack,
     IconButton,
     Tooltip,
+    Typography,
 } from "@mui/material";
 import {
     Visibility,
@@ -16,7 +17,7 @@ import {
 } from "@mui/icons-material";
 import { User } from '../Types/user';
 import { DeleteConfirmationModal } from '../../../../components/Modals';
-import {formatToIST } from '../../../../utils/utils';
+import { formatToIST } from '../../../../utils/utils';
 
 interface UserTableRowProps {
     user: User;
@@ -82,11 +83,20 @@ const UserTableRow: React.FC<UserTableRowProps> = ({
                         backgroundColor: 'rgba(0, 119, 255, 0.02)'
                     }
                 }}>
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell sx={{ fontWeight: 600 }}>
                     {page * rowsPerPage + index + 1}
                 </TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{user.username}</TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >{user.username}
+                    </Typography>
+                </TableCell>
+                <TableCell>
                     <Chip
                         label={user.role.name}
                         size="small"
@@ -98,11 +108,20 @@ const UserTableRow: React.FC<UserTableRowProps> = ({
                         }}
                     />
                 </TableCell>
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                    {formatToIST(user.created_at)}
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            fontWeight:'700',
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {formatToIST(user.created_at)}
+                    </Typography>
                 </TableCell>
                 {/* <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{camera.lastActive}</TableCell> */}
-                <TableCell align="center" sx={{ whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell>
                     <Stack direction="row" spacing={0.5} justifyContent="center">
                         <Tooltip title="View Details">
                             <IconButton

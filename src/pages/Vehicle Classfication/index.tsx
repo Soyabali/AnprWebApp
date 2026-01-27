@@ -37,35 +37,35 @@ const mapCountSummaryToStats = (
       label: "Total Detections",
       value: summary.total_detections,
       icon: vehicleCountIcon,
-      gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
-      description: "Total number of vehicles detected",
+      gradient: "#1976d2",
+      description: "All detections",
     },
     {
       label: "Two Wheeler",
       value: summary.vehicle_counts.two_wheeler,
       icon: violationCountIcon,
-      gradient: "linear-gradient(135deg, #ff4081 0%, #ff6b6b 100%)",
+      gradient: "#2e7d32",
       description: "Two wheelers detected",
     },
     {
       label: "Three Wheeler",
       value: summary.vehicle_counts.three_wheeler,
       icon: cameraIcon,
-      gradient: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
+      gradient: "#ed6c02",
       description: "Three wheelers detected",
     },
     {
       label: "Four Wheeler",
       value: summary.vehicle_counts.four_wheeler,
       icon: noHelmetIcon,
-      gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
+      gradient: "#d32f2f",
       description: "Four wheelers detected",
     },
     {
       label: "Heavy Vehicles",
       value: summary.vehicle_counts.heavy_vehicle,
       icon: tripleRideIcon,
-      gradient: "linear-gradient(135deg, #9c27b0 0%, #e040fb 100%)",
+      gradient: "#455a64",
       description: "Heavy vehicles detected",
     },
   ];
@@ -193,14 +193,14 @@ const VehicleClassficationPage = () => {
 
 
       <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }} >
-        <Grid size={{ xs: 12, lg: 5 }}  >
+        <Grid size={{ xs: 12, lg: 4.9 }}  >
           <VehicleClassficationCamera
             currentDetection={currentDetection}
             loading={loading}
           />
         </Grid>
 
-        <Grid size={{ xs: 12, lg: 7 }}>
+        <Grid size={{ xs: 12, lg: 7.1 }}>
           <VehicleClassficationTable
             data={monitoringData}
             page={page}

@@ -129,31 +129,31 @@ const MapManagement: React.FC = () => {
             },
         };
         isNewConfig ?
-        await postApi<MapConfiguration>(
-            endPoints.createmapconfig,
-            payload,
-            {
-                setLoading,
-                useAuth: true,
-                successMsg: isNewConfig
-                    ? "Map configuration created successfully"
-                    : "Map configuration updated successfully",
-                errorMsg: "Failed to update map config",
-            }
-        )
-        :
-         await putApi<MapConfiguration>(
-            endPoints.updatemapconfig,
-            payload,
-            {
-                setLoading,
-                useAuth: true,
-                successMsg: isNewConfig
-                    ? "Map configuration created successfully"
-                    : "Map configuration updated successfully",
-                errorMsg: "Failed to update map config",
-            }
-        )
+            await postApi<MapConfiguration>(
+                endPoints.createmapconfig,
+                payload,
+                {
+                    setLoading,
+                    useAuth: true,
+                    successMsg: isNewConfig
+                        ? "Map configuration created successfully"
+                        : "Map configuration updated successfully",
+                    errorMsg: "Failed to update map config",
+                }
+            )
+            :
+            await putApi<MapConfiguration>(
+                endPoints.updatemapconfig,
+                payload,
+                {
+                    setLoading,
+                    useAuth: true,
+                    successMsg: isNewConfig
+                        ? "Map configuration created successfully"
+                        : "Map configuration updated successfully",
+                    errorMsg: "Failed to update map config",
+                }
+            )
         setSaveStatus('success');
         setIsNewConfig(false);
         fetchMapConfig();
@@ -173,7 +173,7 @@ const MapManagement: React.FC = () => {
     return (
         <DashboardLayout>
             <Box>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                         <IconButton
                             onClick={() => navigate(-1)}
@@ -184,11 +184,17 @@ const MapManagement: React.FC = () => {
                                 },
                             }}
                         >
-                            <ArrowBackIcon />
+                            <ArrowBackIcon sx={{ fontSize: "20px" }} />
                         </IconButton>
 
                         <Box>
-                            <Typography variant="h5" fontWeight={700}>
+                            <Typography component="h2"
+                                sx={{
+                                    fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+                                    fontWeight: 600,
+                                    color: "text.primary",
+                                    lineHeight: 1.3,
+                                }}>
                                 Map Management
                             </Typography>
                         </Box>
@@ -197,12 +203,23 @@ const MapManagement: React.FC = () => {
 
                 <Grid container spacing={3}>
                     <Grid size={{ xs: 12, md: 8 }}>
-                        <Card sx={{ mb: 2, borderRadius: "5px" }}>
+                        <Card
+                            sx={{
+                                p: 0,
+                                borderRadius: '5px',
+                                height: "100%",
+                                background: "#ffffff",
+                                display: "flex",
+                                flexDirection: "column",
+                                boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
+                            }}
+                        >
                             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                                 <Tabs value={activeTab} onChange={handleTabChange}>
-                                    <Tab label="Map Configuration" />
+                                    <Tab label="Map Configuration" sx={{ fontSize: "14px", fontWeight: "600" }} />
                                     <Tab
                                         label="Preview"
+                                        sx={{ fontSize: "14px", fontWeight: "600" }}
                                         disabled={mapConfig.map_provider === 'google' && !mapConfig.api_key}
                                     />
                                 </Tabs>
@@ -232,9 +249,30 @@ const MapManagement: React.FC = () => {
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 4 }}>
-                        <Card sx={{ mb: 2, borderRadius: "5px" }}>
+                        <Card sx={{
+                            p: 0,
+                            borderRadius: '5px',
+                            background: "#ffffff",
+                            display: "flex",
+                            flexDirection: "column",
+                            boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
+                            mb: "1rem"
+                        }}>
                             <CardContent>
-                                <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <Typography
+                                    variant="h6"
+                                    gutterBottom
+                                    sx={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 1,
+                                        fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+                                        fontWeight: 600,
+                                        color: "text.primary",
+                                        lineHeight: 1.3,
+                                        mb: "1rem"
+                                    }}
+                                >
                                     <Settings />
                                     Quick Actions
                                 </Typography>
@@ -246,7 +284,7 @@ const MapManagement: React.FC = () => {
                                         onClick={saveConfiguration}
                                         disabled={loading}
                                         fullWidth
-                                        sx={{ borderRadius: "5px" }}
+                                        sx={{ borderRadius: "5px", fontSize: '13px' }}
                                     >
                                         {loading ? <CircularProgress size={24} /> : 'Save Configuration'}
                                     </Button>
@@ -256,7 +294,7 @@ const MapManagement: React.FC = () => {
                                         startIcon={<Refresh />}
                                         onClick={() => window.location.reload()}
                                         fullWidth
-                                        sx={{ borderRadius: "5px" }}
+                                        sx={{ borderRadius: "5px", fontSize: '13px' }}
                                     >
                                         Refresh Map
                                     </Button>
@@ -276,9 +314,23 @@ const MapManagement: React.FC = () => {
                             </CardContent>
                         </Card>
 
-                        <Card sx={{ borderRadius: "5px" }}>
+                        <Card sx={{
+                            p: 0,
+                            borderRadius: '5px',
+                            background: "#ffffff",
+                            display: "flex",
+                            flexDirection: "column",
+                            boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
+                        }}>
                             <CardContent>
-                                <Typography variant="h6" gutterBottom>
+                                <Typography component="h2"
+                                    sx={{
+                                        fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+                                        fontWeight: 600,
+                                        color: "text.primary",
+                                        lineHeight: 1.3,
+                                        mb: "1rem"
+                                    }}>
                                     Current Configuration
                                 </Typography>
 

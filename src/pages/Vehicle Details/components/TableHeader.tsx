@@ -29,7 +29,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
     const getActiveFilterCount = () => {
         let count = 0;
         if (appliedFilters.searchTerm) count++;
-         if (appliedFilters.fromDateFilter || appliedFilters.toDateFilter) count++;
+        if (appliedFilters.fromDateFilter || appliedFilters.toDateFilter) count++;
         if (appliedFilters.siteFilter !== "all") count++;
         if (appliedFilters.locationFilter !== "all") count++;
         if (appliedFilters.durationFilter !== "all") count++;
@@ -40,15 +40,21 @@ const TableHeader: React.FC<TableHeaderProps> = ({
 
     return (
         <Box sx={{
-            p: 2,
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
+            mb: 1,
             flexWrap: 'wrap',
-            gap: 2
+            gap: 1
         }}>
             <Box>
-                <Typography variant="subtitle1" fontWeight={600}>
+                <Typography component="h2"
+                    sx={{
+                        fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+                        fontWeight: 600,
+                        color: "text.primary",
+                        lineHeight: 1.3,
+                    }}>
                     Detection Records
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
@@ -75,7 +81,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                         size="small"
                         startIcon={<FilterList />}
                         onClick={onOpenFilters}
-                        sx={{ position: 'relative', borderRadius:'5px', height:40, width:110 }}
+                        sx={{ position: 'relative', borderRadius: '5px', height: 35, width: 100 }}
                     >
                         Filters
                         {activeFilterCount > 0 && (

@@ -36,20 +36,28 @@ const TableHeader: React.FC<TableHeaderProps> = ({
         if (appliedFilters.fromDateFilter || appliedFilters.toDateFilter) count++;
         if (appliedFilters.vehicleTypeFilter !== "all") count++;
         if (appliedFilters.statusFilter !== "all") count++;
-        if (appliedFilters.alertFilter !=='') count++;
+        if (appliedFilters.alertFilter !== '') count++;
         return count;
     };
     const activeFilterCount = getActiveFilterCount();
 
     return (
         <Box sx={{
-            p: 2,
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
+            flexWrap: 'wrap',
+            gap: 2,
+            mb: 1
         }}>
             <Box>
-                <Typography variant="subtitle1" fontWeight={600}>
+                <Typography component="h2"
+                    sx={{
+                        fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1rem" },
+                        fontWeight: 600,
+                        color: "text.primary",
+                        lineHeight: 1.3,
+                    }}>
                     All Hotlist Vehicles
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
@@ -75,7 +83,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                         size="small"
                         startIcon={<FilterList />}
                         onClick={onOpenFilters}
-                        sx={{ position: 'relative', borderRadius: '5px', height: 40, width: 110 }}
+                        sx={{ position: 'relative', borderRadius: '5px', height: 35, width: 100 }}
                     >
                         Filters
                         {activeFilterCount > 0 && (
@@ -101,7 +109,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                     startIcon={<Download />}
                     color="primary"
                     onClick={onExport}
-                    sx={{ borderRadius: '5px', }}
+                    sx={{ borderRadius: '5px', fontSize:"13px"}}
                 >
                     Export
                 </Button>

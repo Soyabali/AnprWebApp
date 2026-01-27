@@ -56,36 +56,36 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
 
 
 
-  const peakHour = useMemo(() => {
-    if (!data.length) {
-      return { hour: "-", value: 0 };
-    }
+  // const peakHour = useMemo(() => {
+  //   if (!data.length) {
+  //     return { hour: "-", value: 0 };
+  //   }
 
-    const peak = data.reduce((max, curr) => {
-      const total =
-        curr.two_wheeler +
-        curr.three_wheeler +
-        curr.four_wheeler +
-        curr.heavy_vehicle;
+  //   const peak = data.reduce((max, curr) => {
+  //     const total =
+  //       curr.two_wheeler +
+  //       curr.three_wheeler +
+  //       curr.four_wheeler +
+  //       curr.heavy_vehicle;
 
-      const maxTotal =
-        max.two_wheeler +
-        max.three_wheeler +
-        max.four_wheeler +
-        max.heavy_vehicle;
+  //     const maxTotal =
+  //       max.two_wheeler +
+  //       max.three_wheeler +
+  //       max.four_wheeler +
+  //       max.heavy_vehicle;
 
-      return total > maxTotal ? curr : max;
-    });
+  //     return total > maxTotal ? curr : max;
+  //   });
 
-    return {
-      hour: peak.label,
-      value:
-        peak.two_wheeler +
-        peak.three_wheeler +
-        peak.four_wheeler +
-        peak.heavy_vehicle,
-    };
-  }, [data]);
+  //   return {
+  //     hour: peak.label,
+  //     value:
+  //       peak.two_wheeler +
+  //       peak.three_wheeler +
+  //       peak.four_wheeler +
+  //       peak.heavy_vehicle,
+  //   };
+  // }, [data]);
 
 
 
@@ -106,34 +106,42 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
             borderRadius: '5px',
             p: 1,
             boxShadow: "0 8px 32px rgba(0, 119, 255, 0.1)",
-            minWidth: 190,
+            minWidth: 160,
           }}
         >
-          <Typography fontWeight={600} variant="h6" color="#1976d2" mb={1}>
+          <Typography
+            sx={{
+              fontSize: 12,
+              fontWeight: 600,
+              color: "#1976d2",
+              mb: 0.75,
+            }}>
             {label}
           </Typography>
 
-          {payload.map((item: any, index: number) => (
-            <Box
-              key={index}
-              sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                mb: 0.8
-              }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: item.color }} />
-                <Typography variant="caption" color="text.secondary">
-                  {item.name}:
+          {
+            payload.map((item: any, index: number) => (
+              <Box
+                key={index}
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  mb: 0.8
+                }}
+              >
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: item.color }} />
+                  <Typography variant="caption" color="text.secondary">
+                    {item.name}:
+                  </Typography>
+                </Box>
+                <Typography variant="caption" fontSize="0.9rem" fontWeight={600}>
+                  {item.value}
                 </Typography>
               </Box>
-              <Typography variant="caption" fontSize="0.9rem" fontWeight={600}>
-                {item.value}
-              </Typography>
-            </Box>
-          ))}
+            ))
+          }
 
           <Box sx={{ mt: 1, pt: 1, borderTop: '1px solid rgba(0, 0, 0, 0.05)' }}>
             <Typography variant="caption" color="text.secondary">Total:</Typography>
@@ -141,7 +149,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
               {total}
             </Typography>
           </Box>
-        </Box>
+        </Box >
       );
     } else {
       // Single vehicle selected
@@ -200,13 +208,24 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
       }}
     >
       {/* ---------- HEADER ---------- */}
-      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={2}>
-        <Typography variant="h6" fontWeight={600}>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
+        <Typography
+          component="h2"
+          sx={{
+            fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+            fontWeight: 600,
+            color: "text.primary",
+            lineHeight: 1.3,
+          }}
+        >
           Vehicle Detection
         </Typography>
-
-        <Stack direction="row" spacing={1}>
-          <FormControl size="small" sx={{ minWidth: 120 }}>
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={1}
+          alignItems={{ xs: "stretch", sm: "center" }}
+        >
+          <FormControl size="small" fullWidth sx={{ minWidth: { sm: 140 } }}>
             <Select
               value={appliedFilters.vehicleTypeFilter}
               onChange={(e) =>
@@ -215,7 +234,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
                   vehicleTypeFilter: e.target.value as VehicleFilter,
                 })
               }
-              sx={{ borderRadius: '5px' }}
+              sx={{ borderRadius: '5px', height: "30px" }}
             >
               <MenuItem value="all">All Vehicles</MenuItem>
               <MenuItem value="two_wheeler">Two Wheeler</MenuItem>
@@ -225,7 +244,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
             </Select>
           </FormControl>
 
-          <FormControl size="small" sx={{ minWidth: 120 }}>
+          <FormControl size="small" fullWidth sx={{ minWidth: { sm: 120 } }}>
             <Select
               value={appliedFilters.timeFilter}
               onChange={(e) =>
@@ -234,7 +253,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
                   timeFilter: e.target.value as TimeFilter,
                 })
               }
-              sx={{ borderRadius: '5px' }}
+              sx={{ borderRadius: '5px', height: "30px" }}
             >
               <MenuItem value="today">Today</MenuItem>
               <MenuItem value="week">This Week</MenuItem>
@@ -246,7 +265,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
       </Stack>
 
       {/* ---------- CHART ---------- */}
-      <Box sx={{ flex: 1, height: 250 }}>
+      <Box sx={{ flex: 1, height: { xs: 220, sm: 260 } }}>
         {loading ?
           <FullPageLoader />
           :
@@ -379,7 +398,7 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
       <Box
         sx={{
           mt: 2,
-          pt: 2,
+          pt: 1,
           borderTop: "1px solid rgba(0,0,0,0.08)",
         }}
       >
@@ -387,65 +406,164 @@ const VehicleDetectionsCard: React.FC<VehicleDetectionsCardProps> = ({
           direction="row"
           justifyContent="space-between"
           alignItems="center"
-          spacing={3}
-          // sx={{ textAlign: "center" }}
+          spacing={1}
         >
           {/* Peak Hour */}
-          <Box>
-            <Typography variant="caption" sx={{ fontWeight: "500", fontSize: "0.9rem", color: '#000' }}>
+          {/* <Box>
+            <Typography variant="caption"
+              sx={{
+                fontWeight: "500",
+                fontSize: {
+                  xs: "0.75rem",
+                  sm: "0.875rem",
+                  md: "0.9rem",
+                  lg: "0.5rem"
+                },
+                color: '#000'
+              }}>
               Peak Detection
             </Typography>
-            <Typography fontWeight={700} fontSize="1.1rem" color="#1976d2">
+            <Typography fontWeight={700} fontSize="1rem" color="#1976d2">
               {peakHour.hour} ({peakHour.value})
             </Typography>
-          </Box>
+          </Box> */}
 
           {/* Total */}
           <Box>
-            <Typography variant="caption" sx={{ fontWeight: "500", fontSize: "0.9rem", color: '#000' }}>
+            <Typography variant="caption"
+              sx={{
+                fontWeight: 500,
+                fontSize: '0.8rem',
+                color: '#000',
+                display: "block",
+              }}
+            >
               Total Detections
             </Typography>
-            <Typography variant="h5" fontWeight={900} color="#1976d2">
+            <Typography
+              sx={{
+                fontWeight: 700,
+                fontSize: {
+                  xs: "0.95rem",
+                  sm: "1.1rem",
+                  md: "1.1rem",
+                },
+                color: '#1976d2',
+                fontVariantNumeric: "tabular-nums",
+                whiteSpace: "nowrap",
+              }}
+            >
               {totalDetections.toLocaleString()}
             </Typography>
           </Box>
 
           {/* Two Wheeler */}
           <Box>
-            <Typography variant="caption" sx={{ fontWeight: "500", fontSize: "0.9rem", color: '#000' }}>
+            <Typography variant="caption"
+              sx={{
+                fontWeight: 500,
+                fontSize: '0.8rem',
+                color: '#000',
+                display: "block",
+              }}
+            >
               Two Wheeler
             </Typography>
-            <Typography variant="h5" fontWeight={700} color="#1976d2">
+            <Typography
+              sx={{
+                fontWeight: 700,
+                fontSize: {
+                  xs: "0.95rem",
+                  sm: "1.1rem",
+                  md: "1.1rem",
+                },
+                color: '#1976d2',
+                fontVariantNumeric: "tabular-nums",
+                whiteSpace: "nowrap",
+              }}
+            >
               {totals.Two.toLocaleString()}
             </Typography>
           </Box>
 
           {/* Three Wheeler */}
           <Box>
-            <Typography variant="caption" sx={{ fontWeight: "500", fontSize: "0.9rem", color: '#000' }}>
+            <Typography variant="caption"
+              sx={{
+                fontWeight: 500,
+                fontSize: '0.8rem',
+                color: '#000',
+                display: "block",
+              }}>
               Three Wheeler
             </Typography>
-            <Typography variant="h5" fontWeight={700} color="#2e7d32">
+            <Typography sx={{
+              fontWeight: 700,
+              fontSize: {
+                xs: "0.95rem",
+                sm: "1.1rem",
+                md: "1.1rem",
+              },
+              color: '#2e7d32',
+              fontVariantNumeric: "tabular-nums",
+              whiteSpace: "nowrap",
+            }}>
               {totals.Three.toLocaleString()}
             </Typography>
           </Box>
 
           {/* Four Wheeler */}
           <Box>
-            <Typography variant="caption" sx={{ fontWeight: "500", fontSize: "0.9rem", color: '#000' }}>
+            <Typography variant="caption"
+              sx={{
+                fontWeight: 500,
+                fontSize: '0.8rem',
+                color: '#000',
+                display: "block",
+              }}
+            >
               Four Wheeler
             </Typography>
-            <Typography variant="h5" fontWeight={800} color="#ed6c02">
+            <Typography
+              sx={{
+                fontWeight: 700,
+                fontSize: {
+                  xs: "0.95rem",
+                  sm: "1.1rem",
+                  md: "1.1rem",
+                },
+                color: '#ed6c02',
+                fontVariantNumeric: "tabular-nums",
+                whiteSpace: "nowrap",
+              }}
+            >
               {totals.Four.toLocaleString()}
             </Typography>
           </Box>
 
           {/* Heavy Vehicle */}
           <Box>
-            <Typography variant="caption" sx={{ fontWeight: "500", fontSize: "0.9rem", color: '#000' }}>
+            <Typography variant="caption"
+              sx={{
+                fontWeight: 500,
+                fontSize: '0.8rem',
+                color: '#000',
+                display: "block",
+              }}>
               Heavy Vehicle
             </Typography>
-            <Typography variant="h5" fontWeight={800} color="#d32f2f">
+            <Typography
+              sx={{
+                fontWeight: 700,
+                fontSize: {
+                  xs: "0.95rem",
+                  sm: "1.1rem",
+                  md: "1.1rem",
+                },
+                color: '#d32f2f',
+                fontVariantNumeric: "tabular-nums",
+                whiteSpace: "nowrap",
+              }}>
               {totals.Heavy.toLocaleString()}
             </Typography>
           </Box>

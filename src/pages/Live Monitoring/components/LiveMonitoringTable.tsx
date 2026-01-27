@@ -96,13 +96,12 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
   return (
     <Card sx={{
       p: 2,
-      borderRadius: 0,
+      borderRadius: '5px',
       height: "100%",
+      background: "#ffffff",
       display: "flex",
       flexDirection: "column",
-      boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
-      background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)",
-      border: "1px solid rgba(0, 119, 255, 0.1)"
+      boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
     }}>
       {/* Header with summary counts */}
       <Box sx={{
@@ -114,10 +113,18 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
         gap: 1
       }}>
         <Box>
-          <Typography variant="h6" fontWeight={600}>
+          <Typography
+            component="h2"
+            sx={{
+              fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+              fontWeight: 600,
+              color: "text.primary",
+              lineHeight: 1.3,
+            }}
+          >
             Live Detections
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" fontSize="0.7rem" color="text.secondary">
             Real-time vehicle monitoring data
           </Typography>
         </Box>
@@ -129,7 +136,7 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
               size="small"
               startIcon={<FilterList />}
               onClick={handleOpenFilters}
-              sx={{ position: 'relative', borderRadius: '5px', height: 40, width: 100 }}
+              sx={{ position: 'relative', fontWeight: "700", borderRadius: '5px', height: 35, width: 100 }}
             >
               Filters
               {activeFilterCount > 0 && (
@@ -165,75 +172,46 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
           }
         }}
       >
-        <Table sx={{ minWidth: 650 }} size="small">
+        <Table size="small">
           <TableHead sx={{
             background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
-            '& .MuiTableCell-root': {
-              borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-              '&:last-child': {
-                borderRight: 'none',
-              }
-            }
+            borderBottom: "1px solid rgba(0,0,0,0.08)",
+            "& .MuiTableCell-root": {
+              fontWeight: 600,
+              fontSize: { xs: 12, sm: 13 },
+              color: "black",
+              px: { xs: 1, sm: 1.2 },
+              py: { xs: 0.75, sm: 1 },
+              whiteSpace: { xs: "nowrap", sm: "nowrap" }
+            },
           }}>
             <TableRow>
-              <TableCell sx={{
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                p: 1,
-              }}>
-                Sr No.
-              </TableCell>
-              <TableCell sx={{
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                p: 1,
-              }}>
-                Registration Number
-              </TableCell>
-              <TableCell sx={{
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                p: 1,
-              }}>
-                License Plate Image
-              </TableCell>
-              <TableCell sx={{
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                p: 1,
-              }}>
-                Captured Date & Time
-              </TableCell>
-              <TableCell sx={{
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                p: 1,
-              }}>
-                Site Name
-              </TableCell>
-              <TableCell sx={{
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                p: 1,
-              }}>
-                Location Name
-              </TableCell>
-              <TableCell sx={{
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                p: 1
-              }}>
-                Vehicle Type
-              </TableCell>
+              {[
+                "Sr No.",
+                "Reg. No.",
+                "Plate",
+                "Captured",
+                "Site",
+                "Location",
+                "Vehicle Type",
+              ].map((label) => (
+                <TableCell
+                  key={label}
+                  align='left'
+                >
+                  {label}
+                </TableCell>
+              ))}
             </TableRow>
           </TableHead>
           <TableBody sx={{
-            '& .MuiTableCell-root': {
-              borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-              '&:last-child': {
-                borderRight: 'none',
-              }
-            }
+            "& .MuiTableCell-root": {
+              borderBottom: "1px solid rgba(0, 119, 255, 0.15)",
+              px: { xs: 1, sm: 1.2 },
+              py: { xs: 0.75, sm: 1 },
+              fontSize: { xs: 12, sm: 13 },
+              whiteSpace: { xs: "nowrap", sm: "nowrap" },
+            },
           }}>
             {livemontoring?.length > 0 ? (
               livemontoring.map((detection, index) => (
@@ -246,53 +224,55 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
                     }
                   }}
                 >
-                  <TableCell sx={{
-                    fontWeight: 600,
-                    whiteSpace: "nowrap",
-                    p: 1,
-                  }}>
+                  <TableCell sx={{ fontWeight: 600, }}>
                     {page * rowsPerPage + index + 1}
                   </TableCell>
 
-                  <TableCell sx={{
-                    whiteSpace: "nowrap",
-                    p: 1,
-                    cursor: 'pointer',
-                    ":hover": { textDecoration: 'underline' },
-                  }} onClick={() => navigate(`/vehicle-details/${detection.registration_number}`)}
+                  <TableCell
+                    sx={{
+                      cursor: "pointer",
+                      "&:hover .reg": { textDecoration: "underline" },
+                    }}
+                    onClick={() =>
+                      navigate(`/vehicle-details/${detection.registration_number}`)
+                    }
                   >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                       <Avatar
                         sx={{
-                          bgcolor: `#0077ff15`,
-                          color: "#0077ff",
-                          width: 30,
-                          height: 30,
+                          bgcolor: "#1976d215",
+                          color: "#1976d2",
+                          width: 25,
+                          height: 25,
                         }}
                       >
                         {getVehicleIcon(detection.vehicle_type)}
                       </Avatar>
-                      <Typography variant="body2" fontWeight={700}
+
+                      <Typography
+                        className="reg"
                         sx={{
+                          fontSize: 12,
+                          fontWeight: 600,
                           color: "#1a237e",
-                          letterSpacing: 0.2
-                        }}>
+                          letterSpacing: 0.3,
+                        }}
+                      >
                         {detection.registration_number}
                       </Typography>
                     </Box>
                   </TableCell>
 
-                  <TableCell sx={{
-                    p: 1,
-                  }}>
+
+                  <TableCell>
                     <Box
                       sx={{
-                        width: '100%',
-                        height: { xs: 36, sm: 50 },
+                        width: "100%",
+                        height: 36,
                         borderRadius: 0,
                         overflow: "hidden",
-                        position: "relative",
-                        border: '1px solid rgba(0, 119, 255, 0.2)',
+                        border: "1px solid rgba(0,0,0,0.1)",
+                        bgcolor: "#fafafa",
                       }}
                     >
                       <Box
@@ -303,43 +283,46 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
                           width: "100%",
                           height: "100%",
                           objectFit: "fill",
-                          objectPosition: "center"
                         }}
                       />
                     </Box>
                   </TableCell>
 
-                  <TableCell sx={{
-                    whiteSpace: "nowrap",
-                    p: 1,
-                  }}>
-                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-                        <CalendarToday sx={{ fontSize: 12, mr: 0.5, color: '#666' }} />
-                        <Typography variant="body2" fontWeight={500}>
+
+                  <TableCell>
+                    <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25 }}>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                        <CalendarToday sx={{ fontSize: 12, color: "text.secondary" }} />
+                        <Typography sx={{ fontSize: 12, fontWeight: 500 }}>
                           {formatDate(detection.captured_at)}
                         </Typography>
                       </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <AccessTime sx={{ fontSize: 12, mr: 0.5, color: '#666' }} />
-                        <Typography variant="body2" color="text.secondary">
+
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                        <AccessTime sx={{ fontSize: 11, color: "text.secondary" }} />
+                        <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
                           {formatTime(detection.captured_at)}
                         </Typography>
                       </Box>
                     </Box>
                   </TableCell>
 
-                  <TableCell sx={{
-                    whiteSpace: "nowrap",
-                    p: 1,
-                  }}>
-                    {detection.camera.site.site_name}
+
+
+                  <TableCell>
+                    <Typography
+                      sx={{
+                        fontSize: 13,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {detection.camera.site.site_name}
+                    </Typography>
                   </TableCell>
 
-                  <TableCell sx={{
-                    whiteSpace: "nowrap",
-                    p: 1,
-                  }}>
+
+                  <TableCell>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                       <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
                       <Typography variant="body2" fontWeight={500}>
@@ -350,7 +333,6 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
 
                   <TableCell sx={{
                     whiteSpace: "nowrap",
-                    p: 1
                   }}>
                     {detection.vehicle_type}
                   </TableCell>
@@ -359,7 +341,7 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
             ) : (
               <TableRow>
                 <TableCell
-                  colSpan={9}
+                  colSpan={7}
                   align="center"
                   sx={{
                     py: 6,
@@ -399,7 +381,7 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
         onRowsPerPageChange={handleChangeRowsPerPage}
         sx={{
           '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-            fontSize: '0.875rem'
+            fontSize: '0.8rem'
           }
         }}
       />

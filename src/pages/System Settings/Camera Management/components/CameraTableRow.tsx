@@ -33,7 +33,7 @@ interface CameraTableRowProps {
     onViewVideo: (camera: Camera) => void;
     onEditCamera: (camera: Camera) => void;
     onDelete: (id: string) => void;
-    loading:boolean
+    loading: boolean
 }
 
 
@@ -64,7 +64,7 @@ const CameraTableRow: React.FC<CameraTableRowProps> = ({
     };
 
     const handleCloseDeleteModal = () => {
-            setDeleteModalOpen(false);
+        setDeleteModalOpen(false);
     };
 
 
@@ -87,25 +87,46 @@ const CameraTableRow: React.FC<CameraTableRowProps> = ({
                         backgroundColor: 'rgba(0, 119, 255, 0.02)'
                     }
                 }}>
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell sx={{ fontWeight: 600 }}>
                     {page * rowsPerPage + index + 1}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                    {camera.camera_id}
+                <TableCell sx={{ fontWeight: 600 }}>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            fontWeight: "600",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {camera.camera_id}
+                    </Typography>
                 </TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{camera.site.site_name}</TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {camera.site.site_name}
+                    </Typography>
+                </TableCell>
+                <TableCell>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <LocationOn sx={{ fontSize: 14, mr: 0.5, color: '#ff4444' }} />
-                        {camera.location.location_name}
+                        <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
+                        <Typography variant="body2" fontWeight={500}>
+                            {camera.location.location_name}
+                        </Typography>
                     </Box>
                 </TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell>
                     <Typography variant="body2" fontWeight={600} color="#1a237e">
                         {camera.ip_address}
                     </Typography>
                 </TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell>
                     <Chip
                         label={camera.health_status}
                         size="small"
@@ -113,6 +134,7 @@ const CameraTableRow: React.FC<CameraTableRowProps> = ({
                             bgcolor: getStatusColor(camera.health_status),
                             color: "#fff",
                             fontWeight: 500,
+                            fontSize: 12,
 
                             "& .MuiChip-icon": {
                                 color: "#fff",
@@ -121,8 +143,7 @@ const CameraTableRow: React.FC<CameraTableRowProps> = ({
                         icon={camera.health_status === "online" ? <Wifi /> : <WifiOff />}
                     />
                 </TableCell>
-                {/* <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{camera.lastActive}</TableCell> */}
-                <TableCell align="center" sx={{ whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell>
                     <Stack direction="row" spacing={0.5} justifyContent="center">
                         <Tooltip title="View Details">
                             <IconButton

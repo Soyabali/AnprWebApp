@@ -20,8 +20,8 @@ interface DashboardStatsProps {
 }
 
 const cardBaseSx = {
-    p: 2,
-    borderRadius: 0,
+    // p: 1,
+    borderRadius: '5px',
     boxShadow: "0 4px 12px rgba(0, 119, 255, 0.05)",
     transition: "all 0.3s ease",
     position: "relative",
@@ -43,7 +43,7 @@ const LiveMonitoringCount = ({ data, loading }: DashboardStatsProps) => {
 
     if (loading) {
         return (
-            <Grid container spacing={2}>
+            <Grid container spacing={1}>
                 {Array.from({ length: 5 }).map((_, i) => (
                     <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }} key={i}>
                         <StatCardSkeleton />
@@ -53,7 +53,7 @@ const LiveMonitoringCount = ({ data, loading }: DashboardStatsProps) => {
         );
     }
     return (
-        <Grid container spacing={2}>
+        <Grid container spacing={1}>
             {data.map((item, index) => (
                 <Grid
                     key={index}
@@ -111,7 +111,12 @@ const LiveMonitoringCount = ({ data, loading }: DashboardStatsProps) => {
                                         alignItems: "center",
                                         gap: 0.5,
                                         mb: 0.5,
-                                        fontSize: "1rem",
+                                        fontSize: {
+                                            xs: "0.75rem",
+                                            sm: "0.875rem",
+                                            md: "1rem",
+                                            lg: "0.8rem"
+                                        },
                                     }}
                                 >
                                     {item.label}
@@ -125,7 +130,7 @@ const LiveMonitoringCount = ({ data, loading }: DashboardStatsProps) => {
                                         WebkitBackgroundClip: "text",
                                         WebkitTextFillColor: "transparent",
                                         mb: 0.5,
-                                        fontSize: { xs: "1.5rem", sm: "1.75rem" },
+                                        fontSize: { xs: "1rem", sm: "1.3rem" },
                                     }}
                                 >
                                     {typeof item.value === "number" ? item.value.toLocaleString() : item.value}
@@ -135,8 +140,13 @@ const LiveMonitoringCount = ({ data, loading }: DashboardStatsProps) => {
                                         variant="caption"
                                         sx={{
                                             color: "white",
-                                            fontSize: "0.9rem",
                                             display: "block",
+                                            fontSize: {
+                                                xs: "0.75rem",
+                                                sm: "0.85rem",
+                                                md: "0.5rem",
+                                                lg: "0.7rem",
+                                            },
                                         }}
                                     >
                                         {item.description}

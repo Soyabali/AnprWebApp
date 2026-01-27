@@ -28,7 +28,7 @@ import DirectionsCarIcon from "@mui/icons-material/DirectionsCar";
 import { useAuth } from "../context/AuthContext";
 
 
-const drawerWidth = 250;
+const drawerWidth = 210;
 const collapsedWidth = 70;
 
 const navItems = [
@@ -112,7 +112,7 @@ const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
       >
         {!collapsed && (
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <DataUsage sx={{ color: "#0077ff", fontSize: 20 }} />
+            <DataUsage sx={{ color: "#0077ff", fontSize: 18}} />
             <Typography
               variant="subtitle1"
               fontWeight={600}
@@ -120,6 +120,12 @@ const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
                 background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
+                fontSize: {
+                  xs: "0.75rem",
+                  sm: "0.875rem",
+                  md: "0.9rem",
+                  lg: "0.9rem"
+                },
               }}
             >
               ANPR Dashboard
@@ -133,7 +139,7 @@ const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
             size="small"
             sx={{
               color: "#0077ff",
-              background: "rgba(0, 119, 255, 0.1)",
+              background: "rgba(37, 116, 207, 0.1)",
               "&:hover": {
                 background: "rgba(0, 119, 255, 0.2)",
               },
@@ -162,10 +168,10 @@ const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
                       }
                     }}
                     sx={{
-                      minHeight: 48,
+                      minHeight: 40,
                       justifyContent: "center",
                       px: 2,
-                      borderRadius: 1,
+                      borderRadius: 0,
                       mb: 2,
                       "&.active": {
                         background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
@@ -192,7 +198,7 @@ const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
                     }
                   }}
                   sx={{
-                    minHeight: 48,
+                    minHeight: 40,
                     borderRadius: 0,
                     mb: 3,
                     "&.active": {
@@ -209,14 +215,19 @@ const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
                     },
                   }}
                 >
-                  <ListItemIcon sx={{ minWidth: 40, color: "inherit" }}>
+                  <ListItemIcon sx={{ minWidth: 30, color: "inherit" }}>
                     {item.icon}
                   </ListItemIcon>
                   <ListItemText
                     primary={item.label}
                     primaryTypographyProps={{
-                      fontSize: "0.9rem",
-                      fontWeight: 500,
+                      fontSize: {
+                        xs: "0.75rem",
+                        sm: "0.875rem",
+                        md: "0.9rem",
+                        lg: "0.8rem"
+                      },
+                      fontWeight: 600,
                     }}
                   />
                 </ListItemButton>

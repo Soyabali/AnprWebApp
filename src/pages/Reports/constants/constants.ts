@@ -18,10 +18,10 @@ export const FILE_TYPES = {
 };
 
 export const STATUS_CONFIG = {
-    completed: { color: 'success', icon: 'CheckCircle' },
-    processing: { color: 'warning', icon: 'Pending' },
-    pending: { color: 'info', icon: 'Pending' },
-    failed: { color: 'error', icon: 'Error' }
+    Completed: { color: 'success', icon: 'CheckCircle' },
+    Processing: { color: 'warning', icon: 'Pending' },
+    Pending: { color: 'info', icon: 'Pending' },
+    Failed: { color: 'error', icon: 'Error' }
 };
 
 

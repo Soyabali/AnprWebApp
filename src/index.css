@@ -17,6 +17,7 @@
 
 html {
   scroll-behavior: smooth;
+  /* font-size: 0.875rem; */
 }
 
 body {
@@ -52,4 +53,25 @@ body {
 * {
   scrollbar-width: thin;
   scrollbar-color: #0077ff #ffffff;
+}
+
+
+.camera-svg {
+  width: 18px;
+  height: 18px;
+  fill: white;
+}
+
+
+/* Fix Google Maps InfoWindow close button spacing */
+.gm-style-iw-chr{
+  display: none !important;
+}
+
+.gm-style-iw-ch {
+  padding-top: 0 !important;
+}
+
+.gm-style .gm-style-iw-d{
+  overflow: hidden !important;
 }

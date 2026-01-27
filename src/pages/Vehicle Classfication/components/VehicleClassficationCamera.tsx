@@ -1,9 +1,22 @@
 /** @format */
 
-import { Box, Typography, Card, Grid, Paper, Chip } from "@mui/material";
-import { LocationOn, DirectionsCar, CalendarToday, AccessTime, CameraAlt, } from "@mui/icons-material";
+import { Box, Typography, Card, Grid, Paper } from "@mui/material";
+import { LocationOn, DirectionsCar, CalendarToday, AccessTime, CameraAlt, LocalShipping, TwoWheeler, } from "@mui/icons-material";
 import { VehicleClassficationCameraProps } from "../types/vehicleclassficationType";
 import { formatDate, formatTime } from "../../../utils/utils";
+import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
+
+
+const getVehicleIcon = (type: string) => {
+    switch (type) {
+        case '4-Wheeler': return <DirectionsCar sx={{ fontSize: "19px" }} />;
+        case 'Heavy Vehicle': return <LocalShipping sx={{ fontSize: "19px" }} />;
+        case '2-Wheeler': return <TwoWheeler sx={{ fontSize: "19px" }} />;
+        case '3-Wheeler': return <ElectricRickshawIcon sx={{ fontSize: "19px" }} />;
+        default: return <DirectionsCar sx={{ fontSize: "19px" }} />;
+    }
+};
+
 
 const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
     currentDetection,
@@ -11,7 +24,17 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
 }) => {
 
     return (
-        <Card sx={{ p: 2, borderRadius: 0, height: "100%", display: "flex", flexDirection: "column" }}>
+        <Card
+            sx={{
+                p: 2,
+                borderRadius: '5px',
+                height: "100%",
+                background: "#ffffff",
+                display: "flex",
+                flexDirection: "column",
+                boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
+            }}
+        >
             {!currentDetection ?
                 <Box
                     sx={{
@@ -30,7 +53,15 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                 </Box>
                 : <>
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-                        <Typography variant="h6" fontWeight={600}>
+                        <Typography
+                            component="h2"
+                            sx={{
+                                fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+                                fontWeight: 600,
+                                color: "text.primary",
+                                lineHeight: 1.3,
+                            }}
+                        >
                             Latest Classified Vehicle
                         </Typography>
                         {/* <Typography variant="caption" color="text.secondary">
@@ -42,8 +73,8 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                         sx={{
                             height: {
                                 xs: 220,
-                                sm: 300,
-                                md: 350,
+                                sm: 200,
+                                md: 250,
                             },
                             borderRadius: '5px',
                             position: "relative",
@@ -71,7 +102,7 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                         <Box
                             sx={{
                                 position: "absolute",
-                                top: 15,
+                                top: 12,
                                 right: 15,
                                 background: "#ff4444",
                                 color: "white",
@@ -94,80 +125,212 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                     <Paper
                         elevation={0}
                         sx={{
-                            p: 2,
+                            p: 1,
                             mt: 2,
-                            borderRadius: "8px",
-                            backgroundColor: "#ffffff",
-                            border: "1px solid rgba(0, 0, 0, 0.06)",
-                            boxShadow: `
-      0px 1px 2px rgba(0, 0, 0, 0.04),
-      0px 4px 12px rgba(0, 0, 0, 0.06)
-    `,
+                            borderRadius: 1,
+                            bgcolor: "#fff",
+                            border: "2px solid rgba(0,0,0,0.08)",
                         }}
                     >
-                        <Grid container spacing={2} sx={{ marginTop: "1rem" }}>
+                        <Grid container spacing={2} alignItems="stretch">
                             <Grid size={{ xs: 12, md: 12 }}>
                                 <Box sx={{ flex: 1 }}>
-                                    <Typography variant="subtitle2" fontWeight={600} color="text.secondary" gutterBottom>
-                                        DETECTION DETAILS
+                                    <Typography
+                                        sx={{
+                                            fontSize: 14,
+                                            fontWeight: 600,
+                                            color: "text.primary",
+                                            mb: 1,
+                                        }}
+                                    >
+                                        Detection Details
                                     </Typography>
 
                                     <Box sx={{ mt: 1 }}>
                                         {/* Vehicle Type */}
-                                        <Box sx={{ display: "flex", alignItems: "center", mb: 1, p: 1, background: "rgba(0, 119, 255, 0.05)", borderRadius: 1 }}>
-                                            <DirectionsCar sx={{ color: "#0077ff", mr: 1.5 }} />
-                                            <Box sx={{ flex: 1 }}>
-                                                <Typography variant="body2" color="text.secondary">Vehicle Type</Typography>
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                minHeight: 48,
+                                                mb: 1,
+                                                p: 1,
+                                                background: "rgba(0, 119, 255, 0.05)",
+                                                borderRadius: '5px'
+                                            }}
+                                        >
+                                            <Typography
+                                                sx={{
+                                                    fontWeight: 700,
+                                                    color: "#0077ff",
+                                                    mr: 1,
+                                                    fontSize: 16
+                                                }}
+                                            >
+                                                {getVehicleIcon(currentDetection.vehicle_type)}
+                                            </Typography>
+                                            <Box
+                                                sx={{ flex: 1 }}
+                                            >
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontSize: 13,
+                                                        fontWeight: '700',
+                                                        mb: '2px'
+                                                    }} color="text.secondary"
+                                                >
+                                                    Vehicle Type
+                                                </Typography>
                                                 {/* <Typography variant="body1" fontWeight={600} fontSize={15}>{currentDetection.vehicle_make} •  {currentDetection.vehicle_model}</Typography> */}
-                                                <Typography variant="body1" fontWeight={600} fontSize={15}>Null</Typography>
+                                                <Typography variant="body1" fontWeight={700} fontSize={13}>
+                                                    {currentDetection.vehicle_type}
+                                                </Typography>
                                             </Box>
-                                            <Chip label={currentDetection.vehicle_type} size="small" color="primary" variant="outlined" />
+                                            {/* <Chip label={currentDetection.vehicle_type} size="small" color="primary" variant="outlined" /> */}
                                         </Box>
 
                                         {/* Camera Id */}
-                                        <Box sx={{ display: "flex", alignItems: "center", mb: 1, p: 1, background: "rgba(0, 119, 255, 0.05)", borderRadius: 1 }}>
-                                            <CameraAlt sx={{ color: "#9c27b0", mr: 1.5 }} />
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                minHeight: 48,
+                                                mb: 1,
+                                                p: 1,
+                                                background: "rgba(0, 119, 255, 0.05)",
+                                                borderRadius: '5px'
+                                            }}>
+                                            <CameraAlt
+                                                sx={{
+                                                    color: "#9c27b0",
+                                                    mr: 1,
+                                                    fontSize: 16
+                                                }} />
                                             <Box sx={{ flex: 1 }}>
-                                                <Typography variant="body2" color="text.secondary">Camera Id</Typography>
-                                                <Typography variant="body1" fontWeight={600} fontSize={15}>{currentDetection.camera.camera_id}</Typography>
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontSize: 13,
+                                                        fontWeight: '700',
+                                                        mb: '2px'
+                                                    }} color="text.secondary"
+                                                >
+                                                    Camera Id
+                                                </Typography>
+                                                <Typography
+                                                    variant="body1"
+                                                    fontWeight={700}
+                                                    fontSize={13}>
+                                                    {currentDetection.camera.camera_id}
+                                                </Typography>
                                             </Box>
                                         </Box>
 
                                         {/* Location */}
-                                        <Box sx={{ display: "flex", alignItems: "center", mb: 1, p: 1, background: "rgba(0, 119, 255, 0.05)", borderRadius: 1 }}>
-                                            <LocationOn sx={{ color: "#ff4444", mr: 1.5 }} />
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                minHeight: 48,
+                                                mb: 1,
+                                                p: 1,
+                                                background: "rgba(0, 119, 255, 0.05)",
+                                                borderRadius: '5px'
+                                            }}
+                                        >
+                                            <LocationOn
+                                                sx={{
+                                                    color: "#ff4444",
+                                                    mr: 1,
+                                                    fontSize: 16
+                                                }}
+                                            />
                                             <Box sx={{ flex: 1 }}>
-                                                <Typography variant="body2" color="text.secondary">Camera Location</Typography>
-                                                <Typography variant="body1" fontWeight={600} fontSize={15}>{currentDetection.camera.location.location_name}</Typography>
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontSize: 13,
+                                                        fontWeight: '700',
+                                                        mb: '2px'
+                                                    }} color="text.secondary">
+                                                    Camera Location
+                                                </Typography>
+                                                <Typography variant="body1" fontWeight={700} fontSize={13}> {currentDetection.camera.location.location_name}</Typography>
                                             </Box>
                                         </Box>
-
                                         {/* Site */}
-                                        <Box sx={{ display: "flex", alignItems: "center", mb: 1, p: 1, background: "rgba(0, 119, 255, 0.05)", borderRadius: 1 }}>
-                                            <LocationOn sx={{ color: "#ff4444", mr: 1.5 }} />
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                minHeight: 48,
+                                                mb: 1,
+                                                p: 1,
+                                                background: "rgba(0, 119, 255, 0.05)",
+                                                borderRadius: '5px'
+                                            }}>
+                                            <LocationOn sx={{ color: "#ff4444", mr: 1, fontSize: 16 }} />
                                             <Box sx={{ flex: 1 }}>
-                                                <Typography variant="body2" color="text.secondary">Camera Site</Typography>
-                                                <Typography variant="body1" fontWeight={600} fontSize={15}>{currentDetection.camera.site.site_name}</Typography>
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontSize: 13,
+                                                        fontWeight: '700',
+                                                        mb: '2px'
+                                                    }} color="text.secondary"
+                                                >Camera Site</Typography>
+                                                <Typography variant="body1" fontWeight={700} fontSize={13}> {currentDetection.camera.site.site_name}</Typography>
                                             </Box>
                                         </Box>
 
                                         {/* Date & Time */}
                                         <Grid container spacing={1}>
                                             <Grid size={{ xs: 6 }}>
-                                                <Box sx={{ display: "flex", alignItems: "center", p: 1, background: "rgba(0, 119, 255, 0.05)", borderRadius: 1, height: "100%" }}>
-                                                    <CalendarToday sx={{ color: "#00c853", mr: 1.5, fontSize: "1rem" }} />
+                                                <Box
+                                                    sx={{
+                                                        display: "flex",
+                                                        alignItems: "center",
+                                                        minHeight: 48,
+                                                        p: 1,
+                                                        background: "rgba(0, 119, 255, 0.05)",
+                                                        borderRadius: '5px',
+                                                        height: "100%"
+                                                    }}>
+                                                    <CalendarToday sx={{ color: "#00c853", mr: 1, fontSize: 16 }} />
                                                     <Box>
-                                                        <Typography variant="body2" color="text.secondary">Date</Typography>
-                                                        <Typography variant="body1" fontWeight={600} fontSize={15}>{formatDate(currentDetection.captured_at)}</Typography>
+                                                        <Typography
+                                                            variant="body2"
+                                                            sx={{
+                                                                fontSize: 13,
+                                                                fontWeight: '700',
+                                                                mb: '2px'
+                                                            }} color="text.secondary">
+                                                            Date
+                                                        </Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatDate(currentDetection.captured_at)}</Typography>
                                                     </Box>
                                                 </Box>
                                             </Grid>
                                             <Grid size={{ xs: 6 }}>
-                                                <Box sx={{ display: "flex", alignItems: "center", p: 1, background: "rgba(0, 119, 255, 0.05)", borderRadius: 1, height: "100%" }}>
-                                                    <AccessTime sx={{ color: "#9c27b0", mr: 1.5, fontSize: "1rem" }} />
+                                                <Box
+                                                    sx={{
+                                                        display: "flex",
+                                                        alignItems: "center",
+                                                        minHeight: 48,
+                                                        p: 1,
+                                                        background: "rgba(0, 119, 255, 0.05)",
+                                                        borderRadius: '5px',
+                                                        height: "100%"
+                                                    }}>
+                                                    <AccessTime sx={{ color: "#9c27b0", mr: 1, fontSize: 16 }} />
                                                     <Box>
-                                                        <Typography variant="body2" color="text.secondary">Time</Typography>
-                                                        <Typography variant="body1" fontWeight={600} fontSize={15}>{formatTime(currentDetection.captured_at)}</Typography>
+                                                        <Typography variant="body2" sx={{
+                                                            fontSize: 13,
+                                                            fontWeight: '700',
+                                                            mb: '2px'
+                                                        }} color="text.secondary">Time</Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatTime(currentDetection.captured_at)}</Typography>
                                                     </Box>
                                                 </Box>
                                             </Grid>

@@ -92,13 +92,19 @@ const MapPreview: React.FC<MapPreviewProps> = ({
                     mb: 2,
                 }}
             >
-                <Typography variant="h6">Map Preview</Typography>
+                <Typography component="h2"
+                    sx={{
+                        fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+                        fontWeight: 600,
+                        color: "text.primary",
+                        lineHeight: 1.3,
+                    }}>Map Preview</Typography>
 
                 <Button
                     variant="outlined"
                     startIcon={<Refresh />}
                     onClick={handleReset}
-                    sx={{ borderRadius: '5px' }}
+                    sx={{ borderRadius: '5px', fontSize: '13px' }}
                 >
                     Reset
                 </Button>
@@ -201,8 +207,14 @@ const MapPreview: React.FC<MapPreviewProps> = ({
 
                 {/* SETTINGS */}
                 <Grid size={{ xs: 12, md: 3 }}>
-                    <Paper sx={{ p: 2, height: 500, borderRadius: '5px', border: "1px solid #3BC1A8" }}>
-                        <Typography variant="h6">Preview Settings</Typography>
+                    <Paper sx={{ p: 1, height: 500, borderRadius: '5px', border: "1px solid #3BC1A8" }}>
+                        <Typography component="h2"
+                            sx={{
+                                fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1rem" },
+                                fontWeight: 600,
+                                color: "text.primary",
+                                lineHeight: 1.3,
+                            }}>Preview Settings</Typography>
 
                         <Box sx={{ mt: 2 }}>
                             <FormControl fullWidth size="small">
@@ -215,7 +227,7 @@ const MapPreview: React.FC<MapPreviewProps> = ({
                                             e.target.value as MapConfiguration["map_style"]
                                         )
                                     }
-                                    sx={{ borderRadius: '5px' }}
+                                    sx={{ borderRadius: '5px', fontSize:'13px' }}
                                 >
                                     <MenuItem value="roadmap">Roadmap</MenuItem>
                                     <MenuItem value="satellite">Satellite</MenuItem>
@@ -227,8 +239,8 @@ const MapPreview: React.FC<MapPreviewProps> = ({
                             </FormControl>
                         </Box>
 
-                        <Box sx={{ mt: 3 }}>
-                            <Typography gutterBottom>Zoom: {zoom}</Typography>
+                        <Box sx={{ mt: 2 }}>
+                            <Typography gutterBottom sx={{fontSize:'15px'}}>Zoom: {zoom}</Typography>
                             <Slider
                                 min={1}
                                 max={20}
@@ -239,7 +251,7 @@ const MapPreview: React.FC<MapPreviewProps> = ({
                         </Box>
 
                         <Box sx={{ mt: 3 }}>
-                            <Typography gutterBottom>Features</Typography>
+                            <Typography gutterBottom sx={{fontSize:'15px'}}>Features</Typography>
                             {["traffic", "heatmaps", "geofencing"].map((f) => (
                                 <Chip
                                     key={f}

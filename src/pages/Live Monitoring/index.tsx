@@ -22,32 +22,32 @@ const mapCountSummaryToStats = (
         {
             label: "Today",
             value: summary.today,
-            gradient: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+            gradient: "#1976d2",
             description: "Detections today",
         },
         {
             label: "This Week",
             value: summary.week,
-            gradient: "linear-gradient(135deg, #00c853 0%, #64dd17 100%)",
+            gradient: "#2e7d32",
             description: "Weekly total",
         },
         {
             label: "This Month",
             value: summary.month,
-            gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
+            gradient: "#ed6c02",
             description: "Monthly total",
         },
         {
             label: "This Year",
             value: summary.year,
-            gradient: "linear-gradient(135deg, #ff4081 0%, #ff6b6b 100%)",
+            gradient: "#d32f2f",
             description: "Yearly total",
         },
         {
             label: "Total Records",
             value: summary.year,
-            gradient: "linear-gradient(135deg, #009688 0%, #4db6ac 100%)",
-            description: "Total vehicle records captured",
+            gradient: "#455a64",
+            description: "All records",
         },
         // {
         //     label: "Total Cameras",
@@ -113,7 +113,7 @@ const LiveMonitoringPage = () => {
                     page: p.page + 1,
                     page_size: p.rowsPerPage,
                     location_id: p.appliedFilters.locationFilter,
-                    site_name: p.appliedFilters.siteFilter,
+                    site_id: p.appliedFilters.siteFilter,
                     camera_id: p.appliedFilters.cameraFilter,
                 }
             ),

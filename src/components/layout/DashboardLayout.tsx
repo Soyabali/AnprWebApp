@@ -110,7 +110,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             xs: "100%",
             md: "calc(100% - 200px)"
           },
-          // marginLeft: { xs: 0, md: "260px" },
           transition: "margin-left 0.3s ease, width 0.3s ease",
         }}
       >
@@ -129,7 +128,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         >
           <Box
             sx={{
-              // maxWidth: { xs: "100%", lg: "1600px", xl: "1600px" },
               mx: "auto",
               width: "100%",
             }}
@@ -153,7 +151,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           <Typography
             variant="caption"
             sx={{
-              // fontSize: { xs: "0.7rem", sm: "0.75rem" },
               fontWeight: 500,
               display: "block",
               color: "text.secondary",

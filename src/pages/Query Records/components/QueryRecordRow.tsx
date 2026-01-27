@@ -57,15 +57,13 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                 }
             }}
         >
-            <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+            <TableCell sx={{ fontWeight: 600 }}>
                 {page * rowsPerPage + index + 1}
             </TableCell>
             <TableCell
                 sx={{
-                    whiteSpace: "nowrap",
-                    p: 1.5,
-                    cursor: 'pointer',
-                    ":hover": { textDecoration: 'underline' },
+                    cursor: "pointer",
+                    "&:hover .reg": { textDecoration: "underline" },
                 }}
                 onClick={() => onViewDetails(record)}
             >
@@ -74,31 +72,33 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                         sx={{
                             bgcolor: `#0077ff15`,
                             color: "#0077ff",
-                            width: 40,
-                            height: 40,
+                            width: 25,
+                            height: 25,
                         }}
                     >
                         {getVehicleIcon(record.vehicle_type)}
                     </Avatar>
-                    <Typography variant="body2" fontWeight={700}
+                    <Typography className="reg"
                         sx={{
+                            fontSize: 12,
+                            fontWeight: 600,
                             color: "#1a237e",
-                            letterSpacing: 0.5
+                            letterSpacing: 0.3,
                         }}>
                         {record.registration_number}
                     </Typography>
                 </Box>
             </TableCell>
 
-            <TableCell sx={{ p: 1.5, display:'flex', alignItems:"center", justifyContent:"center"}}>
+            <TableCell sx={{width:"200px"}}>
                 <Box
                     sx={{
-                        width: '210px',
-                        height: { xs: 36, sm: 50 },
+                        width: "100%",
+                        height: 36,
                         borderRadius: 0,
                         overflow: "hidden",
-                        position: "relative",
-                        border: '1px solid rgba(0, 119, 255, 0.2)',
+                        border: "1px solid rgba(0,0,0,0.1)",
+                        bgcolor: "#fafafa",
                     }}
                 >
                     <Box
@@ -109,21 +109,20 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                             width: "100%",
                             height: "100%",
                             objectFit: "fill",
-                            objectPosition: "center"
                         }}
                     />
                 </Box>
             </TableCell>
 
-            <TableCell sx={{ p: 1.5 }}>
+            <TableCell>
                 <Box
                     sx={{
                         width: '100%',
-                        height: { xs: 36, sm: 50 },
+                        height: { xs: 36, sm: 36 },
                         borderRadius: 0,
                         overflow: "hidden",
-                        position: "relative",
                         border: '1px solid rgba(0, 119, 255, 0.2)',
+                        bgcolor: "#fafafa",
                     }}
                 >
                     <Box
@@ -140,37 +139,47 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                 </Box>
             </TableCell>
 
-            <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
-                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-                        <CalendarToday sx={{ fontSize: 12, mr: 0.5, color: '#666' }} />
-                        <Typography variant="body2" fontWeight={500}>
+            <TableCell>
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                        <CalendarToday sx={{ fontSize: 12, color: "text.secondary" }} />
+                        <Typography sx={{ fontSize: 12, fontWeight: 500 }}>
                             {formatDate(record.captured_at)}
                         </Typography>
                     </Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <AccessTime sx={{ fontSize: 12, mr: 0.5, color: '#666' }} />
-                        <Typography variant="body2" color="text.secondary">
+
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                        <AccessTime sx={{ fontSize: 11, color: "text.secondary" }} />
+                        <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
                             {formatTime(record.captured_at)}
                         </Typography>
                     </Box>
                 </Box>
             </TableCell>
 
-            <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
-                {record.camera.site.site_name}
+            <TableCell>
+                <Typography
+                    sx={{
+                        fontSize: 13,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                    }}
+                >
+                    {record.camera.site.site_name}
+                </Typography>
             </TableCell>
 
-            <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
-                <Box sx={{ display: '-flex', alignItems: 'center' }}>
-                    <LocationOn sx={{ fontSize: 14, mr: 0.5, color: '#ff4444' }} />
-                    <Typography variant="body2">
+
+            <TableCell>
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
+                    <Typography variant="body2" fontWeight={500}>
                         {record.camera.location.location_name}
                     </Typography>
                 </Box>
             </TableCell>
 
-            <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>
+            <TableCell sx={{ whiteSpace: "nowrap" }}>
                 {record.vehicle_type}
             </TableCell>
         </TableRow>

@@ -68,7 +68,14 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
 
     return (
         <Box>
-            <Typography variant="h6" gutterBottom>
+            <Typography component="h2"
+                sx={{
+                    fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1rem" },
+                    fontWeight: 600,
+                    color: "text.primary",
+                    lineHeight: 1.3,
+                    mb: "10px"
+                }}>
                 Select Map Provider
             </Typography>
 
@@ -88,16 +95,16 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                     >
                         <CardContent>
                             <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                                <Google sx={{ fontSize: 40, color: '#4285F4', mr: 2 }} />
+                                <Google sx={{ fontSize: 30, color: '#4285F4', mr: 2 }} />
                                 <Box>
-                                    <Typography variant="h6">Google Maps</Typography>
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="h6" sx={{ fontSize: "18px" }}>Google Maps</Typography>
+                                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: "15px" }}>
                                         High-quality satellite & street maps
                                     </Typography>
                                 </Box>
                             </Box>
 
-                            <Typography variant="body2" paragraph>
+                            <Typography variant="body2" paragraph sx={{ fontSize: "14px" }}>
                                 • High-resolution satellite imagery
                                 • Street View integration
                                 • Real-time traffic data
@@ -129,16 +136,16 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                     >
                         <CardContent>
                             <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                                <MapIcon sx={{ fontSize: 40, color: '#1EB300', mr: 2 }} />
+                                <MapIcon sx={{ fontSize: 30, color: '#1EB300', mr: 2 }} />
                                 <Box>
-                                    <Typography variant="h6">Leaflet/OpenStreetMap</Typography>
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="h6" sx={{ fontSize: "18px" }}>Leaflet/OpenStreetMap</Typography>
+                                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: "15px" }}>
                                         Open-source mapping solution
                                     </Typography>
                                 </Box>
                             </Box>
 
-                            <Typography variant="body2" paragraph>
+                            <Typography variant="body2" paragraph sx={{ fontSize: "14px" }}>
                                 • Completely free & open-source
                                 • No API key required
                                 • Extensive plugin ecosystem
@@ -157,10 +164,9 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
             </Grid>
 
             {mapConfig.map_provider === 'google' && (
-                <Box sx={{ mt: 4 }}>
-                    <Divider sx={{ mb: 3 }} />
-
-                    <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box sx={{ mt: 2 }}>
+                    <Divider sx={{ mb: 2 }} />
+                    <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: "18px" }}>
                         <Key />
                         Google Maps API Configuration
                     </Typography>
@@ -213,6 +219,7 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                                 onClick={handleSaveApiKey}
                                 disabled={isSaving || !apiKey.trim()}
                                 startIcon={<Save />}
+                                sx={{fontSize:"13px"}}
                             >
                                 {isSaving ? 'Saving...' : 'Save API Key'}
                             </Button>
@@ -222,6 +229,7 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                                 href="https://console.cloud.google.com/google/maps-apis"
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                 sx={{fontSize:"13px"}}
                             >
                                 Get API Key
                             </Button>
@@ -231,6 +239,7 @@ const MapProviderConfig: React.FC<MapProviderConfigProps> = ({
                                 href="https://developers.google.com/maps/documentation/javascript/get-api-key"
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                 sx={{fontSize:"13px"}}
                             >
                                 Documentation
                             </Button>

@@ -7,6 +7,7 @@ import {
     Stack,
     IconButton,
     Tooltip,
+    Typography,
 } from "@mui/material";
 import {
     Edit,
@@ -78,11 +79,21 @@ const UserRoleTableRow: React.FC<UserTableRowProps> = ({
                         backgroundColor: 'rgba(0, 119, 255, 0.02)'
                     }
                 }}>
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell sx={{ fontWeight: 600 }}>
                     {page * rowsPerPage + index + 1}
                 </TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap", p: 1.5 }}>{userRole.name}</TableCell>
-                <TableCell sx={{ p: 1.5 }}>
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {userRole.name}
+                    </Typography>
+                </TableCell>
+                <TableCell>
                     <ul style={{ margin: 0, paddingLeft: 16 }}>
                         {userRole.permissions?.map((permission) => (
                             <li key={permission}>{permission}</li>
@@ -90,12 +101,21 @@ const UserRoleTableRow: React.FC<UserTableRowProps> = ({
                     </ul>
                 </TableCell>
 
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                    {formatToIST(userRole.created_at)}
+                <TableCell >
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            fontWeight: '700',
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {formatToIST(userRole.created_at)}
+                    </Typography>
                 </TableCell>
 
 
-                <TableCell align="center" sx={{ whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell>
                     <Stack direction="row" spacing={0.5} justifyContent="center">
                         <Tooltip title="Edit User Role">
                             <IconButton

@@ -17,15 +17,16 @@ import {
     TableChart,
     PictureAsPdf,
     Description,
-    // CheckCircle,
-    // Pending,
-    // Error,
+    CheckCircle,
+    Pending,
+    Error,
     GetApp,
     Delete
 } from "@mui/icons-material";
 import { ReportHistoryRecord } from '../Types/types';
-// import { STATUS_CONFIG } from '../constants/constants';
+import { STATUS_CONFIG } from '../constants/constants';
 import { DeleteConfirmationModal } from '../../../components/Modals';
+import { formatToIST } from '../../../utils/utils';
 
 interface DownloadHistoryItemProps {
     item: ReportHistoryRecord;
@@ -47,22 +48,10 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
         }
     };
 
-    // const getStatusIcon = (status: ReportHistoryRecord['status']) => {
-    //     const IconComponent = STATUS_CONFIG[status].icon === 'CheckCircle' ? CheckCircle :
-    //         STATUS_CONFIG[status].icon === 'Error' ? Error : Pending;
-    //     return <IconComponent fontSize="small" />;
-    // };
-
-    const formatDate = (date: Date | number | null) => {
-        if (!date) return '';
-        const dateObj = date instanceof Date ? date : new Date(date);
-        return dateObj.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
+    const getStatusIcon = (status: ReportHistoryRecord['status']) => {
+        const IconComponent = STATUS_CONFIG[status].icon === 'CheckCircle' ? CheckCircle :
+            STATUS_CONFIG[status].icon === 'Error' ? Error : Pending;
+        return <IconComponent fontSize="small" />;
     };
 
     const handleDeleteClick = () => {
@@ -97,7 +86,7 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                 itemName={item.file_name}
                 loading={isDeleting}
             />
-            <TableRow hover sx={{ opacity: item.status === 'processing' ? 0.8 : 1 }}>
+            <TableRow hover sx={{ opacity: item.status === 'Processing' ? 0.8 : 1 }}>
                 <TableCell>
                     <Box>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
@@ -111,12 +100,12 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                                 label={item.file_type}
                                 size="small"
                                 variant="outlined"
-                                // icon={getStatusIcon(item?.status)}
+                                icon={getStatusIcon(item?.status)}
                             />
                             <Chip
                                 label={item.status}
                                 size="small"
-                                // color={STATUS_CONFIG[item?.status].color as any}
+                                color={STATUS_CONFIG[item?.status].color as any}
                                 variant="outlined"
                             />
                             {item?.file_size && (
@@ -126,12 +115,12 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                             )}
                         </Box>
                         <Typography variant="caption" color="text.secondary" display="block">
-                            {formatDate(item?.downloaded_at)}
+                            {formatToIST(item?.created_at)}
                         </Typography>
                         <Typography variant="caption" color="text.secondary" display="block">
                             {item.record_count} records
                         </Typography>
-                        {item?.status === 'processing' !== undefined && (
+                        {item?.status === 'Processing'  && (
                             <Box sx={{ mt: 1 }}>
                                 <LinearProgress
                                     variant="determinate"
@@ -147,14 +136,14 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                 </TableCell>
                 <TableCell align="right">
                     <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                        {item?.status === 'completed' && (
+                        {item?.status === 'Completed' && (
                             <Tooltip title="Download">
                                 <IconButton
                                     size="small"
                                     color="primary"
                                     onClick={() => onDownload(item.report_id)}
                                     disabled={
-                                        item.status !== "completed" ||
+                                        item.status !== "Completed" ||
                                         downloadingId === item.report_id
                                     }
                                 >
@@ -171,7 +160,7 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                                 size="small"
                                 color="error"
                                 onClick={handleDeleteClick}
-                                disabled={item.status === 'processing'}
+                                disabled={item.status === 'Processing'}
                                 sx={{
                                     '&:hover': {
                                         backgroundColor: 'rgba(255, 68, 68, 0.1)'

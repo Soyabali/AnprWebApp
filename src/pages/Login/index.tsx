@@ -177,9 +177,9 @@ const LoginPage = () => {
             <Card
               sx={{
                 width: { xs: "100%", md: 1000 },
-                maxWidth: "95vw",
-                maxHeight: "100vh",
-                borderRadius: 4,
+                maxWidth: "90vw",
+                maxHeight: "80vh",
+                borderRadius: '5px',
                 overflow: "hidden",
                 background: "rgba(255, 255, 255, 0.9)",
                 backdropFilter: "blur(20px)",
@@ -216,10 +216,10 @@ const LoginPage = () => {
                         alt="Company Logo"
                         sx={{
                           height: {
-                            xs: 30,   // small screens
-                            sm: 40,   // tablets
-                            md: 30,   // laptops
-                            lg: 40,   // large screens
+                            xs: 30,  
+                            sm: 40,  
+                            md: 30,  
+                            lg: 40, 
                           },
                         }}
 

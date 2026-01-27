@@ -107,6 +107,14 @@ export interface Location {
   location_name: string;
 }
 
+export type CameraHealthStatus =
+  | "online"
+  | "offline"
+  | "warning"
+  | "maintenance";
+
+
+
 
 export interface Camera {
   id: number;
@@ -122,7 +130,7 @@ export interface Camera {
   model: string;
   stream_url: string;
   status: "active" | "offline" | "warning" | "maintenance";
-  health_status: "online" | "offline" | "warning" | "maintenance";
+  health_status: CameraHealthStatus;
   site: Site;
   location: Location;
   created_at: string;
@@ -189,6 +197,7 @@ export interface CameraMapProps {
     heatmaps?: boolean;
     traffic?: boolean;
   };
+  total:number
 }
 
 

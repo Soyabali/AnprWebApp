@@ -55,18 +55,16 @@ const Navbar = ({ onSidebarToggle }: NavbarProps) => {
         height: 60,
         background: "#fff",
         // borderBottom: "2px solid rgba(21, 83, 216, 0.1)",
-        boxShadow:'rgba(0, 0, 0, 0.24) 0px 3px 8px'
+        boxShadow: 'rgba(0, 0, 0, 0.24) 0px 3px 8px'
       }}
     >
       <Toolbar sx={{ display: "flex", justifyContent: "space-between", px: 3 }}>
-        {/* LEFT: Brand, Menu Toggle & Title */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-          {/* Sidebar Toggle Button (for mobile) */}
           {onSidebarToggle && (
             <IconButton
               onClick={onSidebarToggle}
               sx={{
-                color: "#fff",
+                color: "#0077ff",
                 display: { xs: "flex", md: "none" },
               }}
             >
@@ -79,8 +77,10 @@ const Navbar = ({ onSidebarToggle }: NavbarProps) => {
             src={synergyLogo}
             alt="Synergy Logo"
             sx={{
-              height: 40,
-              width: "200px",
+              height: { xs: 28, sm: 34, md: 40 },
+              maxWidth: { xs: 140, sm: 180, md: 150 },
+              width: "auto",
+              objectFit: "contain",
             }}
           />
         </Box>
@@ -98,8 +98,8 @@ const Navbar = ({ onSidebarToggle }: NavbarProps) => {
               >
                 <Avatar
                   sx={{
-                    width: 36,
-                    height: 36,
+                    width: 30,
+                    height: 30,
                     background: "linear-gradient(135deg, #0077ff, #00b7ff)"
                   }}
                 >
@@ -123,7 +123,7 @@ const Navbar = ({ onSidebarToggle }: NavbarProps) => {
               PaperProps={{
                 sx: {
                   mt: 1,
-                  minWidth: 200,
+                  minWidth: 150,
                   borderRadius: '5px',
                   boxShadow: "0 10px 40px rgba(0, 119, 255, 0.2)",
                   border: "1px solid rgba(0, 119, 255, 0.1)",
@@ -139,8 +139,13 @@ const Navbar = ({ onSidebarToggle }: NavbarProps) => {
                 }}
               >
                 <Box>
-                  <Typography variant="subtitle2" fontWeight={600} sx={{ fontSize: "1rem" }} color="text.primary">
-                    Name:  {user?.username.toUpperCase()}
+                  <Typography
+                    variant="subtitle2"
+                    fontWeight={600}
+                    sx={{ fontSize: "0.8rem" }}
+                    color="text.primary"
+                  >
+                    Name:    {user?.username.toUpperCase()}
                   </Typography>
                   <Typography
                     variant="body2"
@@ -150,7 +155,7 @@ const Navbar = ({ onSidebarToggle }: NavbarProps) => {
                       gap: 1,
                       mt: 1,
                       fontWeight: 600,
-                      fontSize: '1rem'
+                      fontSize: '0.8rem'
                     }}
                   >
                     Role:
@@ -161,11 +166,11 @@ const Navbar = ({ onSidebarToggle }: NavbarProps) => {
                 </Box>
               </MenuItem>
               <MenuItem
-                sx={{ py: 1.5 }}
+                sx={{ py: 1 }}
                 onClick={onLogoutClick}
               >
-                <Logout sx={{ mr: 1.5, fontSize: 20, color: "#ff4081" }} />
-                <Typography variant="body2">Logout</Typography>
+                <Logout sx={{ mr: 1.5, fontSize: 18, color: "#ff4081" }} />
+                <Typography variant="body2" fontWeight={600}>Logout</Typography>
               </MenuItem>
             </Menu>
           </Box>

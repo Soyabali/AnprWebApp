@@ -16,7 +16,8 @@ import {
     Stack,
     Tooltip,
     Button,
-    TablePagination
+    TablePagination,
+    Grid
 } from "@mui/material";
 import { History, CloudDownload, FilterList } from "@mui/icons-material";
 import { FileFilterState, ReportHistoryRecord } from '../Types/types';
@@ -74,11 +75,12 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
     return (
         <Card sx={{
             p: 2,
-            height: '80vh',
             borderRadius: '5px',
-            background: "#fff",
-            border: "1px solid rgba(0, 119, 255, 0.1)",
-            boxShadow: "0 4px 12px rgba(0, 119, 255, 0.05)"
+            height: "100%",
+            background: "#ffffff",
+            display: "flex",
+            flexDirection: "column",
+            boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
         }}>
             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1 }}>
                 <Stack direction="row" alignItems="center" spacing={1}>
@@ -114,7 +116,7 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
                         size="small"
                         startIcon={<FilterList />}
                         onClick={onOpenFilters}
-                        sx={{ position: 'relative', borderRadius: '5px', height: 40, width: 110 }}
+                        sx={{ position: 'relative', borderRadius: '5px', height: 35, width: 100 }}
                     >
                         Filters
                         {activeFilterCount > 0 && (
@@ -134,32 +136,64 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
                         )}
                     </Button>
                 </Tooltip>
-
             </Box>
 
-            {downloadloading ?
-                Array.from({ length: rowsPerPage }).map(() => (
-                    <ReportHistorySkeleton />
-                ))
-                :
-                downloadHistory.length === 0 ? (
-                    <Box sx={{ textAlign: 'center', py: 4 }}>
-                        <CloudDownload sx={{ fontSize: 48, color: 'rgba(0, 119, 255, 0.2)', mb: 2 }} />
-                        <Typography color="text.secondary">
-                            No download history yet
-                        </Typography>
-                    </Box>
-                ) : (
-                    <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: '60vh' }}>
-                        <Table size="small" stickyHeader>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell>File Name</TableCell>
-                                    <TableCell align="right">Actions</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {downloadHistory.map((item) => (
+            {downloadHistory.length === 0 ? (
+                <Box sx={{ textAlign: 'center', py: 4 }}>
+                    <CloudDownload sx={{ fontSize: 48, color: 'rgba(0, 119, 255, 0.2)', mb: 2 }} />
+                    <Typography color="text.secondary">
+                        No download history yet
+                    </Typography>
+                </Box>
+            ) : (
+                <TableContainer component={Paper}
+                    variant="outlined"
+                    sx={{
+                        border: '1px solid rgba(0, 119, 255, 0.2)',
+                        borderRadius: 1,
+                        height: "60vh",
+                        '& .MuiTable-root': {
+                            borderCollapse: 'collapse',
+                            borderRadius: 0,
+                        }
+                    }}>
+                    <Table size="small" stickyHeader>
+                        <TableHead
+                            sx={{
+                                background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
+                                borderBottom: "1px solid rgba(0,0,0,0.08)",
+                                "& .MuiTableCell-root": {
+                                    fontWeight: 600,
+                                    fontSize: { xs: 12, sm: 13 },
+                                    color: "black",
+                                    px: { xs: 1, sm: 1.2 },
+                                    py: { xs: 0.75, sm: 1 },
+                                    whiteSpace: { xs: "nowrap", sm: "nowrap" }
+                                },
+                            }}
+                        >
+                            <TableRow>
+                                <TableCell
+                                    align='left'>File Name</TableCell>
+                                <TableCell align="right">Actions</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody sx={{
+                            "& .MuiTableCell-root": {
+                                borderBottom: "1px solid rgba(0, 119, 255, 0.15)",
+                                px: { xs: 1, sm: 1.2 },
+                                py: { xs: 0.75, sm: 1 },
+                                fontSize: { xs: 12, sm: 13 },
+                                whiteSpace: { xs: "nowrap", sm: "nowrap" },
+                            },
+                        }}>
+                        {downloadloading ? (
+                                Array.from({ length: 5 }).map((_, i) => (
+                                    <ReportHistorySkeleton key={i} />
+                                ))
+                            ) : (
+
+                                downloadHistory.map((item) => (
                                     <DownloadHistoryItem
                                         key={item.report_id}
                                         item={item}
@@ -167,35 +201,38 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
                                         onDelete={onDelete}
                                         downloadingId={downloadingId}
                                     />
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                )}
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            )}
 
-            <TablePagination
-                rowsPerPageOptions={[5, 10, 15]}
-                component="div"
-                count={totalCount}
-                rowsPerPage={rowsPerPage}
-                page={page}
-                onPageChange={handleChangePage}
-                onRowsPerPageChange={handleChangeRowsPerPage}
-                sx={{ border: 0 }}
-            />
-
-            {/* Summary */}
-            <Box sx={{
-                mt: 1,
-                p: 1,
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center"
-            }}>
-                <Typography variant="caption" color="text.secondary">
-                    Showing {downloadHistory?.length === 0 ? 0 : start}–{end} of {totalCount} records
-                </Typography>
-            </Box>
+            <Grid container spacing={2} alignItems="center">
+                <Grid size={{ xs: 12, md: 4 }}>
+                    {/* Summary */}
+                    <Typography variant="caption" color="text.secondary">
+                        Showing {downloadHistory?.length === 0 ? 0 : start}–{end} of {totalCount} records
+                    </Typography>
+                </Grid>
+                <Grid size={{ xs: 12, md: 8 }}>
+                    <TablePagination
+                        rowsPerPageOptions={[5, 10, 15]}
+                        component="div"
+                        count={totalCount}
+                        rowsPerPage={rowsPerPage}
+                        page={page}
+                        onPageChange={handleChangePage}
+                        onRowsPerPageChange={handleChangeRowsPerPage}
+                        sx={{
+                            '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                                fontSize: '0.8rem',
+                                overflow: "hidden"
+                            }
+                        }}
+                    />
+                </Grid>
+            </Grid>
         </Card>
     );
 };

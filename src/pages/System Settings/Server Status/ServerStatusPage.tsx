@@ -31,7 +31,7 @@ import {
   AccessTime,
   Apps,
   Code,
-  Build
+  Build,
 } from '@mui/icons-material';
 import DashboardLayout from '../../../components/layout/DashboardLayout';
 import { getApi } from '../../../Repository/Api';
@@ -39,7 +39,7 @@ import { HealthMetric, MetricCardProps, SystemData } from './types/types';
 import endPoints from '../../../Repository/apiConfig';
 import { useNavigate } from 'react-router-dom';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { formatBytes, formatUptime, getSeverityColor, getStatusColorServer } from '../../../utils/utils';
+import { formatBytes, formatUptime, getSeverityColor, getStatusColorServer, parseMemoryString } from '../../../utils/utils';
 import { MetricCardSkeleton, SectionSkeleton } from '../../../components/Skeleton/ServerSkeleton';
 
 export const getStatusIcon = (status: string) => {
@@ -49,6 +49,12 @@ export const getStatusIcon = (status: string) => {
     case 'warning': return <Warning fontSize="small" />;
     default: return <Info fontSize="small" />;
   }
+};
+
+// Helper function to parse percentage string
+const parsePercentage = (percentStr: string): number => {
+  const num = parseFloat(percentStr.replace('%', ''));
+  return isNaN(num) ? 0 : num;
 };
 
 // ==================== COMPONENTS ====================
@@ -109,12 +115,12 @@ const MetricCard: React.FC<MetricCardProps> = ({
               Usage
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
-              {progress.toFixed(1)}%
+              {typeof progress === 'number' ? `${progress.toFixed(1)}%` : progress}
             </Typography>
           </Box>
           <LinearProgress
             variant="determinate"
-            value={progress > 100 ? 100 : progress}
+            value={typeof progress === 'number' ? (progress > 100 ? 100 : progress) : 0}
             color={progressColor}
             sx={{
               height: 8,
@@ -216,10 +222,10 @@ const ServerStatusPage: React.FC = () => {
             </Box>
           </Box>
 
-          {/* Metrics Skeleton */}
+          {/* Metrics Skeleton - Updated for 4 cards */}
           <Grid container spacing={3} mb={2}>
-            {[1, 2, 3].map((i) => (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={i}>
+            {[1, 2, 3, 4].map((i) => (
+              <Grid size={{ xs: 12, sm: 6, md: 3 }} key={i}>
                 <MetricCardSkeleton />
               </Grid>
             ))}
@@ -228,7 +234,7 @@ const ServerStatusPage: React.FC = () => {
           {/* Detail Sections Skeleton */}
           <Grid container spacing={3}>
             <Grid size={{ xs: 12, md: 8 }}>
-              <SectionSkeleton rows={6} />
+              <SectionSkeleton rows={8} />
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
               <SectionSkeleton rows={4} />
@@ -245,7 +251,6 @@ const ServerStatusPage: React.FC = () => {
     );
   }
 
-
   if (!systemData) {
     return (
       <DashboardLayout>
@@ -258,41 +263,24 @@ const ServerStatusPage: React.FC = () => {
 
   const { system, process, status } = systemData;
 
-  // Prepare metrics
-  const metrics: HealthMetric[] = [
-    {
-      label: 'CPU Usage',
-      value: system.cpu_percent,
-      unit: '%',
-      icon: <Memory />,
-      color: getSeverityColor(system.cpu_percent),
-      severity: system.cpu_percent > 90 ? 'high' : system.cpu_percent > 70 ? 'medium' : 'low'
-    },
-    {
-      label: 'Memory Usage',
-      value: system.memory.percent,
-      total: system.memory.total,
-      unit: '%',
-      icon: <Memory />,
-      color: getSeverityColor(system.memory.percent),
-      severity: system.memory.percent > 90 ? 'high' : system.memory.percent > 70 ? 'medium' : 'low'
-    },
-    {
-      label: 'Disk Usage',
-      value: system.disk.percent,
-      total: system.disk.total,
-      unit: '%',
-      icon: <Storage />,
-      color: getSeverityColor(system.disk.percent),
-      severity: system.disk.percent > 90 ? 'high' : system.disk.percent > 70 ? 'medium' : 'low'
-    }
-  ];
+  // Parse numeric values from strings
+  const cpuPercent = parsePercentage(system.cpu_percent.cpu_usage);
+  const memoryPercent = parsePercentage(system.memory.usage);
+  const diskPercent = parsePercentage(system.disk.usage);
+  const gpuMemoryPercent = parsePercentage(system.gpu.memory_usage);
+  const gpuUtilization = parsePercentage(system.gpu.utilization);
+
+  // Parse memory values for calculations
+  const memoryTotalBytes = parseMemoryString(system.memory.total);
+  const memoryUsedBytes = parseMemoryString(system.memory.used);
+  const diskTotalBytes = parseMemoryString(system.disk.total);
+  const diskUsedBytes = parseMemoryString(system.disk.used);
 
   return (
     <DashboardLayout>
       <Box>
-        {/* Header - UNCHANGED */}
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+        {/* Header */}
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <IconButton
               onClick={() => navigate(-1)}
@@ -303,11 +291,17 @@ const ServerStatusPage: React.FC = () => {
                 },
               }}
             >
-              <ArrowBackIcon />
+              <ArrowBackIcon sx={{ fontSize: "20px" }} />
             </IconButton>
 
             <Box>
-              <Typography variant="h5" fontWeight={700}>
+              <Typography component="h2"
+                sx={{
+                  fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+                  fontWeight: 600,
+                  color: "text.primary",
+                  lineHeight: 1.3,
+                }}>
                 System Health Dashboard
               </Typography>
             </Box>
@@ -335,26 +329,64 @@ const ServerStatusPage: React.FC = () => {
           </Stack>
         </Box>
 
-        {/* Key Metrics */}
+        {/* Key Metrics - 4 Cards */}
         <Grid container spacing={3} sx={{ mb: 2 }}>
-          {metrics.map((metric, index) => (
-            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
-              <MetricCard
-                title={metric.label}
-                value={`${metric.value.toFixed(1)}${metric.unit}`}
-                subtitle={metric.total ? `${formatBytes(system.memory.used)} / ${formatBytes(metric.total)}` : undefined}
-                icon={metric.icon}
-                color={metric.color}
-                progress={metric.value}
-                progressColor={metric.severity === 'high' ? 'error' : metric.severity === 'medium' ? 'warning' : 'success'}
-              />
-            </Grid>
-          ))}
+          {/* CPU Usage */}
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <MetricCard
+              title="CPU Usage"
+              value={`${cpuPercent.toFixed(1)}%`}
+              subtitle={`${system.cpu_percent.used_cores} / ${system.cpu_percent.total_cores} cores`}
+              icon={<Memory />}
+              color={getSeverityColor(cpuPercent)}
+              progress={cpuPercent}
+              progressColor={cpuPercent > 90 ? 'error' : cpuPercent > 70 ? 'warning' : 'success'}
+            />
+          </Grid>
+
+          {/* Memory Usage */}
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <MetricCard
+              title="Memory Usage"
+              value={`${memoryPercent.toFixed(1)}%`}
+              subtitle={`${system.memory.used} / ${system.memory.total}`}
+              icon={<Memory />}
+              color={getSeverityColor(memoryPercent)}
+              progress={memoryPercent}
+              progressColor={memoryPercent > 90 ? 'error' : memoryPercent > 70 ? 'warning' : 'success'}
+            />
+          </Grid>
+
+          {/* Disk Usage */}
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <MetricCard
+              title="Disk Usage"
+              value={`${diskPercent.toFixed(1)}%`}
+              subtitle={`${system.disk.used} / ${system.disk.total}`}
+              icon={<Storage />}
+              color={getSeverityColor(diskPercent)}
+              progress={diskPercent}
+              progressColor={diskPercent > 90 ? 'error' : diskPercent > 70 ? 'warning' : 'success'}
+            />
+          </Grid>
+
+          {/* GPU Memory */}
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <MetricCard
+              title="GPU Memory"
+              value={`${gpuMemoryPercent.toFixed(1)}%`}
+              subtitle={`${system.gpu.memory_used} / ${system.gpu.memory_total}`}
+              icon={<Memory />}
+              color={getSeverityColor(gpuMemoryPercent)}
+              progress={gpuMemoryPercent}
+              progressColor={gpuMemoryPercent > 90 ? 'error' : gpuMemoryPercent > 70 ? 'warning' : 'success'}
+            />
+          </Grid>
         </Grid>
 
         {/* Detailed Information Section */}
         <Grid container spacing={3}>
-          {/* System Information - All data shown without expand */}
+          {/* System Information */}
           <Grid size={{ xs: 12, md: 8 }}>
             <Card sx={{
               borderRadius: "5px",
@@ -371,6 +403,7 @@ const ServerStatusPage: React.FC = () => {
                 </Box>
 
                 <Grid container spacing={2}>
+                  {/* OS Info */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <InfoItem
                       icon={<DesktopWindows />}
@@ -390,32 +423,96 @@ const ServerStatusPage: React.FC = () => {
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <InfoItem
                       icon={<Code />}
-                      label="Kernel Build"
-                      value={system.os.version}
+                      label="Architecture"
+                      value={system.os.architecture}
                       color="primary"
                     />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <InfoItem
+                      icon={<InfoOutlined />}
+                      label="Kernel Build"
+                      value={system.os.version}
+                      color="primary"
+                    />
+                  </Grid>
+
+                  {/* CPU Info */}
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <InfoItem
+                      icon={<Memory />}
+                      label="CPU Cores"
+                      value={`${system.cpu_percent.used_cores} / ${system.cpu_percent.total_cores} cores`}
+                      color="info"
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <InfoItem
+                      icon={<Memory />}
+                      label="CPU Usage"
+                      value={system.cpu_percent.cpu_usage}
+                      color={getSeverityColor(cpuPercent)}
+                    />
+                  </Grid>
+
+                  {/* GPU Info */}
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <InfoItem
+                      icon={<Memory />}
+                      label="GPU"
+                      value={system.gpu.name}
+                      color="info"
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <InfoItem
+                      icon={<Memory />}
+                      label="GPU Utilization"
+                      value={system.gpu.utilization}
+                      color={getSeverityColor(gpuUtilization)}
+                    />
+                  </Grid>
+
+                  {/* Memory Info */}
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <InfoItem
                       icon={<MemoryOutlined />}
                       label="Memory Total"
-                      value={formatBytes(system.memory.total)}
+                      value={system.memory.total}
                       color="info"
                     />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <InfoItem
                       icon={<MemoryOutlined />}
-                      label="Memory Used"
-                      value={formatBytes(system.memory.used)}
-                      color={getSeverityColor(system.memory.percent)}
+                      label="Memory Available"
+                      value={system.memory.available}
+                      color="success"
                     />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <InfoItem
+                      icon={<MemoryOutlined />}
+                      label="Memory Used"
+                      value={system.memory.used}
+                      color={getSeverityColor(memoryPercent)}
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <InfoItem
+                      icon={<MemoryOutlined />}
+                      label="Memory Free"
+                      value={system.memory.free}
+                      color="success"
+                    />
+                  </Grid>
+
+                  {/* Disk Info */}
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <InfoItem
                       icon={<StorageOutlined />}
                       label="Disk Total"
-                      value={formatBytes(system.disk.total)}
+                      value={system.disk.total}
                       color="info"
                     />
                   </Grid>
@@ -423,18 +520,54 @@ const ServerStatusPage: React.FC = () => {
                     <InfoItem
                       icon={<StorageOutlined />}
                       label="Disk Used"
-                      value={formatBytes(system.disk.used)}
-                      color={getSeverityColor(system.disk.percent)}
+                      value={system.disk.used}
+                      color={getSeverityColor(diskPercent)}
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <InfoItem
+                      icon={<StorageOutlined />}
+                      label="Disk Free"
+                      value={system.disk.free}
+                      color="success"
                     />
                   </Grid>
                 </Grid>
 
-                {/* Memory and Disk Usage Visualization */}
+                {/* Resource Usage Visualization */}
                 <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid #e2e8f0' }}>
                   <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1.5 }}>
                     Resource Usage Visualization
                   </Typography>
                   <Grid container spacing={2}>
+                    {/* CPU */}
+                    <Grid size={{ xs: 12, md: 6 }}>
+                      <Box sx={{ mb: 1 }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                          <Typography variant="caption" color="text.secondary">
+                            CPU Usage
+                          </Typography>
+                          <Typography variant="caption" fontWeight={600}>
+                            {cpuPercent.toFixed(1)}%
+                          </Typography>
+                        </Box>
+                        <LinearProgress
+                          variant="determinate"
+                          value={cpuPercent}
+                          color={getSeverityColor(cpuPercent)}
+                          sx={{
+                            height: 8,
+                            borderRadius: 4,
+                            backgroundColor: `${getSeverityColor(cpuPercent)}.100`,
+                          }}
+                        />
+                        <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                          {system.cpu_percent.used_cores} / {system.cpu_percent.total_cores} cores
+                        </Typography>
+                      </Box>
+                    </Grid>
+
+                    {/* Memory */}
                     <Grid size={{ xs: 12, md: 6 }}>
                       <Box sx={{ mb: 1 }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
@@ -442,24 +575,26 @@ const ServerStatusPage: React.FC = () => {
                             Memory Usage
                           </Typography>
                           <Typography variant="caption" fontWeight={600}>
-                            {system.memory.percent.toFixed(1)}%
+                            {memoryPercent.toFixed(1)}%
                           </Typography>
                         </Box>
                         <LinearProgress
                           variant="determinate"
-                          value={system.memory.percent}
-                          color={getSeverityColor(system.memory.percent)}
+                          value={memoryPercent}
+                          color={getSeverityColor(memoryPercent)}
                           sx={{
                             height: 8,
                             borderRadius: 4,
-                            backgroundColor: `${getSeverityColor(system.memory.percent)}.100`,
+                            backgroundColor: `${getSeverityColor(memoryPercent)}.100`,
                           }}
                         />
                         <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                          {formatBytes(system.memory.used)} / {formatBytes(system.memory.total)}
+                          {system.memory.used} / {system.memory.total} ({system.memory.free} free)
                         </Typography>
                       </Box>
                     </Grid>
+
+                    {/* Disk */}
                     <Grid size={{ xs: 12, md: 6 }}>
                       <Box sx={{ mb: 1 }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
@@ -467,21 +602,48 @@ const ServerStatusPage: React.FC = () => {
                             Disk Usage
                           </Typography>
                           <Typography variant="caption" fontWeight={600}>
-                            {system.disk.percent.toFixed(1)}%
+                            {diskPercent.toFixed(1)}%
                           </Typography>
                         </Box>
                         <LinearProgress
                           variant="determinate"
-                          value={system.disk.percent}
-                          color={getSeverityColor(system.disk.percent)}
+                          value={diskPercent}
+                          color={getSeverityColor(diskPercent)}
                           sx={{
                             height: 8,
                             borderRadius: 4,
-                            backgroundColor: `${getSeverityColor(system.disk.percent)}.100`,
+                            backgroundColor: `${getSeverityColor(diskPercent)}.100`,
                           }}
                         />
                         <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                          {formatBytes(system.disk.used)} / {formatBytes(system.disk.total)}
+                          {system.disk.used} / {system.disk.total} ({system.disk.free} free)
+                        </Typography>
+                      </Box>
+                    </Grid>
+
+                    {/* GPU Memory */}
+                    <Grid size={{ xs: 12, md: 6 }}>
+                      <Box sx={{ mb: 1 }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                          <Typography variant="caption" color="text.secondary">
+                            GPU Memory Usage
+                          </Typography>
+                          <Typography variant="caption" fontWeight={600}>
+                            {gpuMemoryPercent.toFixed(1)}%
+                          </Typography>
+                        </Box>
+                        <LinearProgress
+                          variant="determinate"
+                          value={gpuMemoryPercent}
+                          color={getSeverityColor(gpuMemoryPercent)}
+                          sx={{
+                            height: 8,
+                            borderRadius: 4,
+                            backgroundColor: `${getSeverityColor(gpuMemoryPercent)}.100`,
+                          }}
+                        />
+                        <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                          {system.gpu.memory_used} / {system.gpu.memory_total} ({system.gpu.memory_free} free)
                         </Typography>
                       </Box>
                     </Grid>
@@ -491,7 +653,7 @@ const ServerStatusPage: React.FC = () => {
             </Card>
           </Grid>
 
-          {/* Process Information - All data shown without expand */}
+          {/* Process Information */}
           <Grid size={{ xs: 12, md: 4 }}>
             <Card sx={{
               borderRadius: "5px",
@@ -515,6 +677,7 @@ const ServerStatusPage: React.FC = () => {
                     color="primary"
                   />
 
+                  {/* CPU Usage */}
                   <Box sx={{
                     p: 1.5,
                     borderRadius: '5px',
@@ -522,7 +685,7 @@ const ServerStatusPage: React.FC = () => {
                     border: '1px solid #e2e8f0'
                   }}>
                     <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500, display: 'block', mb: 1 }}>
-                      CPU Usage
+                      Process CPU Usage
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                       <LinearProgress
@@ -537,11 +700,12 @@ const ServerStatusPage: React.FC = () => {
                         }}
                       />
                       <Typography variant="body2" sx={{ fontWeight: 700, minWidth: 50, color: getSeverityColor(process.cpu_percent) + '.main' }}>
-                        {process.cpu_percent.toFixed(1)}%
+                        {process.cpu_percent?.toFixed(1)}%
                       </Typography>
                     </Box>
                   </Box>
 
+                  {/* Memory Usage */}
                   <Box sx={{
                     p: 1.5,
                     borderRadius: '5px',
@@ -549,12 +713,12 @@ const ServerStatusPage: React.FC = () => {
                     border: '1px solid #e2e8f0'
                   }}>
                     <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500, display: 'block', mb: 1 }}>
-                      Memory Usage
+                      Process Memory Usage
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                       <LinearProgress
                         variant="determinate"
-                        value={process.memory_percent}
+                        value={process.memory_percent * 100}
                         color={getSeverityColor(process.memory_percent * 100)}
                         sx={{
                           flex: 1,
@@ -564,7 +728,7 @@ const ServerStatusPage: React.FC = () => {
                         }}
                       />
                       <Typography variant="body2" sx={{ fontWeight: 700, minWidth: 50, color: getSeverityColor(process.memory_percent * 100) + '.main' }}>
-                        {process.memory_percent.toFixed(2)}%
+                        {(process.memory_percent * 100)?.toFixed(2)}%
                       </Typography>
                     </Box>
                   </Box>
@@ -578,7 +742,7 @@ const ServerStatusPage: React.FC = () => {
                           {formatUptime(process.uptime_seconds)}
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
-                          {process.uptime_seconds.toFixed(0)} seconds
+                          {process.uptime_seconds?.toFixed(0)} seconds
                         </Typography>
                       </Box>
                     }

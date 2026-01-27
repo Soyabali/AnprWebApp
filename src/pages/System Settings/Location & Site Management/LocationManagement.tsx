@@ -15,6 +15,8 @@ import {
     TableCell,
     TablePagination,
     IconButton,
+    Paper,
+    Grid,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Add } from "@mui/icons-material";
@@ -186,7 +188,7 @@ const LocationManagement = () => {
         <DashboardLayout>
             <Box>
                 {/* Page Header */}
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                         <IconButton
                             onClick={() => navigate(-1)}
@@ -197,11 +199,17 @@ const LocationManagement = () => {
                                 },
                             }}
                         >
-                            <ArrowBackIcon />
+                            <ArrowBackIcon sx={{ fontSize: "20px" }} />
                         </IconButton>
 
                         <Box>
-                            <Typography variant="h5" fontWeight={700}>
+                            <Typography component="h2"
+                                sx={{
+                                    fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+                                    fontWeight: 600,
+                                    color: "text.primary",
+                                    lineHeight: 1.3,
+                                }}>
                                 Location Management
                             </Typography>
                         </Box>
@@ -211,7 +219,7 @@ const LocationManagement = () => {
                             variant="contained"
                             color="primary"
                             onClick={() => navigate('/system-settings/location-management/site')}
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', fontSize: "13px" }}
                         >
                             View All Sites
                         </Button>
@@ -220,7 +228,7 @@ const LocationManagement = () => {
                             color="primary"
                             startIcon={<Add />}
                             onClick={handleAddLocation}
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', fontSize: "13px" }}
                         >
                             Add New Location
                         </Button>
@@ -230,10 +238,13 @@ const LocationManagement = () => {
 
                 {/* Main Table */}
                 <Card sx={{
-                    borderRadius: 1,
-                    border: "1px solid rgba(0, 119, 255, 0.1)",
-                    boxShadow: "0 4px 12px rgba(0, 119, 255, 0.05)",
-                    overflow: "hidden"
+                    p: 1,
+                    borderRadius: '5px',
+                    height: "100%",
+                    background: "#ffffff",
+                    display: "flex",
+                    flexDirection: "column",
+                    boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
                 }}>
                     {/* Table Header */}
                     <TableHeader
@@ -248,37 +259,54 @@ const LocationManagement = () => {
                     {loading ?
                         <CameraTableSkeleton rows={rowsPerPage} header={5} />
                         :
-                        <TableContainer sx={{
-                            border: '1px solid rgba(0, 119, 255, 0.2)',
-                            '& .MuiTable-root': {
-                                borderCollapse: 'collapse',
-                            }
-                        }}>
-                            <Table sx={{ minWidth: 650 }} size="small">
+                        <TableContainer component={Paper}
+                            variant="outlined"
+                            sx={{
+                                border: '1px solid rgba(0, 119, 255, 0.2)',
+                                borderRadius: 1,
+                                '& .MuiTable-root': {
+                                    borderCollapse: 'collapse',
+                                    borderRadius: 0
+                                }
+                            }}>
+                            <Table size="small">
                                 <TableHead sx={{
                                     background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
-                                    '& .MuiTableCell-root': {
-                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                        '&:last-child': {
-                                            borderRight: 'none',
-                                        }
-                                    }
+                                    borderBottom: "1px solid rgba(0,0,0,0.08)",
+                                    "& .MuiTableCell-root": {
+                                        fontWeight: 600,
+                                        fontSize: { xs: 12, sm: 13 },
+                                        color: "black",
+                                        px: { xs: 1, sm: 1.2 },
+                                        py: { xs: 0.75, sm: 1 },
+                                        whiteSpace: { xs: "nowrap", sm: "nowrap" }
+                                    },
                                 }}>
                                     <TableRow>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Sr No.</TableCell>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location Name</TableCell>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Project Name</TableCell>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Create at</TableCell>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell>
+                                        {[
+                                            "Sr No.",
+                                            "Location Name",
+                                            "Project Name",
+                                            "Create at",
+                                            "Actions",
+                                        ].map((label) => (
+                                            <TableCell
+                                                key={label}
+                                                align={label === "Actions" ? "center" : "left"}
+                                            >
+                                                {label}
+                                            </TableCell>
+                                        ))}
                                     </TableRow>
                                 </TableHead>
                                 <TableBody sx={{
-                                    '& .MuiTableCell-root': {
-                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                        '&:last-child': {
-                                            borderRight: 'none',
-                                        }
-                                    }
+                                    "& .MuiTableCell-root": {
+                                        borderBottom: "1px solid rgba(0, 119, 255, 0.15)",
+                                        px: { xs: 1, sm: 1.2 },
+                                        py: { xs: 0.75, sm: 1 },
+                                        fontSize: { xs: 12, sm: 13 },
+                                        whiteSpace: { xs: "nowrap", sm: "nowrap" },
+                                    },
                                 }}>
                                     {locationData.length > 0 ? (
                                         locationData.map((location, index) => (
@@ -295,7 +323,7 @@ const LocationManagement = () => {
                                     ) : (
                                         <TableRow>
                                             <TableCell
-                                                colSpan={9}
+                                                colSpan={5}
                                                 align="center"
                                                 sx={{
                                                     py: 6,
@@ -327,29 +355,30 @@ const LocationManagement = () => {
 
                     }
                     {/* Pagination */}
-                    <TablePagination
-                        rowsPerPageOptions={[10, 15, 20]}
-                        component="div"
-                        count={total}
-                        rowsPerPage={rowsPerPage}
-                        page={page}
-                        onPageChange={handleChangePage}
-                        onRowsPerPageChange={handleChangeRowsPerPage}
-                        sx={{ border: 0 }}
-                    />
-
-                    {/* Summary */}
-                    <Box sx={{
-                        mt: 1,
-                        p: 1,
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center"
-                    }}>
-                        <Typography variant="caption" color="text.secondary">
-                            Showing {locationData.length === 0 ? 0 : start}–{end} of {total} locations
-                        </Typography>
-                    </Box>
+                    <Grid container spacing={2} alignItems="center" sx={{ p: 1 }}>
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            {/* Summary */}
+                            <Typography variant="caption" color="text.secondary">
+                                Showing {locationData.length === 0 ? 0 : start}–{end} of {total} locations
+                            </Typography>
+                        </Grid>
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <TablePagination
+                                rowsPerPageOptions={[10, 15, 20]}
+                                component="div"
+                                count={total}
+                                rowsPerPage={rowsPerPage}
+                                page={page}
+                                onPageChange={handleChangePage}
+                                onRowsPerPageChange={handleChangeRowsPerPage}
+                                sx={{
+                                    '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                                        fontSize: '0.8rem'
+                                    }
+                                }}
+                            />
+                        </Grid>
+                    </Grid>
                 </Card>
             </Box>
 
@@ -370,7 +399,7 @@ const LocationManagement = () => {
                 onApplyFilters={handleApplyFilters}
                 initialFilters={appliedFilters}
             />
-        </DashboardLayout>
+        </DashboardLayout >
     );
 };
 

@@ -161,12 +161,13 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
         <Card sx={{
             p: 2,
             borderRadius: '5px',
-            height: '80vh',
-            background: "#fff",
-            border: "1px solid rgba(0, 119, 255, 0.1)",
-            boxShadow: "0 4px 12px rgba(0, 119, 255, 0.05)"
+            height: "100%",
+            background: "#ffffff",
+            display: "flex",
+            flexDirection: "column",
+            boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
         }}>
-            <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
+            <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
                 <FilterList sx={{ mr: 1, color: "#0077ff" }} />
                 <Typography variant="subtitle1" fontWeight={600}>
                     Report Filters
@@ -192,7 +193,8 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                         sx={{
                             '& .MuiOutlinedInput-root': {
                                 borderRadius: '5px',
-                                height: 45
+                                height: 40,
+                                fontSize:"15px"
                             },
                         }}
                     />
@@ -220,7 +222,8 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                         sx={{
                             '& .MuiOutlinedInput-root': {
                                 borderRadius: '5px',
-                                height: 45
+                                height: 40,
+                                fontSize:"15px"
                             },
                         }}
                     />
@@ -247,7 +250,8 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                         sx={{
                             '& .MuiOutlinedInput-root': {
                                 borderRadius: '5px',
-                                height: 45
+                                height: 40,
+                                fontSize:"15px"
                             },
                         }}
                     />
@@ -258,7 +262,8 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                     <FormControl fullWidth size="small" sx={{
                         '& .MuiOutlinedInput-root': {
                             borderRadius: '5px',
-                            height: 45
+                            height: 40,
+                            fontSize:"15px"
                         },
                     }}>
                         <InputLabel>Vehicle Type</InputLabel>
@@ -281,7 +286,8 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                     <FormControl fullWidth size="small" sx={{
                         "& .MuiOutlinedInput-root": {
                             borderRadius: '5px',
-                            height: 45,
+                            height: 40,
+                            fontSize:"15px"
                         },
                     }}>
                         <InputLabel>Location</InputLabel>
@@ -318,7 +324,8 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                     <FormControl fullWidth size="small" sx={{
                         '& .MuiOutlinedInput-root': {
                             borderRadius: '5px',
-                            height: 45
+                            height: 40,
+                            fontSize:"15px"
                         },
                     }}>
                         <InputLabel>Site</InputLabel>
@@ -353,7 +360,8 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                     <FormControl fullWidth size="small" sx={{
                         '& .MuiOutlinedInput-root': {
                             borderRadius: '5px',
-                            height: 45
+                            height: 40,
+                            fontSize:"15px"
                         },
                     }}>
                         <InputLabel>Camera Id</InputLabel>
@@ -397,7 +405,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                             fullWidth
                             sx={{
                                 borderRadius: '5px',
-                                height: 45
+                                height: 40,
                             }}
                         >
                             Reset
@@ -418,7 +426,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                             fullWidth
                             sx={{
                                 borderRadius: "5px",
-                                height: 45,
+                                height: 40,
                             }}
                         >
                             {loadingfilter ? "Applying..." : "Apply Filters"}
@@ -435,7 +443,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                         <Box
                             sx={{
                                 textAlign: "center",
-                                py: 3,
+                                py: 2,
                                 color: "text.secondary",
                             }}
                         >
@@ -447,11 +455,11 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                             </Typography>
                         </Box>
                     ) : (
-                        <Grid container spacing={2} alignItems="center">
-                            <Grid size={{ xs: 12, md: 6 }}>
+                        <Grid container spacing={1}>
+                            <Grid size={{ xs: 12, md: 5 }}>
                                 {showExportButtons && (
                                     <>
-                                        <Typography variant="body1" fontWeight={600} gutterBottom>
+                                        <Typography variant="body1" fontWeight={600} sx={{fontSize:"1rem"}} gutterBottom>
                                             Ready to Export
                                         </Typography>
                                         <Typography variant="body2" color="text.secondary">
@@ -463,7 +471,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                                     </>
                                 )}
                             </Grid>
-                            <Grid size={{ xs: 12, md: 6 }}>
+                            <Grid size={{ xs: 12, md: 7 }}>
                                 {showExportButtons && (
                                     <ExportSection
                                         showExportButtons={showExportButtons}

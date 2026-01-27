@@ -1,5 +1,5 @@
 import { Card, Typography, Box } from "@mui/material";
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { memo } from "react";
 import { VehicleDistributionCardProps } from "../type/dashboard";
 import { PieChartSkeleton } from "../../../components/Skeleton/ChartSkeleton";
@@ -19,11 +19,8 @@ const cardSx = {
 
 const VehicleDistributionCard = ({ vehicleCategory, loading }: VehicleDistributionCardProps) => {
 
+  const total = vehicleCategory.reduce((sum, i) => sum + i.value, 0);
 
-  const totalVehicles = vehicleCategory.reduce(
-    (sum, item) => sum + item.value,
-    0
-  );
 
 
   const CustomTooltip = ({ active, payload }: any) => {
@@ -43,7 +40,7 @@ const VehicleDistributionCard = ({ vehicleCategory, loading }: VehicleDistributi
             {data.name}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {data.value}% ({((data.value / totalVehicles) * totalVehicles).toFixed(0)} vehicles)
+            {data.value} vehicles
           </Typography>
         </Box>
       );
@@ -51,53 +48,27 @@ const VehicleDistributionCard = ({ vehicleCategory, loading }: VehicleDistributi
     return null;
   };
 
-  // Custom legend
-  const renderLegend = (props: any) => {
-    const { payload } = props;
-    return (
-      <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 1, mt: 2 }}>
-        {payload.map((entry: any, index: number) => (
-          <Box
-            key={`legend-${index}`}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              px: 1.5,
-              py: 0.5,
-              borderRadius: 20,
-              background: `${entry.color}10`,
-              border: `1px solid ${entry.color}30`,
-            }}
-          >
-            <Box
-              sx={{
-                width: 10,
-                height: 10,
-                borderRadius: "50%",
-                background: entry.color,
-                mr: 1,
-              }}
-            />
-            <Typography variant="caption" fontWeight={500}>
-              {entry.value}
-            </Typography>
-          </Box>
-        ))}
-      </Box>
-    );
-  };
-
   return (
     <Card
       sx={cardSx}
     >
-      <Typography variant="h6" fontWeight={600} mb={1}>
+      <Typography
+        component="h2"
+        sx={{
+          fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+          fontWeight: 600,
+          color: "text.primary",
+          lineHeight: 1.3,
+        }}
+        mb={2}
+      >
         Vehicle Category
       </Typography>
 
       {/* Responsive Container for Chart */}
-      <Box sx={{ height: 200, position: "relative", }}>
-        {loading ? <PieChartSkeleton /> :
+      <Box sx={{ height: { xs: 220, sm: 260 }, position: "relative" }}>
+        {loading ?
+          <PieChartSkeleton /> :
           <>
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -105,12 +76,11 @@ const VehicleDistributionCard = ({ vehicleCategory, loading }: VehicleDistributi
                   data={vehicleCategory}
                   cx="50%"
                   cy="50%"
-                  innerRadius={60}
-                  outerRadius={80}
+                  innerRadius="55%"
+                  outerRadius="75%"
                   paddingAngle={2}
                   dataKey="value"
                   labelLine={false}
-                //   label={({ name, percent }) => `${name}: ${(10 * 100).toFixed(0)}%`}
                 >
                   {vehicleCategory.map((entry) => (
                     <Cell
@@ -122,11 +92,6 @@ const VehicleDistributionCard = ({ vehicleCategory, loading }: VehicleDistributi
                   ))}
                 </Pie>
                 <Tooltip content={<CustomTooltip />} />
-                <Legend
-                  content={renderLegend}
-                  verticalAlign="bottom"
-                  height={40}
-                />
               </PieChart>
             </ResponsiveContainer>
 
@@ -134,17 +99,29 @@ const VehicleDistributionCard = ({ vehicleCategory, loading }: VehicleDistributi
             <Box
               sx={{
                 position: "absolute",
-                top: "40%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
-                textAlign: "center",
+                inset: 0,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
                 pointerEvents: "none",
               }}
             >
-              <Typography variant="h5" fontWeight={700} color="#0077ff">
-                {totalVehicles}
+              <Typography
+                sx={{
+                  fontWeight: 700,
+                  fontSize: { xs: "1.1rem", sm: "1.3rem" },
+                  color: "#1976d2",
+                  lineHeight: 1,
+                }}
+              >
+                {total.toLocaleString()}
               </Typography>
-              <Typography variant="caption" fontWeight={900} sx={{ color: "000" }}>
+              <Typography
+                variant="caption"
+                fontWeight={600}
+                sx={{ color: "black" }}
+              >
                 Total Distribution
               </Typography>
             </Box>
@@ -153,73 +130,87 @@ const VehicleDistributionCard = ({ vehicleCategory, loading }: VehicleDistributi
       </Box>
 
       {/* Detailed breakdown */}
-      <Box sx={{
-        mt: {
-          xs: 10,   // small screens
-          sm: 4,   // tablets
-          md: 2,   // laptops
-          lg: 2,   // large screens
-        }
-      }}>
-        {vehicleCategory.map((item, index) => (
-          <Box
-            key={index}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              mb: 1.5,
-              p: 1,
-              borderRadius: '5px',
-              background: "rgba(0, 119, 255, 0.05)",
-              transition: "all 0.2s ease",
-              "&:hover": {
-                transform: "translateX(4px)",
-              },
-            }}
-          >
-            <Box sx={{ display: "flex", alignItems: "center", flex: 1 }}>
-              <Box
-                sx={{
-                  width: 12,
-                  height: 12,
-                  background: item.color,
-                  borderRadius: "50%",
-                  mr: 1.5,
-                  boxShadow: `0 2px 4px ${item.color}40`,
-                }}
-              />
-              <Typography variant="body2" fontSize="0.9rem" fontWeight={600}>
-                {item.name}
-              </Typography>
-            </Box>
+      <Box sx={{ mt: { xs: 3, sm: 2 } }}>
+        {vehicleCategory.map((item, index) => {
+          const percent = (item.value / total) * 100;
 
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Typography variant="body2" fontSize="1rem" fontWeight={600} color={item.color}>
-                {item.value}
-              </Typography>
-              <Box
-                sx={{
-                  width: 80,
-                  height: 6,
-                  borderRadius: 3,
-                  background: "rgba(0, 0, 0, 0.1)",
-                  overflow: "hidden",
-                }}
-              >
+          return (
+            <Box
+              key={index}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 1,
+                mb: 1,
+                p: { xs: 0.75, sm: 1 },
+                borderRadius: 1,
+                background: "rgba(0,0,0,0.03)",
+              }}
+            >
+              {/* Left */}
+              <Box sx={{ display: "flex", alignItems: "center", minWidth: 0 }}>
                 <Box
                   sx={{
-                    width: `${item.value}%`,
-                    height: "100%",
-                    background: item.color,
-                    borderRadius: 3,
+                    width: 10,
+                    height: 10,
+                    borderRadius: "50%",
+                    bgcolor: item.color,
+                    mr: 1,
+                    flexShrink: 0,
                   }}
                 />
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontWeight: 600,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    fontSize: {
+                      xs: "0.75rem",
+                      sm: "0.85rem",
+                      md: "0.8rem",
+                      lg: "0.9rem",
+                    },
+                  }}
+                >
+                  {item.name}
+                </Typography>
+              </Box>
+
+              {/* Right */}
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography
+                  variant="body2"
+                  sx={{ fontWeight: 600, color: item.color }}
+                >
+                  {item.value.toLocaleString()}
+                </Typography>
+
+                <Box
+                  sx={{
+                    width: { xs: 50, sm: 80 },
+                    height: 6,
+                    borderRadius: 3,
+                    bgcolor: "rgba(0,0,0,0.1)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: `${percent}%`,
+                      height: "100%",
+                      bgcolor: item.color,
+                    }}
+                  />
+                </Box>
               </Box>
             </Box>
-          </Box>
-        ))}
+          );
+        })}
       </Box>
+
     </Card>
   );
 };

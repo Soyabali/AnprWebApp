@@ -200,3 +200,36 @@ export const getStatusColorServer = (
   }
 };
 
+
+// utils/utils.ts additions:
+
+// Parse memory string like "251.4 GB" to bytes
+export const parseMemoryString = (memoryStr: string): number => {
+  const match = memoryStr.match(/(\d+(?:\.\d+)?)\s*([KMGTP]?B)/i);
+  if (!match) return 0;
+  
+  const value = parseFloat(match[1]);
+  const unit = match[2].toUpperCase();
+  
+  const multipliers: { [key: string]: number } = {
+    'B': 1,
+    'KB': 1024,
+    'MB': 1024 * 1024,
+    'GB': 1024 * 1024 * 1024,
+    'TB': 1024 * 1024 * 1024 * 1024,
+    'PB': 1024 * 1024 * 1024 * 1024 * 1024
+  };
+  
+  return value * (multipliers[unit] || 1);
+};
+
+// Parse GPU memory (the API response has weird units - "20475.0 GB" is likely MB)
+export const parseGpuMemory = (gpuMemoryStr: string): number => {
+  // GPU memory seems to be in MB, not GB in the response
+  const match = gpuMemoryStr.match(/(\d+(?:\.\d+)?)/);
+  if (!match) return 0;
+  
+  const value = parseFloat(match[1]);
+  // Assuming the value is in MB (given the huge numbers)
+  return value * 1024 * 1024; // Convert MB to bytes
+};

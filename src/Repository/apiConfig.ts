@@ -129,7 +129,7 @@ const endPoints = {
             page?: number;
             page_size?: number;
             location_id?: string;
-            site_name?: string;
+            site_id?: string;
             camera_id?: string;
         }
     ): string => {

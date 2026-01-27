@@ -14,6 +14,7 @@ import {
     TableRow,
     TablePagination,
     Grid,
+    Paper,
 } from "@mui/material";
 
 // Components
@@ -120,19 +121,29 @@ const QueryRecordsPage = () => {
     return (
         <DashboardLayout>
             <Box>
-                {/* Page Header */}
-                <Box sx={{ mb: 2 }}>
-                    <Typography variant="h5" fontWeight={700} gutterBottom>
+                <Box sx={{ mb: 1 }}>
+                    <Typography
+                        component="h2"
+                        sx={{
+                            fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.1rem" },
+                            fontWeight: 600,
+                            color: "text.primary",
+                            lineHeight: 1.3,
+                        }}
+                    >
                         Query Records
                     </Typography>
                 </Box>
                 {/* Main Table Card */}
 
                 <Card sx={{
-                    borderRadius: 1,
-                    border: "1px solid rgba(0, 119, 255, 0.1)",
-                    boxShadow: "0 4px 12px rgba(0, 119, 255, 0.05)",
-                    overflow: "hidden"
+                    p: 1,
+                    borderRadius: '5px',
+                    height: "100%",
+                    background: "#ffffff",
+                    display: "flex",
+                    flexDirection: "column",
+                    boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
                 }}>
                     {/* Table Header with Filter Button */}
                     <TableHeader
@@ -144,45 +155,61 @@ const QueryRecordsPage = () => {
 
                     {/* Table */}
                     {loading ?
-                        <CameraTableSkeleton rows={rowsPerPage} header={8}/>
+                        <CameraTableSkeleton rows={rowsPerPage} header={8} />
                         :
-                        <TableContainer sx={{
-                            border: '1px solid rgba(0, 119, 255, 0.2)',
-                            '& .MuiTable-root': {
-                                borderCollapse: 'collapse',
-                            }
-                        }}>
-                            <Table sx={{ minWidth: 650 }} size="small">
+                        <TableContainer
+                            component={Paper}
+                            variant="outlined"
+                            sx={{
+                                border: '1px solid rgba(0, 119, 255, 0.2)',
+                                borderRadius: 1,
+                                '& .MuiTable-root': {
+                                    borderCollapse: 'collapse',
+                                    borderRadius: 0
+                                }
+                            }}
+                        >
+                            <Table size="small">
                                 <TableHead sx={{
                                     background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
-                                    '& .MuiTableCell-root': {
-                                        borderRight: '1px solid rgba(0, 119, 255, 0.15)',
-                                        '&:last-child': {
-                                            borderRight: 'none',
-                                        }
-                                    }
+                                    borderBottom: "1px solid rgba(0,0,0,0.08)",
+                                    "& .MuiTableCell-root": {
+                                        fontWeight: 600,
+                                        fontSize: { xs: 12, sm: 13 },
+                                        color: "black",
+                                        px: { xs: 1, sm: 1.2 },
+                                        py: { xs: 0.75, sm: 1 },
+                                        whiteSpace: { xs: "nowrap", sm: "nowrap" }
+                                    },
                                 }}>
                                     <TableRow>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                                            Sr No.
-                                        </TableCell>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Registration Number</TableCell>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>License Plate</TableCell>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Vehicle Image</TableCell>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Captured Date & Time</TableCell>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Site Name</TableCell>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Location</TableCell>
-                                        <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>Vehicle Type</TableCell>
-                                        {/* <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }} align="center">Actions</TableCell> */}
+                                        {[
+                                            "Sr No.",
+                                            "Reg. No.",
+                                            "Plate",
+                                            "Vehicle Image",
+                                            "Captured",
+                                            "Site",
+                                            "Location",
+                                            "Vehicle Type",
+                                        ].map((label) => (
+                                            <TableCell
+                                                key={label}
+                                                align='left'
+                                            >
+                                                {label}
+                                            </TableCell>
+                                        ))}
                                     </TableRow>
                                 </TableHead>
                                 <TableBody
                                     sx={{
                                         "& .MuiTableCell-root": {
-                                            borderRight: "1px solid rgba(0, 119, 255, 0.15)",
-                                            "&:last-child": {
-                                                borderRight: "none",
-                                            },
+                                            borderBottom: "1px solid rgba(0, 119, 255, 0.15)",
+                                            px: { xs: 1, sm: 1.2 },
+                                            py: { xs: 0.75, sm: 1 },
+                                            fontSize: { xs: 12, sm: 13 },
+                                            whiteSpace: { xs: "nowrap", sm: "nowrap" },
                                         },
                                     }}
                                 >
@@ -201,7 +228,7 @@ const QueryRecordsPage = () => {
                                     ) : (
                                         <TableRow>
                                             <TableCell
-                                                colSpan={10}
+                                                colSpan={8}
                                                 align="center"
                                                 sx={{
                                                     py: 6,
@@ -252,7 +279,7 @@ const QueryRecordsPage = () => {
                                 onRowsPerPageChange={handleChangeRowsPerPage}
                                 sx={{
                                     '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-                                        fontSize: '0.875rem'
+                                        fontSize: '0.8rem'
                                     }
                                 }}
                             />

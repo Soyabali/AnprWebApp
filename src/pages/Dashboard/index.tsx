@@ -40,7 +40,7 @@ const mapCountSummaryToStats = (
       label: "Vehicle Classification",
       value: summary.vehicleclassified,
       gradient: "#2e7d32",
-      description: "Total captured vehicle classified",
+      description: "Total vehicle classified",
       path: "/vehicle-classification",
     },
     {
@@ -115,7 +115,7 @@ const mapvehicleTypeCount = (
 
 const DashboardPage = () => {
   const [page, setPage] = useState<number>(0);
-  const [rowsPerPage, setRowsPerPage] = useState<number>(8);
+  const [rowsPerPage, setRowsPerPage] = useState<number>(6);
   const [total, setTotal] = useState<number>(0);
   const [cameraData, setCameraData] = useState<Camera[]>([]);
   const [detailsModalOpen, setDetailsModalOpen] = useState<boolean>(false);
@@ -363,12 +363,14 @@ const DashboardPage = () => {
                     mapStyle={mapConfig?.map_style}
                     features={mapConfig?.features}
                     api_key={mapConfig?.api_key}
+                    total={total}
                   />
                 ) : mapConfig ? (
                   <CameraLocationsMap
                     cameraData={cameraData}
                     features={mapConfig.features}
                     mapStyle={mapConfig.map_style}
+                    total={total}
                   />
                 ) :
                   <Card sx={{ p: 2, borderRadius: 0, height: "100%", display: "flex", flexDirection: "column", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>

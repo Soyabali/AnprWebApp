@@ -41,12 +41,21 @@ const TableHeader: React.FC<TableHeaderProps> = ({
     const activeFilterCount = getActiveFilterCount();
     return (
         <Box sx={{
-            p: 2,
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-        }}><Box>
-                <Typography variant="subtitle1" fontWeight={600}>
+            flexWrap: 'wrap',
+            gap: 2,
+            mb: 1
+        }}>
+            <Box>
+                <Typography component="h2"
+                    sx={{
+                        fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1rem" },
+                        fontWeight: 600,
+                        color: "text.primary",
+                        lineHeight: 1.3,
+                    }}>
                     All Cameras
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
@@ -71,7 +80,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                         size="small"
                         startIcon={<FilterList />}
                         onClick={onOpenFilters}
-                        sx={{ position: 'relative', borderRadius: '5px', height: 40, width: 110 }}
+                        sx={{ position: 'relative', borderRadius: '5px', height: 35, width: 100 }}
                     >
                         Filters
                         {activeFilterCount > 0 && (
@@ -97,7 +106,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                     startIcon={<Download />}
                     color="primary"
                     onClick={onExport}
-                    sx={{ borderRadius: '5px' }}
+                    sx={{ borderRadius: '5px', fontSize:"13px" }}
                 >
                     Export
                 </Button>

@@ -112,24 +112,44 @@ export interface ServerGroup {
     healthStatus: 'healthy' | 'warning' | 'critical';
 }
 
+export interface SystemCPU {
+    total_cores: number;
+    used_cores: number;
+    cpu_usage: string; // "156.7%"
+}
+
 
 export interface SystemMemory {
-    total: number;
-    used: number;
-    percent: number;
+    total: string;       // "251.4 GB"
+    available: string;   // "233.2 GB"
+    used: string;        // "18.2 GB"
+    usage: string;       // "7.2%"
+    free: string;        // "92.8%"
 }
 
 export interface SystemDisk {
-    total: number;
-    used: number;
-    percent: number;
+    total: string;   // "195.8 GB"
+    used: string;    // "79.8 GB"
+    free: string;    // "106.0 GB"
+    usage: string;   // "43.0%"
+}
+
+export interface SystemGPU {
+    name: string;
+    memory_total: string;
+    memory_used: string;
+    memory_free: string;
+    memory_usage: string;
+    utilization: string;
 }
 
 export interface SystemOS {
     system: string;
     release: string;
     version: string;
+    architecture: string;
 }
+
 
 export interface ProcessInfo {
     pid: number;
@@ -140,15 +160,17 @@ export interface ProcessInfo {
 
 export interface SystemData {
     system: {
-        cpu_percent: number;
+        cpu_percent: SystemCPU;
         memory: SystemMemory;
         disk: SystemDisk;
+        gpu: SystemGPU;
         os: SystemOS;
     };
     process: ProcessInfo;
-    status: 'ok' | 'error' | 'warning';
+    status: "ok" | "error" | "warning";
     timestamp: number;
 }
+
 
 export interface HealthMetric {
     label: string;

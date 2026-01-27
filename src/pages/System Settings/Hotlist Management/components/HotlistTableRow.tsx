@@ -87,7 +87,7 @@ const HotlistTableRow = ({
                 onConfirm={handleConfirmDelete}
                 title="Delete Camera"
                 message="Are you sure you want to delete this camera?"
-                 itemName={`Hotlist Vehicle-${vehicle.registration_number}`}
+                itemName={`Hotlist Vehicle-${vehicle.registration_number}`}
                 loading={isDeleting}
             />
             <TableRow
@@ -98,31 +98,61 @@ const HotlistTableRow = ({
                     }
                 }}
             >
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
+                <TableCell sx={{ fontWeight: 600 }}>
                     {serialNumber}
                 </TableCell>
 
-                <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap", p: 1.5 }}>
-                    {vehicle.registration_number}
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            fontWeight: "600",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {vehicle.registration_number}
+                    </Typography>
                 </TableCell>
 
-                <TableCell sx={{ p: 1.5 }}>
-                    <Box>
-                        <Typography variant="body2" noWrap>
-                            {vehicle.vehicle_type}
-                        </Typography>
-                    </Box>
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            textTransform: "capitalize"
+                        }}
+                    >
+                        {vehicle.vehicle_type}
+                    </Typography>
                 </TableCell>
 
-                <TableCell sx={{ p: 1.5 }}>
-                    {vehicle.last_seen || '-'}
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {vehicle.last_seen || '-'}
+                    </Typography>
                 </TableCell>
 
-                <TableCell sx={{ p: 1.5 }}>
-                    {vehicle.last_seen_location || '-'}
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {vehicle.last_seen_location || '-'}
+                    </Typography>
                 </TableCell>
 
-                <TableCell sx={{ p: 1.5 }}>
+                <TableCell>
                     <Box>
                         <Typography variant="body2" noWrap>
                             {vehicle.reason}
@@ -130,11 +160,20 @@ const HotlistTableRow = ({
                     </Box>
                 </TableCell>
 
-                <TableCell sx={{ p: 1.5 }}>
-                    {vehicle.added_date}
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            fontWeight: '700',
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {vehicle.added_date}
+                    </Typography>
                 </TableCell>
 
-                <TableCell sx={{ p: 1.5 }}>
+                <TableCell>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                         <Chip
                             label={statusInfo.label}
@@ -149,13 +188,20 @@ const HotlistTableRow = ({
                     </Box>
                 </TableCell>
 
-                <TableCell sx={{ p: 1.5 }}>
-                    <Typography variant="body2" align="center">
+                <TableCell>
+                    <Typography
+                        sx={{
+                            fontSize: 13,
+                            fontWeight: '700',
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
                         {vehicle.detections_count}
                     </Typography>
                 </TableCell>
 
-                <TableCell align="center" sx={{ p: 1.5 }}>
+                <TableCell>
                     <Box sx={{ display: "flex", justifyContent: "center", gap: 0.5 }}>
                         <Tooltip title="View Details">
                             <IconButton
@@ -217,7 +263,7 @@ const HotlistTableRow = ({
                         </Tooltip>
                     </Box>
                 </TableCell>
-            </TableRow>
+            </TableRow >
         </>
     );
 };
