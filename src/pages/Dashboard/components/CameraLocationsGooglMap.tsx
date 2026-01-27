@@ -39,15 +39,15 @@ const mapOptions = {
   zoomControl: true,
 };
 
-// const getCameraSymbol = (color: string): google.maps.Symbol => ({
-//   path: "M3 7h12l6 4v2l-6-2H3z M7 15a2 2 0 1 0 0.001 0z",
-//   fillColor: color,
-//   fillOpacity: 1,
-//   strokeColor: "#ffffff",
-//   strokeWeight: 1.5,
-//   scale: 1.2,
-//   anchor: new google.maps.Point(12, 16),
-// });
+const getCameraSymbol = (color: string): google.maps.Symbol => ({
+  path: "M3 7h12l6 4v2l-6-2H3z M7 15a2 2 0 1 0 0.001 0z",
+  fillColor: color,
+  fillOpacity: 1,
+  strokeColor: "#ffffff",
+  strokeWeight: 1.5,
+  scale: 1.2,
+  anchor: new google.maps.Point(12, 16),
+});
 
 
 const CameraLocationsGoogleMap: React.FC<CameraMapProps> = ({
