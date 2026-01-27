@@ -35,11 +35,11 @@ import {
 } from '@mui/icons-material';
 import DashboardLayout from '../../../components/layout/DashboardLayout';
 import { getApi } from '../../../Repository/Api';
-import { HealthMetric, MetricCardProps, SystemData } from './types/types';
+import { MetricCardProps, SystemData } from './types/types';
 import endPoints from '../../../Repository/apiConfig';
 import { useNavigate } from 'react-router-dom';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { formatBytes, formatUptime, getSeverityColor, getStatusColorServer, parseMemoryString } from '../../../utils/utils';
+import { formatUptime, getSeverityColor, getStatusColorServer } from '../../../utils/utils';
 import { MetricCardSkeleton, SectionSkeleton } from '../../../components/Skeleton/ServerSkeleton';
 
 export const getStatusIcon = (status: string) => {
@@ -271,10 +271,10 @@ const ServerStatusPage: React.FC = () => {
   const gpuUtilization = parsePercentage(system.gpu.utilization);
 
   // Parse memory values for calculations
-  const memoryTotalBytes = parseMemoryString(system.memory.total);
-  const memoryUsedBytes = parseMemoryString(system.memory.used);
-  const diskTotalBytes = parseMemoryString(system.disk.total);
-  const diskUsedBytes = parseMemoryString(system.disk.used);
+  // const memoryTotalBytes = parseMemoryString(system.memory.total);
+  // const memoryUsedBytes = parseMemoryString(system.memory.used);
+  // const diskTotalBytes = parseMemoryString(system.disk.total);
+  // const diskUsedBytes = parseMemoryString(system.disk.used);
 
   return (
     <DashboardLayout>
