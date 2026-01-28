@@ -225,6 +225,8 @@ const endPoints = {
 
     getVehicleDetailsData: (
         params: {
+            page?: number;
+            page_size?: number;
             search?: string;
             duration?: string;
             from_date?: number;

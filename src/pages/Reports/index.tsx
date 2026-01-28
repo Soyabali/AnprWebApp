@@ -10,6 +10,9 @@ import { DonwloadFiltersModal } from "../../components/Modals";
 import { INITIAL_FILTER_STATE, INITIAL_FILTER_STATE_1 } from "./constants/constants";
 import { deleteApi, getApi, postApi } from "../../Repository/Api";
 import endPoints from "../../Repository/apiConfig";
+import { showToast } from "../../components/common/toastService";
+import { BaseUrl, getAuthHeaders } from "../../components/BaseURl/BaseUrl";
+import axios from "axios";
 
 const ReportsPage = () => {
     const [showExportButtons, setShowExportButtons] = useState<boolean>(false);
@@ -208,18 +211,66 @@ const ReportsPage = () => {
     }, []);
 
 
+    // const handleDownload = useCallback(
+    //     async (id: string) => {
+    //         try {
+    //             setDownloadingId(id);
+    //             await getApi(
+    //                 endPoints.donwloadfile(id),
+    //                 {
+    //                     useAuth: true,
+    //                     successMsg: "report downloaded successfully",
+    //                     errorMsg: "Failed to download report!",
+    //                 }
+    //             );
+    //         } finally {
+    //             setDownloadingId(null);
+    //         }
+    //     },
+    //     []
+    // );
+
+
     const handleDownload = useCallback(
-        async (id: string) => {
+        async (reportId: string) => {
             try {
-                setDownloadingId(id);
-                await getApi(
-                    endPoints.donwloadfile(id),
+                setDownloadingId(reportId);
+
+                const response = await axios.get(
+                    `${BaseUrl}${endPoints.donwloadfile(reportId)}`,
                     {
-                        useAuth: true,
-                        successMsg: "report downloaded successfully",
-                        errorMsg: "Failed to download report!",
+                        ...getAuthHeaders(),
+                        responseType: "blob", // 🔥 important
                     }
                 );
+
+                // ✅ extract filename from header
+                const disposition = response.headers["content-disposition"];
+                let fileName = "report";
+
+                if (disposition) {
+                    const match = disposition.match(/filename="?(.+)"?/);
+                    if (match?.[1]) fileName = match[1];
+                }
+
+                // ✅ download
+                const blob = new Blob([response.data], {
+                    type: response.headers["content-type"],
+                });
+
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+
+                showToast("Report downloaded successfully", "success");
+            } catch (error) {
+                showToast("Failed to download report!", "error");
             } finally {
                 setDownloadingId(null);
             }

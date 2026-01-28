@@ -80,8 +80,8 @@ export interface FiltersSectionProps {
 export interface ReportHistoryRecord {
     report_id: string;
     file_name: string;
-    file_type: "CSV" | "PDF" | "EXCEL" | string;
-    status: "Pending" | "Processing" | "Completed" | "Failed";
+    file_type: "csv" | "pdf" | "excel" | string;
+    status: "pending" | "processing" | "completed" | "failed";
     file_size: string;
     record_count: number;
     created_at: string;

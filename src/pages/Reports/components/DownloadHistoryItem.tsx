@@ -42,9 +42,9 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
 
     const getFileTypeIcon = (type: ReportHistoryRecord['file_type']) => {
         switch (type) {
-            case 'Excel': return <TableChart fontSize="small" />;
-            case 'Pdf': return <PictureAsPdf fontSize="small" />;
-            case 'Csv': return <Description fontSize="small" />;
+            case 'excel': return <TableChart fontSize="small" />;
+            case 'pdf': return <PictureAsPdf fontSize="small" />;
+            case 'csv': return <Description fontSize="small" />;
         }
     };
 
@@ -86,7 +86,7 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                 itemName={item.file_name}
                 loading={isDeleting}
             />
-            <TableRow hover sx={{ opacity: item.status === 'Processing' ? 0.8 : 1 }}>
+            <TableRow hover sx={{ opacity: item.status === 'processing' ? 0.8 : 1 }}>
                 <TableCell>
                     <Box>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
@@ -120,7 +120,7 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                         <Typography variant="caption" color="text.secondary" display="block">
                             {item.record_count} records
                         </Typography>
-                        {item?.status === 'Processing'  && (
+                        {item?.status === 'processing'  && (
                             <Box sx={{ mt: 1 }}>
                                 <LinearProgress
                                     variant="determinate"
@@ -136,14 +136,14 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                 </TableCell>
                 <TableCell align="right">
                     <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                        {item?.status === 'Completed' && (
+                        {item?.status === 'completed' && (
                             <Tooltip title="Download">
                                 <IconButton
                                     size="small"
                                     color="primary"
                                     onClick={() => onDownload(item.report_id)}
                                     disabled={
-                                        item.status !== "Completed" ||
+                                        item.status !== "completed" ||
                                         downloadingId === item.report_id
                                     }
                                 >
@@ -160,7 +160,7 @@ const DownloadHistoryItem: React.FC<DownloadHistoryItemProps> = ({ item, onDownl
                                 size="small"
                                 color="error"
                                 onClick={handleDeleteClick}
-                                disabled={item.status === 'Processing'}
+                                disabled={item.status === 'processing'}
                                 sx={{
                                     '&:hover': {
                                         backgroundColor: 'rgba(255, 68, 68, 0.1)'

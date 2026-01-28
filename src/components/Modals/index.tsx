@@ -141,12 +141,12 @@ export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: C
                 maxHeight: {
                     xs: '50vh', // Limit height on mobile
                     sm: '85vh',
-                    md: '100vh'
+                    md: '80vh'
                 },
                 bgcolor: 'background.paper',
                 borderRadius: '5px',
                 boxShadow: 24,
-                p: { xs: 1.5, sm: 2, md: 2 },
+                p: { xs: 1, sm: 1, md: 1 },
                 overflow: 'auto', // Add scroll if content is too long
                 display: 'flex',
                 flexDirection: 'column',
@@ -163,7 +163,7 @@ export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: C
                     zIndex: 1,
                     pb: 1,
                 }}>
-                    <Typography variant="h6" fontWeight={600} sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
+                    <Typography variant="h6" fontWeight={600} sx={{ fontSize: { xs: '1rem', sm: '1.2rem' } }}>
                         <Videocam sx={{ mr: 1, verticalAlign: 'middle', fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
                         Camera {camera.camera_id}
                     </Typography>
@@ -372,7 +372,7 @@ export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: C
                         onClick={() => camera && handleViewVideo(camera)}
                         disabled={!camera || camera.health_status !== "online"}
                         size={isMobile ? "small" : "medium"}
-                        sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem', borderRadius: '5px', } }}
+                        sx={{ fontSize: { xs: '0.75rem', sm: '0.85rem', borderRadius: '5px', boxShadow: "none" } }}
                     >
                         Live View
                     </Button>
@@ -721,14 +721,15 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
                 display: "flex",
                 alignItems: "center",
                 gap: 1,
-                p: 2
+                p: 1,
+                fontSize: "1.2rem"
             }}>
                 {isEdit ? <Edit /> : <Add />}
                 {isEdit ? "Edit Camera" : "Add New Camera"}
             </DialogTitle>
 
             <DialogContent sx={{ p: 1, mt: 1 }}>
-                <Grid container spacing={2}>
+                <Grid container spacing={1}>
                     {/* Basic Information */}
                     <Grid size={{ xs: 12 }}>
                         <Typography variant="subtitle1" fontWeight={600} color="#0077ff" >
@@ -737,7 +738,7 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
                     </Grid>
 
                     {isEdit ?
-                        <Grid size={{ xs: 12, md: 6 }}>
+                        <Grid size={{ xs: 12, md: 12 }}>
                             <TextField
                                 fullWidth
                                 label="Camera ID"
@@ -904,11 +905,11 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
                 </Grid>
             </DialogContent>
 
-            <DialogActions sx={{ p: 3, pt: 0 }}>
+            <DialogActions sx={{ p: 2, pt: 0 }}>
                 <Button
                     onClick={handleClose}
                     startIcon={<Cancel />}
-                    sx={{ borderRadius: '5px', }}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                 >
                     Cancel
                 </Button>
@@ -918,7 +919,7 @@ export const AddEditCameraModal = ({ open, onClose, onSave, camera, isEdit, load
                     color="primary"
                     disabled={!isFormValid || loading}
                     startIcon={!loading ? <Save /> : undefined}
-                    sx={{ borderRadius: "5px", minWidth: 160 }}
+                    sx={{ borderRadius: "5px", minWidth: 160, boxShadow: "none" }}
                 >
                     {loading ? (
                         <CircularProgress size={20} sx={{ color: "white" }} />
@@ -1054,13 +1055,14 @@ export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit, loading 
                 display: "flex",
                 alignItems: "center",
                 gap: 1,
-                p: 2,
+                p: 1,
+                fontSize: "1.2rem"
             }}>
                 {isEdit ? <Edit /> : <Add />}
                 {isEdit ? "Edit User" : "Add New User"}
             </DialogTitle>
 
-            <DialogContent sx={{ p: 2, pt: "6px !important", mt: 1 }}>
+            <DialogContent sx={{ p: 1, pt: "8px !important", mt: 1 }}>
                 <Grid container spacing={2}>
                     <Grid size={{ xs: 12, md: 12 }}>
                         <TextField
@@ -1132,11 +1134,11 @@ export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit, loading 
                 </Grid>
             </DialogContent>
 
-            <DialogActions sx={{ p: 3, pt: 0 }}>
+            <DialogActions sx={{ p: 2, pt: 0 }}>
                 <Button
                     onClick={handleClose}
                     startIcon={<Cancel />}
-                    sx={{ borderRadius: '5px' }}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                 >
                     Cancel
                 </Button>
@@ -1145,7 +1147,7 @@ export const AddEditUserModal = ({ open, onClose, onSave, user, isEdit, loading 
                     variant="contained"
                     color="primary"
                     startIcon={<Save />}
-                    sx={{ borderRadius: '5px' }}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                     disabled={!isFormValid}
                 >
                     {loading
@@ -1175,7 +1177,7 @@ export const UserDetailsModal = ({ open, onClose, user, }: UserDetailsModalProps
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                p: { xs: 1, sm: 2 },
+                p: { xs: 1, sm: 1 },
             }}
         >
             <Box
@@ -1190,7 +1192,7 @@ export const UserDetailsModal = ({ open, onClose, user, }: UserDetailsModalProps
                     bgcolor: "background.paper",
                     borderRadius: "5px",
                     boxShadow: 24,
-                    p: { xs: 1.5, sm: 2 },
+                    p: { xs: 1.5, sm: 1 },
                     display: "flex",
                     flexDirection: "column",
                     overflow: "hidden",
@@ -1209,7 +1211,7 @@ export const UserDetailsModal = ({ open, onClose, user, }: UserDetailsModalProps
                         pb: 1,
                     }}
                 >
-                    <Typography variant="h6" fontWeight={600}>
+                    <Typography variant="h6" fontWeight={600} sx={{ fontSize: { xs: '1rem', sm: '1.2rem' } }}>
                         <PersonIcon sx={{ mr: 1, verticalAlign: "middle" }} />
                         User Details
                     </Typography>
@@ -1221,7 +1223,7 @@ export const UserDetailsModal = ({ open, onClose, user, }: UserDetailsModalProps
 
                 {/* 🔹 Scrollable Content */}
                 <Box sx={{ overflowY: "auto", flex: 1, pr: 0.5 }}>
-                    <Stack spacing={2}>
+                    <Stack spacing={1}>
                         {/* 🧑 User Information */}
                         <Box>
                             <Typography
@@ -1351,7 +1353,7 @@ export const UserDetailsModal = ({ open, onClose, user, }: UserDetailsModalProps
                         onClick={onClose}
                         variant="contained"
                         size={isMobile ? "small" : "medium"}
-                        sx={{ borderRadius: "5px" }}
+                        sx={{ borderRadius: "5px", boxShadow: "none" }}
                     >
                         Close
                     </Button>
@@ -1381,6 +1383,7 @@ export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit, 
             permissions: userrole?.permissions ?? [],
         });
     };
+
     useEffect(() => {
         if (open) {
             setFormData({
@@ -1389,6 +1392,7 @@ export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit, 
             });
         }
     }, [open, userrole]);
+
     const handleChange = <K extends keyof CreateUserRolePayload>(
         field: K,
         value: CreateUserRolePayload[K]
@@ -1474,13 +1478,14 @@ export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit, 
                 display: "flex",
                 alignItems: "center",
                 gap: 1,
-                p: 2,
+                p: 1,
+                fontSize: "1.2rem"
             }}>
                 {isEdit ? <Edit /> : <Add />}
                 {isEdit ? "Edit Role" : "Add New Role"}
             </DialogTitle>
 
-            <DialogContent sx={{ p: 2, pt: "6px !important", mt: 1 }}>
+            <DialogContent sx={{ p: 1, pt: "6px !important", mt: 1 }}>
                 <Grid container spacing={2}>
                     <Grid size={{ xs: 12, md: 12 }}>
                         <TextField
@@ -1537,11 +1542,11 @@ export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit, 
                 </Grid>
             </DialogContent>
 
-            <DialogActions sx={{ p: 3, pt: 0 }}>
+            <DialogActions sx={{ p: 2, pt: 0 }}>
                 <Button
                     onClick={handleClose}
                     startIcon={<Cancel />}
-                    sx={{ borderRadius: '5px', }}
+                    sx={{ borderRadius: '5px', boxShadow:"none"}}
                 >
                     Cancel
                 </Button>
@@ -1550,7 +1555,7 @@ export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit, 
                     variant="contained"
                     color="primary"
                     startIcon={<Save />}
-                    sx={{ borderRadius: '5px', }}
+                    sx={{ borderRadius: '5px', boxShadow:"none"}}
                     disabled={!isFormValid}
                 >
 
@@ -1708,13 +1713,14 @@ export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isE
                 display: "flex",
                 alignItems: "center",
                 gap: 1,
-                p: 2,
+                p: 1,
+                fontSize: "1.2rem"
             }}>
                 {isEdit ? <Edit /> : <Add />}
                 {isEdit ? "Edit Hotlist Vehicle" : "Add New Hotlist Vehcile"}
             </DialogTitle>
 
-            <DialogContent sx={{ p: 2, pt: "6px !important", mt: 1 }}>
+            <DialogContent sx={{ p: 1, pt: "6px !important", mt: 1 }}>
                 <Grid container spacing={2}>
                     <Grid size={{ xs: 12, md: 12 }}>
                         <TextField
@@ -1930,11 +1936,11 @@ export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isE
                 </Grid>
             </DialogContent>
 
-            <DialogActions sx={{ p: 3, pt: 0 }}>
+            <DialogActions sx={{ p: 2, pt: 0 }}>
                 <Button
                     onClick={handleClose}
                     startIcon={<Cancel />}
-                    sx={{ borderRadius: '5px' }}
+                    sx={{ borderRadius: '5px', boxShadow:"none" }}
                 >
                     Cancel
                 </Button>
@@ -1943,7 +1949,7 @@ export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isE
                     variant="contained"
                     color="primary"
                     startIcon={<Save />}
-                    sx={{ borderRadius: '5px' }}
+                    sx={{ borderRadius: '5px', boxShadow:"none" }}
                     disabled={!isFormValid}
                 >
                     {loading
@@ -1985,7 +1991,7 @@ export const HotlistDetailsModal = ({
                     bgcolor: "background.paper",
                     borderRadius: "5px",
                     boxShadow: 24,
-                    p: 2,
+                    p: 1,
                     overflowY: "auto",
                 }}
             >
@@ -1995,7 +2001,7 @@ export const HotlistDetailsModal = ({
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",
-                        mb: 2,
+                        mb: 1,
                     }}
                 >
                     <Typography variant="h6" fontWeight={600}>
@@ -2006,7 +2012,7 @@ export const HotlistDetailsModal = ({
                     </IconButton>
                 </Box>
 
-                <Stack spacing={2}>
+                <Stack spacing={1}>
                     {/* Vehicle Image */}
                     {vehicle.vehicle_image && (
                         <Box
@@ -2092,7 +2098,7 @@ export const HotlistDetailsModal = ({
                         onClick={onClose}
                         size={isMobile ? "small" : "medium"}
                         variant="outlined"
-                        sx={{ borderRadius: "5px" }}
+                        sx={{ borderRadius: "5px", boxShadow:"none" }}
                     >
                         Close
                     </Button>
@@ -2201,13 +2207,14 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit, 
                 display: "flex",
                 alignItems: "center",
                 gap: 1,
-                p: 2,
+                p: 1,
+                fontSize: "1.2rem"
             }}>
                 {isEdit ? <Edit /> : <Add />}
                 {isEdit ? "Edit Location" : "Add New Location"}
             </DialogTitle>
 
-            <DialogContent sx={{ p: 2, pt: "6px !important", mt: 1 }}>
+            <DialogContent sx={{ p: 1, pt: "6px !important", mt: 1 }}>
                 <Grid container spacing={2}>
                     <Grid size={{ xs: 12, md: 12 }}>
                         <TextField
@@ -2262,11 +2269,11 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit, 
 
             </DialogContent>
 
-            <DialogActions sx={{ p: 3, pt: 0 }}>
+            <DialogActions sx={{ p: 2, pt: 0 }}>
                 <Button
                     onClick={handleClose}
                     startIcon={<Cancel />}
-                    sx={{ borderRadius: '5px' }}
+                    sx={{ borderRadius: '5px', boxShadow:"none" }}
                 >
                     Cancel
                 </Button>
@@ -2275,7 +2282,7 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit, 
                     variant="contained"
                     color="primary"
                     startIcon={<Save />}
-                    sx={{ borderRadius: '5px' }}
+                    sx={{ borderRadius: '5px', boxShadow:"none" }}
                     disabled={!isFormValid}
                 >
                     {loading
@@ -2395,13 +2402,14 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit, loading 
                 display: "flex",
                 alignItems: "center",
                 gap: 1,
-                p: 2,
+                p: 1,
+                fontSize: "1.2rem"
             }}>
                 {isEdit ? <Edit /> : <Add />}
                 {isEdit ? "Edit Site" : "Add New Site"}
             </DialogTitle>
 
-            <DialogContent sx={{ p: 2, pt: "6px !important", mt: 1 }}>
+            <DialogContent sx={{ p: 1, pt: "6px !important", mt: 1 }}>
                 <Grid container spacing={2}>
                     <Grid size={{ xs: 12, md: 12 }}>
                         <TextField
@@ -2454,11 +2462,11 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit, loading 
                 </Grid>
             </DialogContent>
 
-            <DialogActions sx={{ p: 3, pt: 0 }}>
+            <DialogActions sx={{ p: 2, pt: 0 }}>
                 <Button
                     onClick={handleClose}
                     startIcon={<Cancel />}
-                    sx={{ borderRadius: '5px' }}
+                    sx={{ borderRadius: '5px' , boxShadow:"none"}}
                 >
                     Cancel
                 </Button>
@@ -2467,7 +2475,7 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit, loading 
                     variant="contained"
                     color="primary"
                     startIcon={<Save />}
-                    sx={{ borderRadius: '5px' }}
+                    sx={{ borderRadius: '5px',boxShadow:"none" }}
                     disabled={!isFormValid}
                 >
                     {loading
@@ -2546,14 +2554,15 @@ export const RegistrationNumberUpdate = ({ open, onClose, onSave, vehicle, editl
             <DialogTitle sx={{
                 background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
                 color: "white",
-                py: 2
+                py: 1,
+                fontSize: "1.2rem"
             }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                     <Edit />
                     <Typography variant="h6" color="white">Edit Number Plate</Typography>
                 </Box>
             </DialogTitle>
-            <DialogContent sx={{ pt: 3 }}>
+            <DialogContent sx={{ pt: 2 }}>
                 <Box sx={{ mb: 2, mt: 1 }}>
                     <Typography variant="body2" color="text.secondary" gutterBottom>
                         Current Detected Plate
@@ -2604,16 +2613,17 @@ export const RegistrationNumberUpdate = ({ open, onClose, onSave, vehicle, editl
                 </Paper>
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 3 }}>
-                <Button onClick={handleClose} variant="outlined" sx={{ borderRadius: '5px' }}>
+                <Button onClick={handleClose} variant="outlined" sx={{ borderRadius: '5px', boxShadow:"none" }}>
                     Cancel
                 </Button>
                 <Button
                     onClick={handleSubmit}
                     variant="contained"
+                     color="primary"
                     startIcon={<Check />}
                     sx={{
                         borderRadius: '5px',
-                        background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+                        boxShadow:"none",
                     }}
                 >
                     {editloading ? "Saving" : "Save & Verify"}
@@ -2792,7 +2802,7 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
                 maxHeight: '90vh',
                 overflow: 'auto',
                 borderRadius: '5px',
-                p: 2
+                p: 1
             }}>
                 {/* Modal Header */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
@@ -2817,7 +2827,7 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
 
                 {/* Filters Content */}
                 <Box sx={{ mb: 3 }}>
-                    <Grid container spacing={4}>
+                    <Grid container spacing={3}>
                         {/* Location Filter */}
                         <Grid size={{ xs: 12, md: 12 }}>
                             <FormControl fullWidth size="small" sx={{
@@ -2982,6 +2992,7 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
                         size="small"
                         sx={{
                             borderRadius: '5px',
+                            boxShadow: "none"
                         }}
                     >
                         Reset All
@@ -2993,6 +3004,7 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
                             size="small"
                             sx={{
                                 borderRadius: '5px',
+                                boxShadow: "none"
                             }}
                         >
                             Cancel
@@ -3004,6 +3016,7 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
                             startIcon={<FilterList />}
                             sx={{
                                 borderRadius: '5px',
+                                boxShadow: "none"
                             }}
                         >
                             Apply Filters
@@ -3180,7 +3193,7 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
                 maxHeight: '90vh',
                 overflow: 'auto',
                 borderRadius: '5px',
-                p: 2
+                p: 1
             }}>
                 {/* Modal Header */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
@@ -3205,7 +3218,7 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
 
                 {/* Filters Content */}
                 <Box sx={{ mb: 3 }}>
-                    <Grid container spacing={4}>
+                    <Grid container spacing={3}>
                         {/* Vehicle type Filter */}
                         <Grid size={{ xs: 12, md: 12 }}>
                             <FormControl fullWidth size="small" sx={{
@@ -3405,6 +3418,7 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
                         size="small"
                         sx={{
                             borderRadius: '5px',
+                            boxShadow: "none"
                         }}
                     >
                         Reset All
@@ -3416,6 +3430,7 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
                             size="small"
                             sx={{
                                 borderRadius: '5px',
+                                boxShadow: "none"
                             }}
                         >
                             Cancel
@@ -3427,6 +3442,7 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
                             startIcon={<FilterList />}
                             sx={{
                                 borderRadius: '5px',
+                                boxShadow: "none"
                             }}
                         >
                             Apply Filters
@@ -3610,7 +3626,7 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                 maxHeight: '90vh',
                 overflow: 'auto',
                 borderRadius: '5px',
-                p: 2
+                p: 1
             }}>
                 {/* Modal Header */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
@@ -3635,7 +3651,7 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
 
                 {/* Filters Content */}
                 <Box sx={{ mb: 3 }}>
-                    <Grid container spacing={4}>
+                    <Grid container spacing={3}>
                         {/* Search Bar */}
                         <Grid size={{ xs: 12 }}>
                             <TextField
@@ -3915,6 +3931,7 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                         size="small"
                         sx={{
                             borderRadius: '5px',
+                            boxShadow: "none"
                         }}
                     >
                         Reset All
@@ -3926,6 +3943,7 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                             size="small"
                             sx={{
                                 borderRadius: '5px',
+                                boxShadow: "none"
                             }}
                         >
                             Cancel
@@ -3937,6 +3955,7 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                             startIcon={<FilterList />}
                             sx={{
                                 borderRadius: '5px',
+                                boxShadow: "none"
                             }}
                         >
                             Apply Filters
@@ -4079,7 +4098,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                 maxHeight: '90vh',
                 overflow: 'auto',
                 borderRadius: '5px',
-                p: 2
+                p: 1
             }}>
                 {/* Modal Header */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
@@ -4104,7 +4123,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
 
                 {/* Filters Content */}
                 <Box sx={{ mb: 3 }}>
-                    <Grid container spacing={4}>
+                    <Grid container spacing={3}>
                         {/* Search Bar */}
                         <Grid size={{ xs: 12 }}>
                             <TextField
@@ -4289,6 +4308,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                         size="small"
                         sx={{
                             borderRadius: '5px',
+                            boxShadow: "none"
                         }}
                     >
                         Reset All
@@ -4300,6 +4320,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                             size="small"
                             sx={{
                                 borderRadius: '5px',
+                                boxShadow: "none"
                             }}
                         >
                             Cancel
@@ -4311,6 +4332,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                             startIcon={<FilterList />}
                             sx={{
                                 borderRadius: '5px',
+                                boxShadow: "none"
                             }}
                         >
                             Apply Filters
@@ -4496,7 +4518,7 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                 maxHeight: '90vh',
                 overflow: 'auto',
                 borderRadius: '5px',
-                p: 2
+                p: 1
             }}>
                 {/* Modal Header */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
@@ -4521,7 +4543,7 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
 
                 {/* Filters Content */}
                 <Box sx={{ mb: 3 }}>
-                    <Grid container spacing={4}>
+                    <Grid container spacing={3}>
                         {/* Search Bar */}
                         <Grid size={{ xs: 12 }}>
                             <TextField
@@ -4803,7 +4825,7 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                         variant="outlined"
                         onClick={handleReset}
                         size="small"
-                        sx={{ borderRadius: '5px', }}
+                        sx={{ borderRadius: '5px', boxShadow: "none" }}
                     >
                         Reset All
                     </Button>
@@ -4812,7 +4834,7 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                             variant="outlined"
                             onClick={onClose}
                             size="small"
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', boxShadow: "none" }}
                         >
                             Cancel
                         </Button>
@@ -4821,7 +4843,7 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                             onClick={handleApply}
                             size="small"
                             startIcon={<FilterList />}
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', boxShadow: "none" }}
                         >
                             Apply Filters
                         </Button>
@@ -4890,7 +4912,7 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
                 maxHeight: '90vh',
                 overflow: 'auto',
                 borderRadius: '5px',
-                p: 2
+                p: 1
             }}>
                 {/* Modal Header */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
@@ -4915,7 +4937,7 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
 
                 {/* Filters Content */}
                 <Box sx={{ mb: 3 }}>
-                    <Grid container spacing={4}>
+                    <Grid container spacing={3}>
                         {/* Search Bar */}
                         <Grid size={{ xs: 12 }}>
                             <TextField
@@ -5109,7 +5131,7 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
                         variant="outlined"
                         onClick={handleReset}
                         size="small"
-                        sx={{ borderRadius: '5px', }}
+                        sx={{ borderRadius: '5px', boxShadow: "none" }}
                     >
                         Reset All
                     </Button>
@@ -5118,7 +5140,7 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
                             variant="outlined"
                             onClick={onClose}
                             size="small"
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', boxShadow: "none" }}
                         >
                             Cancel
                         </Button>
@@ -5127,7 +5149,7 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
                             onClick={handleApply}
                             size="small"
                             startIcon={<FilterList />}
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', boxShadow: "none" }}
                         >
                             Apply Filters
                         </Button>
@@ -5217,7 +5239,7 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
                 maxHeight: '90vh',
                 overflow: 'auto',
                 borderRadius: '5px',
-                p: 2
+                p: 1
             }}>
                 {/* Modal Header */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
@@ -5338,7 +5360,7 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
                         variant="outlined"
                         onClick={handleReset}
                         size="small"
-                        sx={{ borderRadius: '5px', }}
+                        sx={{ borderRadius: '5px', boxShadow: "none" }}
                     >
                         Reset All
                     </Button>
@@ -5347,7 +5369,7 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
                             variant="outlined"
                             onClick={onClose}
                             size="small"
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', boxShadow: "none" }}
                         >
                             Cancel
                         </Button>
@@ -5356,7 +5378,7 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
                             onClick={handleApply}
                             size="small"
                             startIcon={<FilterList />}
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', boxShadow: "none" }}
                         >
                             Apply Filters
                         </Button>
@@ -5417,7 +5439,7 @@ export const UserRoleFiltersModal: React.FC<UserRoleFiltersModalProps> = ({
                 maxHeight: '90vh',
                 overflow: 'auto',
                 borderRadius: '5px',
-                p: 2
+                p: 1
             }}>
                 {/* Modal Header */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
@@ -5442,7 +5464,7 @@ export const UserRoleFiltersModal: React.FC<UserRoleFiltersModalProps> = ({
 
                 {/* Filters Content */}
                 <Box sx={{ mb: 3 }}>
-                    <Grid container spacing={4}>
+                    <Grid container spacing={3}>
                         {/* Search Bar */}
                         <Grid size={{ xs: 12 }}>
                             <TextField
@@ -5495,7 +5517,7 @@ export const UserRoleFiltersModal: React.FC<UserRoleFiltersModalProps> = ({
                         variant="outlined"
                         onClick={handleReset}
                         size="small"
-                        sx={{ borderRadius: '5px', }}
+                        sx={{ borderRadius: '5px', boxShadow: "none" }}
                     >
                         Reset All
                     </Button>
@@ -5504,7 +5526,7 @@ export const UserRoleFiltersModal: React.FC<UserRoleFiltersModalProps> = ({
                             variant="outlined"
                             onClick={onClose}
                             size="small"
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', boxShadow: "none" }}
                         >
                             Cancel
                         </Button>
@@ -5513,7 +5535,7 @@ export const UserRoleFiltersModal: React.FC<UserRoleFiltersModalProps> = ({
                             onClick={handleApply}
                             size="small"
                             startIcon={<FilterList />}
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', boxShadow: "none" }}
                         >
                             Apply Filters
                         </Button>
@@ -5598,7 +5620,7 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
                 maxHeight: '90vh',
                 overflow: 'auto',
                 borderRadius: '5px',
-                p: 2
+                p: 1
             }}>
                 {/* Modal Header */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
@@ -5623,7 +5645,7 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
 
                 {/* Filters Content */}
                 <Box sx={{ mb: 3 }}>
-                    <Grid container spacing={4}>
+                    <Grid container spacing={3}>
                         {/* Search Bar */}
                         <Grid size={{ xs: 12 }}>
                             <TextField
@@ -5720,7 +5742,7 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
                         variant="outlined"
                         onClick={handleReset}
                         size="small"
-                        sx={{ borderRadius: '5px', }}
+                        sx={{ borderRadius: '5px', boxShadow: "none" }}
                     >
                         Reset All
                     </Button>
@@ -5729,7 +5751,7 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
                             variant="outlined"
                             onClick={onClose}
                             size="small"
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', boxShadow: "none" }}
                         >
                             Cancel
                         </Button>
@@ -5826,7 +5848,7 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
                 maxHeight: '90vh',
                 overflow: 'auto',
                 borderRadius: '5px',
-                p: 2
+                p: 1
             }}>
                 {/* Modal Header */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
@@ -5851,7 +5873,7 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
 
                 {/* Filters Content */}
                 <Box sx={{ mb: 3 }}>
-                    <Grid container spacing={4}>
+                    <Grid container spacing={3}>
                         {/* Search Bar */}
                         <Grid size={{ xs: 12 }}>
                             <TextField
@@ -5939,7 +5961,7 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
                         variant="outlined"
                         onClick={handleReset}
                         size="small"
-                        sx={{ borderRadius: '5px', }}
+                        sx={{ borderRadius: '5px', boxShadow: "none" }}
                     >
                         Reset All
                     </Button>
@@ -5948,7 +5970,7 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
                             variant="outlined"
                             onClick={onClose}
                             size="small"
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', boxShadow: "none" }}
                         >
                             Cancel
                         </Button>
@@ -5957,7 +5979,7 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
                             onClick={handleApply}
                             size="small"
                             startIcon={<FilterList />}
-                            sx={{ borderRadius: '5px', }}
+                            sx={{ borderRadius: '5px', boxShadow: "none" }}
                         >
                             Apply Filters
                         </Button>
@@ -6032,7 +6054,7 @@ export const HotlistFiltersModal: React.FC<HotlistVehicleFiltersModalProps> = ({
                 maxHeight: '90vh',
                 overflow: 'auto',
                 borderRadius: '5px',
-                p: 2
+                p: 1
             }}>
                 {/* Modal Header */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 1, borderBottom: '1px solid #e0e0e0' }}>
@@ -6057,7 +6079,7 @@ export const HotlistFiltersModal: React.FC<HotlistVehicleFiltersModalProps> = ({
 
                 {/* Filters Content */}
                 <Box sx={{ mb: 3 }}>
-                    <Grid container spacing={4}>
+                    <Grid container spacing={3}>
                         {/* Search Bar */}
                         <Grid size={{ xs: 12 }}>
                             <TextField
@@ -6269,6 +6291,7 @@ export const HotlistFiltersModal: React.FC<HotlistVehicleFiltersModalProps> = ({
                         size="small"
                         sx={{
                             borderRadius: '5px',
+                            boxShadow: "none"
                         }}
                     >
                         Reset All
@@ -6280,6 +6303,7 @@ export const HotlistFiltersModal: React.FC<HotlistVehicleFiltersModalProps> = ({
                             size="small"
                             sx={{
                                 borderRadius: '5px',
+                                boxShadow: "none"
                             }}
                         >
                             Cancel
@@ -6291,6 +6315,7 @@ export const HotlistFiltersModal: React.FC<HotlistVehicleFiltersModalProps> = ({
                             startIcon={<FilterList />}
                             sx={{
                                 borderRadius: '5px',
+                                boxShadow: "none"
                             }}
                         >
                             Apply Filters
@@ -6342,7 +6367,7 @@ export const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = (
                 </IconButton>
             </DialogTitle>
 
-            <DialogContent sx={{ p: 3 }}>
+            <DialogContent sx={{ p: 2 }}>
                 <Box sx={{ textAlign: 'center', py: 2 }}>
                     <Box sx={{
                         width: 60,
@@ -6387,7 +6412,7 @@ export const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = (
                     onClick={onClose}
                     variant="outlined"
                     disabled={loading}
-                    sx={{ borderRadius: '5px', }}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                 >
                     Cancel
                 </Button>
@@ -6397,7 +6422,7 @@ export const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = (
                     color="error"
                     startIcon={<Delete />}
                     disabled={loading}
-                    sx={{ borderRadius: '5px', }}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                 >
                     {loading ? 'Deleting...' : 'Delete'}
                 </Button>

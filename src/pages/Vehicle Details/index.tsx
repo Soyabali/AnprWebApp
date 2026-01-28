@@ -101,6 +101,8 @@ const Vehicledetails = () => {
         await getApi<DetectionApiResponse>(
             endPoints.getVehicleDetailsData(
                 {
+                    page: page + 1,
+                    page_size: rowsPerPage,
                     search: appliedFilters.searchTerm,
                     duration: appliedFilters.durationFilter,
                     from_date: appliedFilters.fromDateFilter ?? undefined,
@@ -375,16 +377,16 @@ const Vehicledetails = () => {
                             }
                             {/* Pagination */}
                             <Grid container spacing={2} alignItems="center">
-                                <Grid size={{ xs: 12, md: 6 }}>
+                                <Grid size={{ xs: 12, md: 4 }}>
                                     <Typography variant="caption" color="text.secondary">
                                         Showing {monitoringData?.length === 0 ? 0 : start}–{end} of {total} records
                                     </Typography>
                                 </Grid>
-                                <Grid size={{ xs: 12, md: 6 }}>
+                                <Grid size={{ xs: 12, md: 8 }}>
                                     <TablePagination
                                         rowsPerPageOptions={[10, 25, 50]}
                                         component="div"
-                                        count={monitoringData.length}
+                                        count={total}
                                         rowsPerPage={rowsPerPage}
                                         page={page}
                                         onPageChange={handleChangePage}
