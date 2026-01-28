@@ -109,7 +109,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                     startIcon={<Download />}
                     color="primary"
                     onClick={onExport}
-                    sx={{ borderRadius: '5px', fontSize:"13px"}}
+                    sx={{ borderRadius: '5px', fontSize:"13px", boxShadow: "none" }}
                 >
                     Export
                 </Button>

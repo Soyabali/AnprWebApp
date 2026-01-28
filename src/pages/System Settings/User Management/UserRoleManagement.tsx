@@ -23,12 +23,15 @@ import { Add } from "@mui/icons-material";
 import { useCallback, useEffect, useState } from "react";
 import { CreateUserRolePayload, UserRole, UserRoleFilterState, UsersRoleListResponse } from "./Types/user";
 import { INITIAL_USER_ROLE_FILTERS } from "./data/userData";
-import { AddEditUserRoleModal, UserRoleFiltersModal } from "../../../components/Modals";
+import { AddEditUserRoleModal, ExportCameraModal, UserRoleFiltersModal } from "../../../components/Modals";
 import TableHeaderRole from "./components/TableHeaderRole";
 import UserRoleTableRow from "./components/UserRoleTableRow";
 import { deleteApi, getApi, postApi, putApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
 import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
+import { showToast } from "../../../components/common/toastService";
+import { BaseUrl, getAuthHeaders } from "../../../components/BaseURl/BaseUrl";
+import axios from "axios";
 
 
 const UserRoleManagement = () => {
@@ -42,10 +45,13 @@ const UserRoleManagement = () => {
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<UserRoleFilterState>(INITIAL_USER_ROLE_FILTERS);
     const [userroleData, setUserRoleData] = useState<UserRole[]>([]);
+    const [exportModalOpen, setExportModalOpen] = useState(false);
+
 
     const [loading, setLoading] = useState(false);
     const [addloading, setAddLoading] = useState(false);
     const [editloading, setEditLoading] = useState(false);
+    const [exportingLoading, setExportingLoading] = useState(false);
 
 
     const FetchUsersRoles = async () => {
@@ -112,10 +118,54 @@ const UserRoleManagement = () => {
         setAddEditModalOpen(true);
     }, []);
 
+    const handleExport = useCallback(
+        async (reportType: "excel" | "csv" | "pdf") => {
+            setExportingLoading(true); // ✅ start loader
 
-    const handleExport = useCallback(() => {
-        alert("Export functionality would be implemented here");
-    }, []);
+            try {
+                const response = await axios.post(
+                    `${BaseUrl}${endPoints.exportCameras}`,
+                    { report_type: reportType },
+                    {
+                        ...getAuthHeaders(),
+                        responseType: "blob",
+                    }
+                );
+
+                // ✅ filename from header
+                const disposition = response.headers["content-disposition"];
+                let fileName = `camera_report.${reportType}`;
+
+                if (disposition) {
+                    const match = disposition.match(/filename="?(.+)"?/);
+                    if (match?.[1]) fileName = match[1];
+                }
+
+                // ✅ create blob
+                const blob = new Blob([response.data], {
+                    type: response.headers["content-type"],
+                });
+
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+
+                showToast("Role exported successfully", "success");
+                FetchUsersRoles();
+            } catch (error) {
+                showToast("Failed to export role", "error");
+            } finally {
+                setExportingLoading(false); 
+            }
+        },
+        []
+    );
 
 
     const handleDelete = useCallback(
@@ -221,7 +271,7 @@ const UserRoleManagement = () => {
                         color="primary"
                         startIcon={<Add />}
                         onClick={handleAddUserRole}
-                        sx={{ borderRadius: '5px', fontSize: "13px" }}
+                        sx={{ borderRadius: '5px', fontSize: "13px", boxShadow: "none" }}
                     >
                         Add New Role
                     </Button>
@@ -240,7 +290,7 @@ const UserRoleManagement = () => {
                 }}>
                     {/* Table Header */}
                     <TableHeaderRole
-                        onExport={handleExport}
+                        onExport={() => setExportModalOpen(true)}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
                         filteredCount={userroleData.length}
@@ -392,6 +442,15 @@ const UserRoleManagement = () => {
                 onClose={() => setFiltersModalOpen(false)}
                 onApplyFilters={handleApplyFilters}
                 initialFilters={appliedFilters}
+            />
+            <ExportCameraModal
+                open={exportModalOpen}
+                onClose={() => setExportModalOpen(false)}
+                loading={exportingLoading}
+                onDownload={(type) => {
+                    handleExport(type);
+                    setExportModalOpen(false);
+                }}
             />
         </DashboardLayout>
     );

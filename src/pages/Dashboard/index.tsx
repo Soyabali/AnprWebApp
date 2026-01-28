@@ -118,6 +118,7 @@ const DashboardPage = () => {
   const [rowsPerPage, setRowsPerPage] = useState<number>(6);
   const [total, setTotal] = useState<number>(0);
   const [cameraData, setCameraData] = useState<Camera[]>([]);
+  const [cameraMapData, setCameraMAPData] = useState<Camera[]>([]);
   const [detailsModalOpen, setDetailsModalOpen] = useState<boolean>(false);
   const [videoModalOpen, setVideoModalOpen] = useState<boolean>(false);
   const [selectedCamera, setSelectedCamera] = useState<Camera | null>(null);
@@ -196,6 +197,27 @@ const DashboardPage = () => {
   }, [page, rowsPerPage]);
 
 
+  const FetchMAPCameras = useCallback(async () => {
+    await getApi<CameraListApiResponse>(endPoints.getallCameraData(
+      {
+        page: 1,
+        page_size: 100,
+      }
+    ), {
+      setLoading: setCameraLoading,
+      useAuth: true,
+      errorMsg: "Failed to Fetch Cameras!",
+      additionalFunctions: [
+        (res) => {
+          setCameraMAPData(res.data);
+          setTotal(res.meta.total);
+        },
+      ],
+    });
+  }, [page, rowsPerPage]);
+
+
+
 
   useEffect(() => {
     fetchDashboardSummary();
@@ -204,6 +226,10 @@ const DashboardPage = () => {
   useEffect(() => {
     FetchCameras();
   }, [FetchCameras]);
+
+  useEffect(() => {
+    FetchMAPCameras();
+  }, [FetchMAPCameras]);
 
   useEffect(() => {
     fetchVehicleDetecttionchart();
@@ -359,7 +385,7 @@ const DashboardPage = () => {
               <Grid size={{ xs: 12, lg: 6 }}>
                 {mapConfig && mapConfig.map_provider === "google" ? (
                   <CameraLocationsGoogleMap
-                    cameraData={cameraData}
+                    cameraData={cameraMapData}
                     mapStyle={mapConfig?.map_style}
                     features={mapConfig?.features}
                     api_key={mapConfig?.api_key}
@@ -367,7 +393,7 @@ const DashboardPage = () => {
                   />
                 ) : mapConfig ? (
                   <CameraLocationsMap
-                    cameraData={cameraData}
+                    cameraData={cameraMapData}
                     features={mapConfig.features}
                     mapStyle={mapConfig.map_style}
                     total={total}

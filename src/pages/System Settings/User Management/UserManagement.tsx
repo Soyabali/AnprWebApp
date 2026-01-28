@@ -25,10 +25,13 @@ import { CreateUserPayload, User, UserFilterState, UsersListResponse } from "./T
 import TableHeader from "./components/TableHeader";
 import { INITIAL_USER_FILTERS } from "./data/userData";
 import UserTableRow from "./components/UserTableRow";
-import { AddEditUserModal, UserDetailsModal, UserFiltersModal } from "../../../components/Modals";
+import { AddEditUserModal, ExportCameraModal, UserDetailsModal, UserFiltersModal } from "../../../components/Modals";
 import { deleteApi, getApi, postApi, putApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
 import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
+import axios from "axios";
+import { BaseUrl, getAuthHeaders } from "../../../components/BaseURl/BaseUrl";
+import { showToast } from "../../../components/common/toastService";
 
 
 const UserManagement = () => {
@@ -43,11 +46,13 @@ const UserManagement = () => {
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<UserFilterState>(INITIAL_USER_FILTERS);
     const [userData, setUserData] = useState<User[]>([]);
+    const [exportModalOpen, setExportModalOpen] = useState(false);
 
 
     const [loading, setLoading] = useState(false);
     const [addloading, setAddLoading] = useState(false);
     const [editloading, setEditLoading] = useState(false);
+    const [exportingLoading, setExportingLoading] = useState(false);
 
     const FetchUsers = async () => {
         await getApi<UsersListResponse>(endPoints.getallUserData
@@ -183,9 +188,54 @@ const UserManagement = () => {
     );
 
 
-    const handleExport = useCallback(() => {
-        alert("Export functionality would be implemented here");
-    }, []);
+    const handleExport = useCallback(
+        async (reportType: "excel" | "csv" | "pdf") => {
+            setExportingLoading(true); // ✅ start loader
+
+            try {
+                const response = await axios.post(
+                    `${BaseUrl}${endPoints.exportCameras}`,
+                    { report_type: reportType },
+                    {
+                        ...getAuthHeaders(),
+                        responseType: "blob",
+                    }
+                );
+
+                // ✅ filename from header
+                const disposition = response.headers["content-disposition"];
+                let fileName = `camera_report.${reportType}`;
+
+                if (disposition) {
+                    const match = disposition.match(/filename="?(.+)"?/);
+                    if (match?.[1]) fileName = match[1];
+                }
+
+                // ✅ create blob
+                const blob = new Blob([response.data], {
+                    type: response.headers["content-type"],
+                });
+
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+
+                showToast("User exported successfully", "success");
+                FetchUsers();
+            } catch (error) {
+                showToast("Failed to export user", "error");
+            } finally {
+                setExportingLoading(false); // ✅ stop loader ALWAYS
+            }
+        },
+        []
+    );
 
 
 
@@ -224,7 +274,7 @@ const UserManagement = () => {
                             variant="contained"
                             color="primary"
                             onClick={() => navigate('/system-settings/user-management/roles')}
-                            sx={{ borderRadius: '5px', fontSize: "13px" }}
+                            sx={{ borderRadius: '5px', fontSize: "13px", boxShadow: "none" }}
                         >
                             View All Roles
                         </Button>
@@ -233,7 +283,7 @@ const UserManagement = () => {
                             color="primary"
                             startIcon={<Add />}
                             onClick={handleAddUser}
-                            sx={{ borderRadius: '5px', fontSize: "13px" }}
+                            sx={{ borderRadius: '5px', fontSize: "13px", boxShadow: "none" }}
                         >
                             Add New User
                         </Button>
@@ -253,7 +303,7 @@ const UserManagement = () => {
                 }}>
                     {/* Table Header */}
                     <TableHeader
-                        onExport={handleExport}
+                        onExport={() => setExportModalOpen(true)}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
                         filteredCount={userData.length}
@@ -410,6 +460,15 @@ const UserManagement = () => {
                 onClose={() => setFiltersModalOpen(false)}
                 onApplyFilters={handleApplyFilters}
                 initialFilters={appliedFilters}
+            />
+            <ExportCameraModal
+                open={exportModalOpen}
+                onClose={() => setExportModalOpen(false)}
+                loading={exportingLoading}
+                onDownload={(type) => {
+                    handleExport(type);
+                    setExportModalOpen(false);
+                }}
             />
         </DashboardLayout >
     );

@@ -15,11 +15,11 @@ import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
 
 const getVehicleIcon = (type: string) => {
     switch (type) {
-        case '4-Wheeler': return <DirectionsCar sx={{ fontSize: "19px" }} />;
-        case 'Heavy Vehicle': return <LocalShipping sx={{ fontSize: "19px" }} />;
-        case '2-Wheeler': return <TwoWheeler sx={{ fontSize: "19px" }} />;
-        case '3-Wheeler': return <ElectricRickshawIcon sx={{ fontSize: "19px" }} />;
-        default: return <DirectionsCar sx={{ fontSize: "19px" }} />;
+        case 'four-wheeler': return <DirectionsCar fontSize="small" />;
+        case 'heavy_vehicle': return <LocalShipping fontSize="small" />;
+        case 'two-wheeler': return <TwoWheeler fontSize="small" />;
+        case 'three-wheeler': return <ElectricRickshawIcon fontSize="small" />;
+        default: return <DirectionsCar fontSize="small" />;
     }
 };
 
@@ -216,7 +216,9 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                                 </Typography>
                                                 {/* <Typography variant="body1" fontWeight={600} fontSize={15}>{currentDetection.vehicle_make} •  {currentDetection.vehicle_model}</Typography> */}
                                                 <Typography variant="body1" fontWeight={700} fontSize={13}>
-                                                    {currentDetection.vehicle_type}
+                                                    {currentDetection.vehicle_type
+                                                        .replace("-", " ")
+                                                        .replace(/\b\w/g, char => char.toUpperCase())}
                                                 </Typography>
                                             </Box>
                                             {/* <Chip label={currentDetection.vehicle_type} size="small" color="primary" variant="outlined" /> */}
@@ -321,7 +323,7 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                             sm: 100,
                                             md: 125,
                                         },
-                                          mb: 1,
+                                        mb: 1,
                                         borderRadius: '5px',
                                         position: "relative",
                                         overflow: "hidden",

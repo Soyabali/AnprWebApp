@@ -25,10 +25,13 @@ import { CreateLocationPayload, LocationFilterState, locationResponse, locationd
 import TableHeader from "./components/TableHeader";
 import { INITIAL_LOCATION_FILTERS } from "./data/locationData";
 import LocationTableRow from "./components/LocationTableRow";
-import { AddEditLocationModal, LocationFiltersModal } from "../../../components/Modals";
+import { AddEditLocationModal, ExportCameraModal, LocationFiltersModal } from "../../../components/Modals";
 import { deleteApi, getApi, postApi, putApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
 import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
+import { BaseUrl, getAuthHeaders } from "../../../components/BaseURl/BaseUrl";
+import axios from "axios";
+import { showToast } from "../../../components/common/toastService";
 
 
 const LocationManagement = () => {
@@ -42,10 +45,14 @@ const LocationManagement = () => {
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<LocationFilterState>(INITIAL_LOCATION_FILTERS);
     const [locationData, setLocationData] = useState<locationdata[]>([]);
+    const [exportModalOpen, setExportModalOpen] = useState(false);
+
 
     const [loading, setLoading] = useState(false);
     const [addloading, setAddLoading] = useState(false);
     const [editloading, setEditLoading] = useState(false);
+    const [exportingLoading, setExportingLoading] = useState(false);
+
 
     const FetchLocations = async () => {
         await getApi<locationResponse>(endPoints.getallLocationsData(
@@ -107,10 +114,6 @@ const LocationManagement = () => {
         setSelectedLocation(location);
         setIsEditing(true);
         setAddEditModalOpen(true);
-    }, []);
-
-    const handleExport = useCallback(() => {
-        alert("Export functionality would be implemented here");
     }, []);
 
 
@@ -179,6 +182,57 @@ const LocationManagement = () => {
     );
 
 
+    const handleExport = useCallback(
+        async (reportType: "excel" | "csv" | "pdf") => {
+            setExportingLoading(true); // ✅ start loader
+
+            try {
+                const response = await axios.post(
+                    `${BaseUrl}${endPoints.exportCameras}`,
+                    { report_type: reportType },
+                    {
+                        ...getAuthHeaders(),
+                        responseType: "blob",
+                    }
+                );
+
+                // ✅ filename from header
+                const disposition = response.headers["content-disposition"];
+                let fileName = `camera_report.${reportType}`;
+
+                if (disposition) {
+                    const match = disposition.match(/filename="?(.+)"?/);
+                    if (match?.[1]) fileName = match[1];
+                }
+
+                // ✅ create blob
+                const blob = new Blob([response.data], {
+                    type: response.headers["content-type"],
+                });
+
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+
+                showToast("Location exported successfully", "success");
+                FetchLocations();
+            } catch (error) {
+                showToast("Failed to export location", "error");
+            } finally {
+                setExportingLoading(false);
+            }
+        },
+        []
+    );
+
+
+
 
     const start = page * rowsPerPage + 1;
     const end = Math.min(start + locationData.length - 1, total);
@@ -219,7 +273,7 @@ const LocationManagement = () => {
                             variant="contained"
                             color="primary"
                             onClick={() => navigate('/system-settings/location-management/site')}
-                            sx={{ borderRadius: '5px', fontSize: "13px" }}
+                            sx={{ borderRadius: '5px', fontSize: "13px", boxShadow: "none" }}
                         >
                             View All Sites
                         </Button>
@@ -228,7 +282,7 @@ const LocationManagement = () => {
                             color="primary"
                             startIcon={<Add />}
                             onClick={handleAddLocation}
-                            sx={{ borderRadius: '5px', fontSize: "13px" }}
+                            sx={{ borderRadius: '5px', fontSize: "13px", boxShadow: "none" }}
                         >
                             Add New Location
                         </Button>
@@ -248,7 +302,7 @@ const LocationManagement = () => {
                 }}>
                     {/* Table Header */}
                     <TableHeader
-                        onExport={handleExport}
+                        onExport={() => setExportModalOpen(true)}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
                         filteredCount={locationData.length}
@@ -398,6 +452,15 @@ const LocationManagement = () => {
                 onClose={() => setFiltersModalOpen(false)}
                 onApplyFilters={handleApplyFilters}
                 initialFilters={appliedFilters}
+            />
+            <ExportCameraModal
+                open={exportModalOpen}
+                onClose={() => setExportModalOpen(false)}
+                loading={exportingLoading}
+                onDownload={(type) => {
+                    handleExport(type);
+                    setExportModalOpen(false);
+                }}
             />
         </DashboardLayout >
     );

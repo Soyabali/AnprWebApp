@@ -406,6 +406,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                             sx={{
                                 borderRadius: '5px',
                                 height: 40,
+                                boxShadow: "none" 
                             }}
                         >
                             Reset
@@ -427,6 +428,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                             sx={{
                                 borderRadius: "5px",
                                 height: 40,
+                                boxShadow: "none" 
                             }}
                         >
                             {loadingfilter ? "Applying..." : "Apply Filters"}

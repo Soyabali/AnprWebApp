@@ -31,10 +31,10 @@ interface QueryRecordRowProps {
 
 const getVehicleIcon = (type: string) => {
     switch (type) {
-        case '4-Wheeler': return <DirectionsCar fontSize="small" />;
-        case 'Heavy Vehicle': return <LocalShipping fontSize="small" />;
-        case '2-Wheeler': return <TwoWheeler fontSize="small" />;
-        case '3-Wheeler': return <ElectricRickshawIcon fontSize="small" />;
+        case 'four-wheeler': return <DirectionsCar fontSize="small" />;
+        case 'heavy_vehicle': return <LocalShipping fontSize="small" />;
+        case 'two-wheeler': return <TwoWheeler fontSize="small" />;
+        case 'three-wheeler': return <ElectricRickshawIcon fontSize="small" />;
         default: return <DirectionsCar fontSize="small" />;
     }
 };
@@ -90,7 +90,7 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                 </Box>
             </TableCell>
 
-            <TableCell sx={{width:"200px"}}>
+            <TableCell sx={{ width: "200px" }}>
                 <Box
                     sx={{
                         width: "100%",

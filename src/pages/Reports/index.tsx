@@ -283,7 +283,7 @@ const ReportsPage = () => {
     const handleDelete = useCallback(
         async (id: string) => {
             const res = await deleteApi(
-                endPoints.deleteCamera(id),
+                endPoints.deleteReport(id),
                 {
                     useAuth: true,
                     successMsg: "report deleted successfully",

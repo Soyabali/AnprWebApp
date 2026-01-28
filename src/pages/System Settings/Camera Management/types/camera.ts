@@ -106,5 +106,15 @@ export interface QueryRecord {
 }
 
 
+export type ReportType = "excel" | "csv" | "pdf";
+
+export interface ExportCameraModalProps {
+    open: boolean;
+    onClose: () => void;
+    onDownload: (reportType: ReportType) => void;
+    loading?: boolean;
+}
+
+
 
 export interface AppliedFilterState extends CameraFilterState { }

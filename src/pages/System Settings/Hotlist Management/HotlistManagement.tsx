@@ -25,10 +25,13 @@ import { HotlistVehicleRecord, HotlistFilterState, VehicleListResponse, HotlistF
 import TableHeader from "./components/TableHeader";
 import { INITIAL_HOTLIST_FILTERS } from "./data/hotlistData";
 import HotlistTableRow from "./components/HotlistTableRow";
-import { AddEditHotlistVehicleModal, HotlistDetailsModal, HotlistFiltersModal } from "../../../components/Modals";
+import { AddEditHotlistVehicleModal, ExportCameraModal, HotlistDetailsModal, HotlistFiltersModal } from "../../../components/Modals";
 import { deleteApi, getApi, patchApi, postApi, putApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
 import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
+import { showToast } from "../../../components/common/toastService";
+import { BaseUrl, getAuthHeaders } from "../../../components/BaseURl/BaseUrl";
+import axios from "axios";
 
 
 const HotlistManagement = () => {
@@ -48,6 +51,8 @@ const HotlistManagement = () => {
     const [Editloading, setEditLoading] = useState(false);
     const [toggleLoadingId, setToggleLoadingId] = useState<string | null>(null);
 
+    const [exportingLoading, setExportingLoading] = useState(false);
+    const [exportModalOpen, setExportModalOpen] = useState(false);
 
 
     const fetchHotlists = useCallback(async () => {
@@ -229,10 +234,54 @@ const HotlistManagement = () => {
         handleToggle(id, enabled);
     };
 
+    const handleExport = useCallback(
+        async (reportType: "excel" | "csv" | "pdf") => {
+            setExportingLoading(true); // ✅ start loader
 
-    const handleExport = useCallback(() => {
-        alert("Export functionality would be implemented here");
-    }, []);
+            try {
+                const response = await axios.post(
+                    `${BaseUrl}${endPoints.exportCameras}`,
+                    { report_type: reportType },
+                    {
+                        ...getAuthHeaders(),
+                        responseType: "blob",
+                    }
+                );
+
+                // ✅ filename from header
+                const disposition = response.headers["content-disposition"];
+                let fileName = `camera_report.${reportType}`;
+
+                if (disposition) {
+                    const match = disposition.match(/filename="?(.+)"?/);
+                    if (match?.[1]) fileName = match[1];
+                }
+
+                // ✅ create blob
+                const blob = new Blob([response.data], {
+                    type: response.headers["content-type"],
+                });
+
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+
+                showToast("Location exported successfully", "success");
+                fetchHotlists();
+            } catch (error) {
+                showToast("Failed to export location", "error");
+            } finally {
+                setExportingLoading(false);
+            }
+        },
+        []
+    );
 
 
     const start = page * rowsPerPage + 1;
@@ -275,7 +324,7 @@ const HotlistManagement = () => {
                             color="primary"
                             startIcon={<Add />}
                             onClick={handleAddVehicle}
-                            sx={{ borderRadius: '5px', fontSize: "13px" }}
+                            sx={{ borderRadius: '5px', fontSize: "13px", boxShadow: "none" }}
                         >
                             Add New Vehicle
                         </Button>
@@ -294,7 +343,7 @@ const HotlistManagement = () => {
                 }}>
                     {/* Table Header */}
                     <TableHeader
-                        onExport={handleExport}
+                        onExport={() => setExportModalOpen(true)}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
                         filteredCount={hotlistData?.length}
@@ -425,7 +474,7 @@ const HotlistManagement = () => {
                                 page={page}
                                 onPageChange={handleChangePage}
                                 onRowsPerPageChange={handleChangeRowsPerPage}
-                                  sx={{
+                                sx={{
                                     '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
                                         fontSize: '0.8rem'
                                     }
@@ -459,6 +508,15 @@ const HotlistManagement = () => {
                 initialFilters={appliedFilters}
             />
 
+            <ExportCameraModal
+                open={exportModalOpen}
+                onClose={() => setExportModalOpen(false)}
+                loading={exportingLoading}
+                onDownload={(type) => {
+                    handleExport(type);
+                    setExportModalOpen(false);
+                }}
+            />
             {/* Notification Snackbar */}
         </DashboardLayout>
     );

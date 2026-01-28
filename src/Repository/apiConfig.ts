@@ -277,6 +277,12 @@ const endPoints = {
     deleteSite: (id: ID): string => `cameras/site/delete/${id}`,
     deleteCamera: (id: ID): string => `cameras/delete/${id}`,
     deleteHotlist: (id: ID): string => `delete/hotlist/${id}`,
+    deleteReport: (id: ID): string => `reports/delete/${id}`,
+
+
+
+    // export apis 
+     exportCameras: "cameras/export/report",
 };
 
 export default endPoints;

@@ -9,11 +9,11 @@ import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
 
 const getVehicleIcon = (type: string) => {
     switch (type) {
-        case '4-Wheeler': return <DirectionsCar sx={{ fontSize: "19px" }} />;
-        case 'Heavy Vehicle': return <LocalShipping sx={{ fontSize: "19px" }} />;
-        case '2-Wheeler': return <TwoWheeler sx={{ fontSize: "19px" }} />;
-        case '3-Wheeler': return <ElectricRickshawIcon sx={{ fontSize: "19px" }} />;
-        default: return <DirectionsCar sx={{ fontSize: "19px" }} />;
+        case 'four-wheeler': return <DirectionsCar fontSize="small" />;
+        case 'heavy_vehicle': return <LocalShipping fontSize="small" />;
+        case 'two-wheeler': return <TwoWheeler fontSize="small" />;
+        case 'three-wheeler': return <ElectricRickshawIcon fontSize="small" />;
+        default: return <DirectionsCar fontSize="small" />;
     }
 };
 
@@ -22,7 +22,6 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
     currentDetection,
     // loading
 }) => {
-
 
     return (
         <Card sx={{
@@ -41,7 +40,7 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        color: "text.secondary",
+                        color: "",
                     }}
                 >
                     <Typography variant="h6" fontWeight={600}>
@@ -84,7 +83,7 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                         {/* Camera Image */}
                         <Box
                             component="img"
-                            src={`http://192.168.5.101:8001/${currentDetection.vehicle_image}`}
+                            src={`http://192.168.5.101:8001/${currentDetection?.vehicle_image}`}
                             alt="Camera Feed"
                             sx={{
                                 position: "absolute",
@@ -176,7 +175,7 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                                                     Registration No.
                                                 </Typography>
                                                 <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ letterSpacing: 0.3 }}>
-                                                    {currentDetection.registration_number}
+                                                    {currentDetection?.registration_number}
                                                 </Typography>
                                             </Box>
                                         </Box>
@@ -200,7 +199,7 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                                                     fontSize: 16
                                                 }}
                                             >
-                                                {getVehicleIcon(currentDetection.vehicle_type)}
+                                                {getVehicleIcon(currentDetection?.vehicle_type)}
                                             </Typography>
                                             <Box
                                                 sx={{ flex: 1 }}
@@ -217,7 +216,9 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                                                 </Typography>
                                                 {/* <Typography variant="body1" fontWeight={600} fontSize={15}>{currentDetection.vehicle_make} •  {currentDetection.vehicle_model}</Typography> */}
                                                 <Typography variant="body1" fontWeight={700} fontSize={13}>
-                                                    {currentDetection.vehicle_type}
+                                                    {currentDetection.vehicle_type
+                                                        .replace("-", " ")
+                                                        .replace(/\b\w/g, char => char.toUpperCase())}
                                                 </Typography>
                                             </Box>
                                             {/* <Chip label={currentDetection.vehicle_type} size="small" color="primary" variant="outlined" /> */}
@@ -255,7 +256,7 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                                                     variant="body1"
                                                     fontWeight={700}
                                                     fontSize={13}>
-                                                    {currentDetection.camera.camera_id}
+                                                    {currentDetection?.camera.camera_id}
                                                 </Typography>
                                             </Box>
                                         </Box>
@@ -285,7 +286,7 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                                                             }} color="text.secondary">
                                                             Date
                                                         </Typography>
-                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatDate(currentDetection.captured_at)}</Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatDate(currentDetection?.captured_at)}</Typography>
                                                     </Box>
                                                 </Box>
                                             </Grid>
@@ -307,7 +308,7 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                                                             fontWeight: '700',
                                                             mb: '2px'
                                                         }} color="text.secondary">Time</Typography>
-                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatTime(currentDetection.captured_at)}</Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatTime(currentDetection?.captured_at)}</Typography>
                                                     </Box>
                                                 </Box>
                                             </Grid>

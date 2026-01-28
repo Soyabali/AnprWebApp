@@ -23,12 +23,15 @@ import { Add } from "@mui/icons-material";
 import { useCallback, useEffect, useState } from "react";
 import { CreateSitePayload, SiteFilterState, SiteLocationdata, SiteResponse } from "./types/locationType";
 import { INITIAL_SITE_FILTERS } from "./data/locationData";
-import { AddEditSiteModal, SiteFiltersModal } from "../../../components/Modals";
+import { AddEditSiteModal, ExportCameraModal, SiteFiltersModal } from "../../../components/Modals";
 import TableHeaderSite from "./components/TableHeaderSite";
 import SiteTableRow from "./components/SiteTableRow";
 import { deleteApi, getApi, postApi, putApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
 import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
+import axios from "axios";
+import { BaseUrl, getAuthHeaders } from "../../../components/BaseURl/BaseUrl";
+import { showToast } from "../../../components/common/toastService";
 
 
 const SiteManagement = () => {
@@ -42,11 +45,15 @@ const SiteManagement = () => {
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<SiteFilterState>(INITIAL_SITE_FILTERS);
     const [siteData, setSiteData] = useState<SiteLocationdata[]>([]);
+    const [exportModalOpen, setExportModalOpen] = useState(false);
+
 
 
     const [loading, setLoading] = useState(false);
     const [addloading, setAddLoading] = useState(false);
     const [editloading, setEditLoading] = useState(false);
+    const [exportingLoading, setExportingLoading] = useState(false);
+
 
     const FetchSites = async () => {
         await getApi<SiteResponse>(endPoints.getallSitesData(
@@ -109,9 +116,6 @@ const SiteManagement = () => {
         setAddEditModalOpen(true);
     }, []);
 
-    const handleExport = useCallback(() => {
-        alert("Export functionality would be implemented here");
-    }, []);
 
 
     const handleDelete = useCallback(
@@ -180,6 +184,55 @@ const SiteManagement = () => {
     );
 
 
+    const handleExport = useCallback(
+        async (reportType: "excel" | "csv" | "pdf") => {
+            setExportingLoading(true); // ✅ start loader
+
+            try {
+                const response = await axios.post(
+                    `${BaseUrl}${endPoints.exportCameras}`,
+                    { report_type: reportType },
+                    {
+                        ...getAuthHeaders(),
+                        responseType: "blob",
+                    }
+                );
+
+                // ✅ filename from header
+                const disposition = response.headers["content-disposition"];
+                let fileName = `camera_report.${reportType}`;
+
+                if (disposition) {
+                    const match = disposition.match(/filename="?(.+)"?/);
+                    if (match?.[1]) fileName = match[1];
+                }
+
+                // ✅ create blob
+                const blob = new Blob([response.data], {
+                    type: response.headers["content-type"],
+                });
+
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+
+                showToast("Site exported successfully", "success");
+                FetchSites();
+            } catch (error) {
+                showToast("Failed to export site", "error");
+            } finally {
+                setExportingLoading(false);
+            }
+        },
+        []
+    );
+
 
     const start = page * rowsPerPage + 1;
     const end = Math.min(start + siteData.length - 1, total);
@@ -220,7 +273,7 @@ const SiteManagement = () => {
                         color="primary"
                         startIcon={<Add />}
                         onClick={handleAddSite}
-                        sx={{ borderRadius: '5px', fontSize: "13px" }}
+                        sx={{ borderRadius: '5px', fontSize: "13px", boxShadow: "none" }}
                     >
                         Add New site
                     </Button>
@@ -239,7 +292,7 @@ const SiteManagement = () => {
                 }}>
                     {/* Table Header */}
                     <TableHeaderSite
-                        onExport={handleExport}
+                        onExport={() => setExportModalOpen(true)}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
                         filteredCount={siteData.length}
@@ -389,6 +442,16 @@ const SiteManagement = () => {
                 onClose={() => setFiltersModalOpen(false)}
                 onApplyFilters={handleApplyFilters}
                 initialFilters={appliedFilters}
+            />
+
+            <ExportCameraModal
+                open={exportModalOpen}
+                onClose={() => setExportModalOpen(false)}
+                loading={exportingLoading}
+                onDownload={(type) => {
+                    handleExport(type);
+                    setExportModalOpen(false);
+                }}
             />
 
         </DashboardLayout>

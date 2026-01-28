@@ -75,10 +75,10 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
 
   const getVehicleIcon = (type: string) => {
     switch (type) {
-      case '4-Wheeler': return <DirectionsCar fontSize="small" />;
-      case 'Heavy Vehicle': return <LocalShipping fontSize="small" />;
-      case '2-Wheeler': return <TwoWheeler fontSize="small" />;
-      case '3-Wheeler': return <ElectricRickshawIcon fontSize="small" />;
+      case 'four-wheeler': return <DirectionsCar fontSize="small" />;
+      case 'heavy_vehicle': return <LocalShipping fontSize="small" />;
+      case 'two-wheeler': return <TwoWheeler fontSize="small" />;
+      case 'three-wheeler': return <ElectricRickshawIcon fontSize="small" />;
       default: return <DirectionsCar fontSize="small" />;
     }
   };
@@ -334,7 +334,9 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
                   <TableCell sx={{
                     whiteSpace: "nowrap",
                   }}>
-                    {detection.vehicle_type}
+                    {detection.vehicle_type
+                      .replace("-", " ")
+                      .replace(/\b\w/g, char => char.toUpperCase())}
                   </TableCell>
                 </TableRow>
               ))
@@ -354,7 +356,7 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
                       flexDirection: "column",
                       alignItems: "center",
                       gap: 1,
-                      color: "text.secondary",
+                      color: "",
                     }}
                   >
                     <Typography variant="h6" fontWeight={600}>

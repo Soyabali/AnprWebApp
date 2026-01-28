@@ -26,6 +26,7 @@ import {
     RadioGroup,
     Radio,
     CircularProgress,
+    Card,
 } from "@mui/material";
 import {
     Videocam,
@@ -47,10 +48,14 @@ import {
     CameraAlt,
     ContentCopy,
     Check,
+    Download,
+    Description,
+    TableChart,
+    PictureAsPdf
 } from "@mui/icons-material";
 
 import { useTheme, useMediaQuery } from "@mui/material";
-import { AddEditCameraModalProps, Camera, CameraFiltersModalProps, CameraFilterState, CameraFormData, CameraListApiResponse } from "../../pages/System Settings/Camera Management/types/camera";
+import { AddEditCameraModalProps, Camera, CameraFiltersModalProps, CameraFilterState, CameraFormData, CameraListApiResponse, ExportCameraModalProps, ReportType } from "../../pages/System Settings/Camera Management/types/camera";
 import { DeleteConfirmationModalProps, VEHICLE_TYPES } from "./constants/modal";
 import { Delete, Warning, } from '@mui/icons-material';
 import { formatDateTime, getStatusColor } from "../../utils/utils";
@@ -1546,7 +1551,7 @@ export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit, 
                 <Button
                     onClick={handleClose}
                     startIcon={<Cancel />}
-                    sx={{ borderRadius: '5px', boxShadow:"none"}}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                 >
                     Cancel
                 </Button>
@@ -1555,7 +1560,7 @@ export const AddEditUserRoleModal = ({ open, onClose, onSave, userrole, isEdit, 
                     variant="contained"
                     color="primary"
                     startIcon={<Save />}
-                    sx={{ borderRadius: '5px', boxShadow:"none"}}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                     disabled={!isFormValid}
                 >
 
@@ -1940,7 +1945,7 @@ export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isE
                 <Button
                     onClick={handleClose}
                     startIcon={<Cancel />}
-                    sx={{ borderRadius: '5px', boxShadow:"none" }}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                 >
                     Cancel
                 </Button>
@@ -1949,7 +1954,7 @@ export const AddEditHotlistVehicleModal = ({ open, onClose, onSave, vehicle, isE
                     variant="contained"
                     color="primary"
                     startIcon={<Save />}
-                    sx={{ borderRadius: '5px', boxShadow:"none" }}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                     disabled={!isFormValid}
                 >
                     {loading
@@ -2098,7 +2103,7 @@ export const HotlistDetailsModal = ({
                         onClick={onClose}
                         size={isMobile ? "small" : "medium"}
                         variant="outlined"
-                        sx={{ borderRadius: "5px", boxShadow:"none" }}
+                        sx={{ borderRadius: "5px", boxShadow: "none" }}
                     >
                         Close
                     </Button>
@@ -2273,7 +2278,7 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit, 
                 <Button
                     onClick={handleClose}
                     startIcon={<Cancel />}
-                    sx={{ borderRadius: '5px', boxShadow:"none" }}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                 >
                     Cancel
                 </Button>
@@ -2282,7 +2287,7 @@ export const AddEditLocationModal = ({ open, onClose, onSave, location, isEdit, 
                     variant="contained"
                     color="primary"
                     startIcon={<Save />}
-                    sx={{ borderRadius: '5px', boxShadow:"none" }}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                     disabled={!isFormValid}
                 >
                     {loading
@@ -2466,7 +2471,7 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit, loading 
                 <Button
                     onClick={handleClose}
                     startIcon={<Cancel />}
-                    sx={{ borderRadius: '5px' , boxShadow:"none"}}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                 >
                     Cancel
                 </Button>
@@ -2475,7 +2480,7 @@ export const AddEditSiteModal = ({ open, onClose, onSave, site, isEdit, loading 
                     variant="contained"
                     color="primary"
                     startIcon={<Save />}
-                    sx={{ borderRadius: '5px',boxShadow:"none" }}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
                     disabled={!isFormValid}
                 >
                     {loading
@@ -2613,17 +2618,17 @@ export const RegistrationNumberUpdate = ({ open, onClose, onSave, vehicle, editl
                 </Paper>
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 3 }}>
-                <Button onClick={handleClose} variant="outlined" sx={{ borderRadius: '5px', boxShadow:"none" }}>
+                <Button onClick={handleClose} variant="outlined" sx={{ borderRadius: '5px', boxShadow: "none" }}>
                     Cancel
                 </Button>
                 <Button
                     onClick={handleSubmit}
                     variant="contained"
-                     color="primary"
+                    color="primary"
                     startIcon={<Check />}
                     sx={{
                         borderRadius: '5px',
-                        boxShadow:"none",
+                        boxShadow: "none",
                     }}
                 >
                     {editloading ? "Saving" : "Save & Verify"}
@@ -6433,6 +6438,203 @@ export const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = (
 
 
 
+export const ExportCameraModal: React.FC<ExportCameraModalProps> = ({
+    open,
+    onClose,
+    onDownload,
+    loading,
+}) => {
+    const [reportType, setReportType] = useState<ReportType>("excel");
+    const [hoveredType, setHoveredType] = useState<ReportType | null>(null);
 
+    const formatConfigs = {
+        excel: {
+            icon: <Description sx={{ color: "#217346" }} />,
+            color: "#217346",
+            gradient: "linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%)"
+        },
+        csv: {
+            icon: <TableChart sx={{ color: "#0d8e72" }} />,
+            color: "#0d8e72",
+            gradient: "linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%)"
+        },
+        pdf: {
+            icon: <PictureAsPdf sx={{ color: "#f44336" }} />,
+            color: "#f44336",
+            gradient: "linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%)"
+        }
+    };
 
+    const handleCardClick = (type: ReportType) => {
+        setReportType(type);
+    };
 
+    return (
+        <Dialog
+            open={open}
+            onClose={onClose}
+            maxWidth="xs"
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: '5px',
+                    background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)"
+                }
+            }}
+        >
+
+            {/* Header with animated gradient */}
+            <Box sx={{
+                background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+                color: "white",
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                p: 1,
+                fontSize: "1.2rem"
+            }}>
+                <IconButton
+                    onClick={onClose}
+                    sx={{
+                        position: 'absolute',
+                        right: 10,
+                        top: 10,
+                        color: 'white',
+                        background: 'rgba(255,255,255,0.2)',
+                        '&:hover': { background: 'rgba(255,255,255,0.3)' }
+                    }}
+                >
+                    <Close />
+                </IconButton>
+
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Box sx={{
+                        background: 'rgba(255,255,255,0.2)',
+                        borderRadius: '12px',
+                        p: 1,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                    }}>
+                        <Download sx={{ fontSize: 28 }} />
+                    </Box>
+                    <Box>
+                        <Typography variant="h6" fontWeight="600" fontSize={15}>
+                            Export Report
+                        </Typography>
+                        <Typography variant="body2" fontSize={12} sx={{ opacity: 0.9, mt: 0.5 }}>
+                            Choose your preferred format
+                        </Typography>
+                    </Box>
+                </Box>
+            </Box>
+
+            {/* Format Selection Cards */}
+            <DialogContent sx={{ p: 1 }}>
+                <Typography variant="subtitle2" fontWeight="600" mb={2} color="black">
+                    Select Format
+                </Typography>
+
+                <Box sx={{ display: 'grid', gap: 2 }}>
+                    {Object.entries(formatConfigs).map(([type, config]) => (
+                        <Card
+                            key={type}
+                            onClick={() => handleCardClick(type as ReportType)}
+                            onMouseEnter={() => setHoveredType(type as ReportType)}
+                            onMouseLeave={() => setHoveredType(null)}
+                            sx={{
+                                cursor: 'pointer',
+                                border: reportType === type
+                                    ? `2px solid ${config.color}`
+                                    : '2px solid transparent',
+                                background: hoveredType === type
+                                    ? config.gradient
+                                    : reportType === type
+                                        ? config.gradient
+                                        : 'white',
+                                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                borderRadius: '12px',
+                                p: 1.2,
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 2,
+                                position: 'relative',
+                                overflow: 'hidden',
+                                '&:hover': {
+                                    transform: 'translateY(-2px)',
+                                    boxShadow: `0 8px 24px rgba(${config.color}, 0.15)`
+                                },
+                                '&::before': {
+                                    content: '""',
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    height: '3px',
+                                    background: config.color,
+                                    transform: reportType === type ? 'scaleX(1)' : 'scaleX(0)',
+                                    transition: 'transform 0.3s ease'
+                                }
+                            }}
+                        >
+                            <Box sx={{
+                                background: 'rgba(255,255,255,0.8)',
+                                borderRadius: '10px',
+                                p: 1,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                            }}>
+                                {config.icon}
+                            </Box>
+
+                            <Box sx={{ flex: 1 }}>
+                                <Typography variant="subtitle1" fontWeight="600">
+                                    {type.toUpperCase()}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                    {type === 'excel' && 'Spreadsheet with formatting & formulas'}
+                                    {type === 'csv' && 'Comma-separated values, lightweight'}
+                                    {type === 'pdf' && 'Portable Document Format, printable'}
+                                </Typography>
+                            </Box>
+
+                            <Radio
+                                checked={reportType === type}
+                                sx={{
+                                    color: config.color,
+                                    '&.Mui-checked': {
+                                        color: config.color,
+                                    }
+                                }}
+                            />
+                        </Card>
+                    ))}
+                </Box>
+            </DialogContent>
+
+            {/* Actions */}
+            <DialogActions sx={{ p: 2, pt: 1 }}>
+                <Button
+                    onClick={onClose}
+                    startIcon={<Cancel />}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    variant="contained"
+                    color="primary"
+                    disabled={loading}
+                    startIcon={
+                        loading ? <CircularProgress size={16} sx={{color:"white"}}/> : <Download />
+                    }
+                    onClick={() => onDownload(reportType)}
+                    sx={{ borderRadius: '5px', boxShadow: "none" }}
+                >
+                    {loading ? "Exporting..." : "Download"}
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};

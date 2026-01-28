@@ -284,7 +284,7 @@ const MapManagement: React.FC = () => {
                                         onClick={saveConfiguration}
                                         disabled={loading}
                                         fullWidth
-                                        sx={{ borderRadius: "5px", fontSize: '13px' }}
+                                        sx={{ borderRadius: "5px", fontSize: '13px', boxShadow: "none"  }}
                                     >
                                         {loading ? <CircularProgress size={24} /> : 'Save Configuration'}
                                     </Button>
@@ -294,7 +294,7 @@ const MapManagement: React.FC = () => {
                                         startIcon={<Refresh />}
                                         onClick={() => window.location.reload()}
                                         fullWidth
-                                        sx={{ borderRadius: "5px", fontSize: '13px' }}
+                                        sx={{ borderRadius: "5px", fontSize: '13px', boxShadow: "none"  }}
                                     >
                                         Refresh Map
                                     </Button>

@@ -25,7 +25,7 @@ import { useNavigate } from "react-router-dom";
 // Components
 import TableHeader from "./components/TableHeader";
 import CameraTableRow from "./components/CameraTableRow";
-import { AddEditCameraModal, CameraDetailsModal, CameraFiltersModal, VideoFeedModal } from "../../../components/Modals";
+import { AddEditCameraModal, CameraDetailsModal, CameraFiltersModal, ExportCameraModal, VideoFeedModal } from "../../../components/Modals";
 
 // Types & Data
 import { Camera, CameraFilterState, CameraFormData, CameraListApiResponse } from "./types/camera";
@@ -34,6 +34,9 @@ import { deleteApi, getApi, patchApi, postApi } from "../../../Repository/Api";
 import endPoints from "../../../Repository/apiConfig";
 import { CameraStreamData, CameraStreamInfo, CameraStreamResponse } from "../../Dashboard/type/dashboard";
 import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleton";
+import axios from "axios";
+import { BaseUrl, getAuthHeaders } from "../../../components/BaseURl/BaseUrl";
+import { showToast } from "../../../components/common/toastService";
 
 
 
@@ -54,12 +57,14 @@ const CameraManagement = () => {
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<CameraFilterState>(INITIAL_CAMERA_FILTERS);
     const [streamInfo, setStreamInfo] = useState<CameraStreamInfo | null>(null);
+    const [exportModalOpen, setExportModalOpen] = useState(false);
 
 
     const [cameraloading, setCameraLoading] = useState(false);
     const [cameradeleteloading, setCameraDeleteLoading] = useState(false);
     const [addcameraloading, setAddCameraLoading] = useState(false);
     const [updatecameraloading, setUpdateCameraLoading] = useState(false);
+    const [exportingLoading, setExportingLoading] = useState(false);
 
     const [streamingonloading, setStreamingOnLoading] = useState(false);
     const [streamingoffloading, setStreamingOffLoading] = useState(false);
@@ -264,11 +269,57 @@ const CameraManagement = () => {
         []
     );
 
+    const handleExport = useCallback(
+        async (reportType: "excel" | "csv" | "pdf") => {
+            setExportingLoading(true); // ✅ start loader
+
+            try {
+                const response = await axios.post(
+                    `${BaseUrl}${endPoints.exportCameras}`,
+                    { report_type: reportType },
+                    {
+                        ...getAuthHeaders(),
+                        responseType: "blob",
+                    }
+                );
+
+                // ✅ filename from header
+                const disposition = response.headers["content-disposition"];
+                let fileName = `camera_report.${reportType}`;
+
+                if (disposition) {
+                    const match = disposition.match(/filename="?(.+)"?/);
+                    if (match?.[1]) fileName = match[1];
+                }
+
+                // ✅ create blob
+                const blob = new Blob([response.data], {
+                    type: response.headers["content-type"],
+                });
+
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+
+                showToast("Camera exported successfully", "success");
+                FetchCameras();
+            } catch (error) {
+                showToast("Failed to export camera", "error");
+            } finally {
+                setExportingLoading(false); // ✅ stop loader ALWAYS
+            }
+        },
+        []
+    );
 
 
-    const handleExport = useCallback(() => {
-        alert("Export functionality would be implemented here");
-    }, []);
+
 
     const start = page * rowsPerPage + 1;
     const end = Math.min(start + cameraData?.length - 1, total);
@@ -281,6 +332,15 @@ const CameraManagement = () => {
                 onClose={() => setFiltersModalOpen(false)}
                 onApplyFilters={handleApplyFilters}
                 initialFilters={appliedFilters}
+            />
+            <ExportCameraModal
+                open={exportModalOpen}
+                onClose={() => setExportModalOpen(false)}
+                loading={exportingLoading}
+                onDownload={(type) => {
+                    handleExport(type);
+                    setExportModalOpen(false);
+                }}
             />
             <Box>
                 {/* Page Header */}
@@ -315,7 +375,7 @@ const CameraManagement = () => {
                         color="primary"
                         startIcon={<Add />}
                         onClick={handleAddCamera}
-                        sx={{ borderRadius: '5px', fontSize: "13px" }}
+                        sx={{ borderRadius: '5px', fontSize: "13px", boxShadow: "none"  }}
                     >
                         Add New Camera
                     </Button>
@@ -334,7 +394,7 @@ const CameraManagement = () => {
                 }}>
                     {/* Table Header */}
                     <TableHeader
-                        onExport={handleExport}
+                        onExport={() => setExportModalOpen(true)}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
                         filteredCount={cameraData?.length}
