@@ -199,7 +199,7 @@ const VehicleClassficationPage = () => {
           <VehicleClassficationCamera
             currentDetection={currentDetection}
             loading={loading}
-             hasLoadedOnce={hasLoadedOnce}
+            hasLoadedOnce={hasLoadedOnce}
           />
         </Grid>
 
@@ -214,6 +214,7 @@ const VehicleClassficationPage = () => {
             appliedFilters={appliedFilters}
             onApplyFilters={setAppliedFilters}
             hasLoadedOnce={hasLoadedOnce}
+            loading={loading}
           />
         </Grid>
       </Grid>
