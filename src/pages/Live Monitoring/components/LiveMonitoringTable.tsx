@@ -334,9 +334,9 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
                   <TableCell sx={{
                     whiteSpace: "nowrap",
                   }}>
-                    {detection.vehicle_type
-                      .replace("-", " ")
-                      .replace(/\b\w/g, char => char.toUpperCase())}
+                    {detection?.vehicle_type
+                      ?.replace("-", " ")
+                      ?.replace(/\b\w/g, char => char.toUpperCase())}
                   </TableCell>
                 </TableRow>
               ))

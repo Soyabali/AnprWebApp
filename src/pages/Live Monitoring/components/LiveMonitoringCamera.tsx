@@ -216,9 +216,9 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                                                 </Typography>
                                                 {/* <Typography variant="body1" fontWeight={600} fontSize={15}>{currentDetection.vehicle_make} •  {currentDetection.vehicle_model}</Typography> */}
                                                 <Typography variant="body1" fontWeight={700} fontSize={13}>
-                                                    {currentDetection.vehicle_type
-                                                        .replace("-", " ")
-                                                        .replace(/\b\w/g, char => char.toUpperCase())}
+                                                    {currentDetection?.vehicle_type
+                                                        ?.replace("-", " ")
+                                                        ?.replace(/\b\w/g, char => char.toUpperCase())}
                                                 </Typography>
                                             </Box>
                                             {/* <Chip label={currentDetection.vehicle_type} size="small" color="primary" variant="outlined" /> */}

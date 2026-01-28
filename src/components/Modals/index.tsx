@@ -2589,8 +2589,8 @@ export const RegistrationNumberUpdate = ({ open, onClose, onSave, vehicle, editl
                         onChange={(e) =>
                             handleChange(
                                 e.target.value
-                                    .toUpperCase()
-                                    .replace(/\s+/g, "") // optional: remove spaces
+                                    ?.toUpperCase()
+                                    ?.replace(/\s+/g, "") // optional: remove spaces
                             )
                         }
                         placeholder="Enter correct plate number"
