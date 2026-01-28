@@ -172,7 +172,10 @@ const LiveMonitoringPage = () => {
         }, 5000);
 
         return () => clearInterval(interval);
-    }, []); 
+    }, []);
+
+
+    const hasLoadedOnce = !isFirstLoad.current;
 
 
 
@@ -188,6 +191,7 @@ const LiveMonitoringPage = () => {
                     <LiveMonitoringCamera
                         currentDetection={currentDetection}
                         loading={loading}
+                        hasLoadedOnce={hasLoadedOnce}
                     />
                 </Grid>
 
@@ -202,6 +206,7 @@ const LiveMonitoringPage = () => {
                         onRowsPerPageChange={setRowsPerPage}
                         appliedFilters={appliedFilters}
                         onApplyFilters={setAppliedFilters}
+                        hasLoadedOnce={hasLoadedOnce}
                     />
                 </Grid>
             </Grid>

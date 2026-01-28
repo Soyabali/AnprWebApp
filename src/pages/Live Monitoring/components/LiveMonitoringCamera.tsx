@@ -20,7 +20,8 @@ const getVehicleIcon = (type: string) => {
 
 const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
     currentDetection,
-    // loading
+    loading,
+    hasLoadedOnce
 }) => {
 
     return (
@@ -33,7 +34,7 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
             flexDirection: "column",
             boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
         }}>
-            {!currentDetection ?
+            {!currentDetection && hasLoadedOnce && !loading ? (
                 <Box
                     sx={{
                         height: 300,
@@ -48,7 +49,7 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                     </Typography>
 
                 </Box>
-                :
+            ) : currentDetection ? (
                 <>
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
                         <Typography
@@ -410,7 +411,10 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
         }
       `}</style>
                 </>
-            }
+            ) : (
+                // optional: skeleton / blank placeholder
+                <Box sx={{ height: 300 }} />
+            )}
         </Card>
     );
 };

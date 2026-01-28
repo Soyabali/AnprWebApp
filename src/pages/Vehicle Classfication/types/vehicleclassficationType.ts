@@ -75,6 +75,7 @@ export interface VehicleClassifiedFilterState {
 export interface VehicleClassficationCameraProps {
     currentDetection: vehicleclassifiedRecord | null;
     loading: boolean;
+    hasLoadedOnce: boolean;
 }
 
 export interface VehicleClassficationTableProps {
@@ -82,6 +83,8 @@ export interface VehicleClassficationTableProps {
     page: number;
     rowsPerPage: number;
     total: number;
+    loading: boolean,
+    hasLoadedOnce: boolean,
     appliedFilters: VehicleClassifiedFilterState;
     onPageChange: (page: number) => void;
     onRowsPerPageChange: (rows: number) => void;

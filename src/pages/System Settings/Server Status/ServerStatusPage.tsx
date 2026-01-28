@@ -264,11 +264,11 @@ const ServerStatusPage: React.FC = () => {
   const { system, process, status } = systemData;
 
   // Parse numeric values from strings
-  const cpuPercent = parsePercentage(system.cpu_percent.cpu_usage);
-  const memoryPercent = parsePercentage(system.memory.usage);
-  const diskPercent = parsePercentage(system.disk.usage);
-  const gpuMemoryPercent = parsePercentage(system.gpu.memory_usage);
-  const gpuUtilization = parsePercentage(system.gpu.utilization);
+  const cpuPercent = parsePercentage(system.cpu.system_usage_percent);
+  const memoryPercent = parsePercentage(system.memory.usage_percent);
+  const diskPercent = parsePercentage(system.disk.usage_percent);
+  const gpuMemoryPercent = parsePercentage(system.gpu.memory.usage_percent);
+  const gpuUtilization = parsePercentage(system.gpu.utilization.gpu_percent);
 
   // Parse memory values for calculations
   // const memoryTotalBytes = parseMemoryString(system.memory.total);
@@ -336,7 +336,7 @@ const ServerStatusPage: React.FC = () => {
             <MetricCard
               title="CPU Usage"
               value={`${cpuPercent.toFixed(1)}%`}
-              subtitle={`${system.cpu_percent.used_cores} / ${system.cpu_percent.total_cores} cores`}
+              subtitle={`${system.cpu.used_cores} / ${system.cpu.total_cores} cores`}
               icon={<Memory />}
               color={getSeverityColor(cpuPercent)}
               progress={cpuPercent}
@@ -349,7 +349,7 @@ const ServerStatusPage: React.FC = () => {
             <MetricCard
               title="Memory Usage"
               value={`${memoryPercent.toFixed(1)}%`}
-              subtitle={`${system.memory.used} / ${system.memory.total}`}
+              subtitle={`${system.memory.used_gb} / ${system.memory.total_gb}`}
               icon={<Memory />}
               color={getSeverityColor(memoryPercent)}
               progress={memoryPercent}

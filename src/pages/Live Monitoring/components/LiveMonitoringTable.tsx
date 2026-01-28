@@ -40,7 +40,9 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
   onPageChange,
   onRowsPerPageChange,
   appliedFilters,
-  onApplyFilters
+  onApplyFilters,
+  hasLoadedOnce,
+  loading
 }) => {
   const navigate = useNavigate();
   const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
@@ -340,33 +342,21 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
                   </TableCell>
                 </TableRow>
               ))
-            ) : (
+            ) : hasLoadedOnce && !loading ? (
               <TableRow>
-                <TableCell
-                  colSpan={7}
-                  align="center"
-                  sx={{
-                    py: 6,
-                    borderRight: "none",
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      gap: 1,
-                      color: "",
-                    }}
-                  >
-                    <Typography variant="h6" fontWeight={600}>
-                      No records found
-                    </Typography>
-                    <Typography variant="body2">
-                      Try adjusting your filters.
-                    </Typography>
-                  </Box>
+                <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
+                  <Typography variant="h6" fontWeight={600}>
+                    No records found
+                  </Typography>
+                  <Typography variant="body2">
+                    Try adjusting your filters.
+                  </Typography>
                 </TableCell>
+              </TableRow>
+            ) : (
+              // first load → empty space (no blink)
+              <TableRow>
+                <TableCell colSpan={7} sx={{ py: 6 }} />
               </TableRow>
             )}
           </TableBody>

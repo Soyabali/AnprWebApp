@@ -67,6 +67,7 @@ export interface LiveMonitoringApiResponse {
 export interface LiveMonitoringCameraProps {
     currentDetection: DetectionRecord | null;
     loading: boolean;
+    hasLoadedOnce: boolean;
 }
 
 
@@ -78,6 +79,7 @@ export interface LiveMonitorFilterState {
 
 export interface LiveMonitoringTableProps {
     loading: boolean,
+    hasLoadedOnce: boolean,
     data: DetectionRecord[];
     page: number;
     rowsPerPage: number;

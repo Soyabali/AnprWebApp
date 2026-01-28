@@ -183,6 +183,8 @@ const VehicleClassficationPage = () => {
     return () => clearInterval(interval);
   }, []);
 
+  const hasLoadedOnce = !isFirstLoad.current;
+
 
 
   return (
@@ -197,6 +199,7 @@ const VehicleClassficationPage = () => {
           <VehicleClassficationCamera
             currentDetection={currentDetection}
             loading={loading}
+             hasLoadedOnce={hasLoadedOnce}
           />
         </Grid>
 
@@ -210,6 +213,7 @@ const VehicleClassficationPage = () => {
             onRowsPerPageChange={setRowsPerPage}
             appliedFilters={appliedFilters}
             onApplyFilters={setAppliedFilters}
+            hasLoadedOnce={hasLoadedOnce}
           />
         </Grid>
       </Grid>

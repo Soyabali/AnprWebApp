@@ -20,7 +20,8 @@ const getVehicleIcon = (type: string) => {
 
 const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
     currentDetection,
-    // loading
+    loading,
+    hasLoadedOnce
 }) => {
 
     return (
@@ -35,7 +36,7 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                 boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
             }}
         >
-            {!currentDetection ?
+            {!currentDetection && hasLoadedOnce && !loading ? (
                 <Box
                     sx={{
                         height: 300,
@@ -51,7 +52,9 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                         No live detection
                     </Typography>
                 </Box>
-                : <>
+            ) : currentDetection ? (
+
+                <>
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
                         <Typography
                             component="h2"
@@ -350,7 +353,10 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
         }
       `}</style>
                 </>
-            }
+            ) : (
+                // optional: skeleton / blank placeholder
+                <Box sx={{ height: 300 }} />
+            )}
         </Card>
     );
 };
