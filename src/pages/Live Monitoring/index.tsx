@@ -6,14 +6,16 @@ import LiveMonitoringCount from "./components/LiveMonitoringCount";
 
 import LiveMonitoringCamera from "./components/LiveMonitoringCamera";
 import LiveMonitoringTable from "./components/LiveMonitoringTable";
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { DetectionRecord, LiveMonitorFilterState, LiveMonitoringApiResponse, counts } from './Types/livemontoringtype';
 import { getApi } from '../../Repository/Api';
 import endPoints from '../../Repository/apiConfig';
 import { INITIAL_FILTER_STATE } from './constants/livemonitoring';
 
-import { useRef } from "react";
 import { StatCardItem } from '../Dashboard/type/dashboard';
+import { LiveMonitoringSkelton } from '../../components/Skeleton/LiveMonitoringSkelton';
+import { LiveMonitoringTableSkeleton } from '../../components/Skeleton/LiveMonitoringSkelton';
+import { StatCardSkeleton } from '../../components/Skeleton/StatCardSkeleton';
 
 const mapCountSummaryToStats = (
     summary: counts
@@ -49,16 +51,8 @@ const mapCountSummaryToStats = (
             gradient: "#455a64",
             description: "All records",
         },
-        // {
-        //     label: "Total Cameras",
-        //     value: "30",
-        //     gradient: "linear-gradient(135deg, #9c27b0 0%, #e040fb 100%)",
-        //     description: "Online cameras",
-        // },
     ];
 };
-
-
 
 const LiveMonitoringPage = () => {
     const [page, setPage] = useState<number>(0);
@@ -71,6 +65,9 @@ const LiveMonitoringPage = () => {
     const [appliedFilters, setAppliedFilters] = useState<LiveMonitorFilterState>(INITIAL_FILTER_STATE);
 
     const isFirstLoad = useRef(true);
+    const lastDataRef = useRef({ detection: null as any, records: [] as any[] });
+    const loadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const minLoadingTimeRef = useRef(500);
 
     const paramsRef = useRef({
         page,
@@ -78,79 +75,110 @@ const LiveMonitoringPage = () => {
         appliedFilters,
     });
 
+    const isSameDetectionList = useCallback(
+        (prev: DetectionRecord[], next: DetectionRecord[]): boolean => {
+            if (prev.length !== next.length) return false;
 
-    const isSameDetectionList = (
-        prev: DetectionRecord[],
-        next: DetectionRecord[]
-    ): boolean => {
-        if (prev.length !== next.length) return false;
-
-        for (let i = 0; i < prev.length; i++) {
-            if (
-                prev[i].id !== next[i].id ||
-                prev[i].captured_at !== next[i].captured_at
-            ) {
-                return false;
-            }
-        }
-
-        return true;
-    };
-
-
-    const fetchMonitoring = async (
-        silent = false,
-        overrideParams?: {
-            page: number;
-            rowsPerPage: number;
-            appliedFilters: LiveMonitorFilterState;
-        }
-    ) => {
-        const p = overrideParams ?? paramsRef.current;
-        await getApi<LiveMonitoringApiResponse>(
-            endPoints.getliveMontoringData(
-                {
-                    page: p.page + 1,
-                    page_size: p.rowsPerPage,
-                    location_id: p.appliedFilters.locationFilter,
-                    site_id: p.appliedFilters.siteFilter,
-                    camera_id: p.appliedFilters.cameraFilter,
+            for (let i = 0; i < prev.length; i++) {
+                if (
+                    prev[i].id !== next[i].id ||
+                    prev[i].captured_at !== next[i].captured_at
+                ) {
+                    return false;
                 }
-            ),
-            {
-                setLoading: silent ? undefined : setLoading,
-                useAuth: true,
-                errorMsg: "Failed to fetch monitoring data!",
-                additionalFunctions: [
-                    (res) => {
-                        setCurrentDetection(prev => {
-                            const next = res.data.current_detection;
-                            if (
-                                prev &&
-                                next &&
-                                prev.id === next.id &&
-                                prev.captured_at === next.captured_at
-                            ) {
-                                return prev;
-                            }
-                            return next;
-                        });
-
-                        setMonitoringData(prev => {
-                            const next = res.data.live_detections.records;
-                            return isSameDetectionList(prev, next) ? prev : next;
-                        });
-
-                        setTotal(res.data.live_detections.meta.total);
-                        setStats(mapCountSummaryToStats(res.counts));
-                        isFirstLoad.current = false;
-                    },
-                ],
             }
-        );
-    };
 
+            return true;
+        },
+        []
+    );
 
+    const fetchMonitoring = useCallback(
+        async (
+            silent = false,
+            overrideParams?: {
+                page: number;
+                rowsPerPage: number;
+                appliedFilters: LiveMonitorFilterState;
+            }
+        ) => {
+            const p = overrideParams ?? paramsRef.current;
+            const startTime = Date.now();
+
+            // Clear any existing timer
+            if (loadingTimerRef.current) {
+                clearTimeout(loadingTimerRef.current);
+                loadingTimerRef.current = null;
+            }
+
+            // Set loading state if not silent
+            if (!silent) {
+                setLoading(true);
+            }
+
+            await getApi<LiveMonitoringApiResponse>(
+                endPoints.getliveMontoringData(
+                    {
+                        page: p.page + 1,
+                        page_size: p.rowsPerPage,
+                        location_id: p.appliedFilters.locationFilter,
+                        site_id: p.appliedFilters.siteFilter,
+                        camera_id: p.appliedFilters.cameraFilter,
+                    }
+                ),
+                {
+                    setLoading: undefined, // We handle loading ourselves
+                    useAuth: true,
+                    errorMsg: "Failed to fetch monitoring data!",
+                    additionalFunctions: [
+                        (res) => {
+                            // Calculate remaining time to meet minimum loading time
+                            const elapsedTime = Date.now() - startTime;
+                            const remainingTime = Math.max(0, minLoadingTimeRef.current - elapsedTime);
+
+                            // Only update if data actually changed
+                            const nextDetection = res.data.current_detection;
+                            const nextRecords = res.data.live_detections.records;
+
+                            if (
+                                !lastDataRef.current.detection ||
+                                lastDataRef.current.detection.id !== nextDetection?.id ||
+                                lastDataRef.current.detection.captured_at !== nextDetection?.captured_at
+                            ) {
+                                setCurrentDetection(nextDetection);
+                                lastDataRef.current.detection = nextDetection;
+                            }
+
+                            if (!isSameDetectionList(lastDataRef.current.records, nextRecords)) {
+                                setMonitoringData(nextRecords);
+                                lastDataRef.current.records = nextRecords;
+                            }
+
+                            setTotal(res.data.live_detections.meta.total);
+                            setStats(mapCountSummaryToStats(res.counts));
+
+                            // Only update loading after minimum time has passed
+                            if (remainingTime > 0) {
+                                loadingTimerRef.current = setTimeout(() => {
+                                    if (!silent) {
+                                        setLoading(false);
+                                    }
+                                    loadingTimerRef.current = null;
+                                    isFirstLoad.current = false;
+                                }, remainingTime);
+                            } else {
+                                if (!silent) {
+                                    setLoading(false);
+                                }
+                                isFirstLoad.current = false;
+                            }
+                        },
+                    ],
+                }
+            );
+        },
+        [isSameDetectionList]
+    );
 
     useEffect(() => {
         paramsRef.current = {
@@ -160,54 +188,69 @@ const LiveMonitoringPage = () => {
         };
     }, [page, rowsPerPage, appliedFilters]);
 
-
-
     useEffect(() => {
         fetchMonitoring(false);
-    }, [page, rowsPerPage, appliedFilters]);
+    }, [page, rowsPerPage, appliedFilters, fetchMonitoring]);
 
     useEffect(() => {
+        // Polling interval - only when data is loaded
         const interval = setInterval(() => {
-            fetchMonitoring(true); // uses paramsRef.current
-        }, 5000);
+            fetchMonitoring(true);
+        }, 10000); // 10 seconds
 
-        return () => clearInterval(interval);
-    }, []);
+        return () => {
+            clearInterval(interval);
+            if (loadingTimerRef.current) {
+                clearTimeout(loadingTimerRef.current);
+            }
+        };
+    }, [fetchMonitoring]);
 
-
-    const hasLoadedOnce = !isFirstLoad.current;
-
-
-
+    // Show skeleton only on first load
+    const showSkeleton = isFirstLoad.current && loading;
 
     return (
         <DashboardLayout>
             <Box sx={{ mb: 2 }}>
-                <LiveMonitoringCount data={stats} />
+                {showSkeleton ? (
+                    <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }} >
+                        {Array.from({ length: 5 }).map((_, i) => (
+                            <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }} key={i}>
+                                <StatCardSkeleton />
+                            </Grid>
+                        ))}
+                    </Grid>
+                ) : (
+                    <LiveMonitoringCount data={stats} />
+                )}
             </Box>
 
-            <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }} >
-                <Grid size={{ xs: 12, lg: 4.9 }}  >
-                    <LiveMonitoringCamera
-                        currentDetection={currentDetection}
-                        loading={loading}
-                        hasLoadedOnce={hasLoadedOnce}
-                    />
+            <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }}>
+                <Grid size={{ xs: 12, lg: 4.9 }}>
+                    {showSkeleton ? (
+                        <LiveMonitoringSkelton />
+                    ) : (
+                        <LiveMonitoringCamera
+                            currentDetection={currentDetection}
+                        />
+                    )}
                 </Grid>
 
                 <Grid size={{ xs: 12, lg: 7.1 }}>
-                    <LiveMonitoringTable
-                        loading={loading}
-                        data={monitoringData}
-                        page={page}
-                        rowsPerPage={rowsPerPage}
-                        total={total}
-                        onPageChange={setPage}
-                        onRowsPerPageChange={setRowsPerPage}
-                        appliedFilters={appliedFilters}
-                        onApplyFilters={setAppliedFilters}
-                        hasLoadedOnce={hasLoadedOnce}
-                    />
+                    {showSkeleton ? (
+                        <LiveMonitoringTableSkeleton rows={rowsPerPage} header={7}/>
+                    ) : (
+                        <LiveMonitoringTable
+                            data={monitoringData}
+                            page={page}
+                            rowsPerPage={rowsPerPage}
+                            total={total}
+                            onPageChange={setPage}
+                            onRowsPerPageChange={setRowsPerPage}
+                            appliedFilters={appliedFilters}
+                            onApplyFilters={setAppliedFilters}
+                        />
+                    )}
                 </Grid>
             </Grid>
         </DashboardLayout>

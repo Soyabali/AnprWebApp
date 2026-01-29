@@ -1,6 +1,6 @@
 /** @format */
 
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, useCallback } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
@@ -32,13 +32,13 @@ const Loader: React.FC = () => {
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen);
-  };
+  const handleDrawerToggle = useCallback(() => {
+    setMobileOpen(prev => !prev);
+  }, []);
 
-  const { loading } = useAuth();
-
-  if (loading) {
+  const { loading, initialLoadComplete } = useAuth();
+  
+  if (loading && !initialLoadComplete) {
     return <Loader />;
   }
 
@@ -81,7 +81,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           },
         }}
       >
-
         <Box
           sx={{
             position: "absolute",
@@ -95,7 +94,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         />
       </Box>
 
-      {/* Sidebar */}
+      {/* Sidebar - Never unmount on mobile toggle */}
       <Sidebar mobileOpen={mobileOpen} onMobileToggle={handleDrawerToggle} />
 
       {/* Main Content Wrapper */}
@@ -111,6 +110,10 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             md: "calc(100% - 200px)"
           },
           transition: "margin-left 0.3s ease, width 0.3s ease",
+          marginLeft: {
+            xs: 0,
+            md: 0
+          }
         }}
       >
         <Navbar onSidebarToggle={handleDrawerToggle} />

@@ -1,8 +1,7 @@
 import { Card, Box, CardContent, Skeleton, Grid, Paper, Stack } from "@mui/material";
 
 const cardBaseSx = {
-    p: 2,
-    borderRadius: 0,
+    borderRadius: '5px',
     boxShadow: "0 4px 12px rgba(0, 119, 255, 0.05)",
     transition: "all 0.3s ease",
     position: "relative",
@@ -25,13 +24,11 @@ export function StatCardSkeleton() {
             ...cardBaseSx,
             background: "white",
         }}>
-            <CardContent>
                 <Stack spacing={1}>
                     <Skeleton variant="text" width="40%" height={20} animation="wave" />
                     <Skeleton variant="text" width="60%" height={28} animation="wave" />
                     <Skeleton variant="rectangular" height={8} animation="wave" />
                 </Stack>
-            </CardContent>
         </Card>
     );
 }

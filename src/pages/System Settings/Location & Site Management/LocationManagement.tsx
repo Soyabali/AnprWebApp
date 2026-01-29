@@ -187,9 +187,12 @@ const LocationManagement = () => {
             setExportingLoading(true); // ✅ start loader
 
             try {
-                const response = await axios.post(
-                    `${BaseUrl}${endPoints.exportCameras}`,
-                    { report_type: reportType },
+                const response = await axios.get(
+                    `${BaseUrl}${endPoints.exportLocation(
+                        {
+                            report_type: reportType,
+                        }
+                    )}`,
                     {
                         ...getAuthHeaders(),
                         responseType: "blob",
@@ -198,7 +201,7 @@ const LocationManagement = () => {
 
                 // ✅ filename from header
                 const disposition = response.headers["content-disposition"];
-                let fileName = `camera_report.${reportType}`;
+                let fileName = `location_report.${reportType === "excel" ? "xlsx" : reportType}`;
 
                 if (disposition) {
                     const match = disposition.match(/filename="?(.+)"?/);

@@ -239,9 +239,12 @@ const HotlistManagement = () => {
             setExportingLoading(true); // ✅ start loader
 
             try {
-                const response = await axios.post(
-                    `${BaseUrl}${endPoints.exportCameras}`,
-                    { report_type: reportType },
+                const response = await axios.get(
+                    `${BaseUrl}${endPoints.exportHotlist(
+                        {
+                            report_type: reportType,
+                        }
+                    )}`,
                     {
                         ...getAuthHeaders(),
                         responseType: "blob",
@@ -250,7 +253,7 @@ const HotlistManagement = () => {
 
                 // ✅ filename from header
                 const disposition = response.headers["content-disposition"];
-                let fileName = `camera_report.${reportType}`;
+                let fileName = `hotlist_vehicles_report.${reportType === "excel" ? "xlsx" : reportType}`;
 
                 if (disposition) {
                     const match = disposition.match(/filename="?(.+)"?/);
@@ -272,10 +275,10 @@ const HotlistManagement = () => {
                 document.body.removeChild(link);
                 window.URL.revokeObjectURL(url);
 
-                showToast("Location exported successfully", "success");
+                showToast("Hotlist Vehicles exported successfully", "success");
                 fetchHotlists();
             } catch (error) {
-                showToast("Failed to export location", "error");
+                showToast("Failed to export hotlist vehicle", "error");
             } finally {
                 setExportingLoading(false);
             }

@@ -5,6 +5,7 @@ import { LocationOn, DirectionsCar, CalendarToday, AccessTime, CameraAlt, LocalS
 import { LiveMonitoringCameraProps } from "../Types/livemontoringtype";
 import { formatDate, formatTime } from "../../../utils/utils";
 import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
+import { memo } from "react";
 
 
 const getVehicleIcon = (type: string) => {
@@ -18,10 +19,8 @@ const getVehicleIcon = (type: string) => {
 };
 
 
-const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
+const LiveMonitoringCamera: React.FC< LiveMonitoringCameraProps> = ({
     currentDetection,
-    loading,
-    hasLoadedOnce
 }) => {
 
     return (
@@ -34,7 +33,7 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
             flexDirection: "column",
             boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
         }}>
-            {!currentDetection && hasLoadedOnce && !loading ? (
+            {!currentDetection ? (
                 <Box
                     sx={{
                         height: 300,
@@ -49,7 +48,7 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                     </Typography>
 
                 </Box>
-            ) : currentDetection ? (
+            ) : (
                 <>
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
                         <Typography
@@ -63,9 +62,6 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                         >
                             Live Monitoring Feed
                         </Typography>
-                        {/* <Typography variant="caption" color="text.secondary">
-                            Updated 2 min ago
-                        </Typography> */}
                     </Box>
 
                     <Box
@@ -215,14 +211,12 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                                                 >
                                                     Vehicle Type
                                                 </Typography>
-                                                {/* <Typography variant="body1" fontWeight={600} fontSize={15}>{currentDetection.vehicle_make} •  {currentDetection.vehicle_model}</Typography> */}
                                                 <Typography variant="body1" fontWeight={700} fontSize={13}>
                                                     {currentDetection?.vehicle_type
                                                         ?.replace("-", " ")
                                                         ?.replace(/\b\w/g, char => char.toUpperCase())}
                                                 </Typography>
                                             </Box>
-                                            {/* <Chip label={currentDetection.vehicle_type} size="small" color="primary" variant="outlined" /> */}
                                         </Box>
 
                                         {/* Camera Id */}
@@ -412,12 +406,9 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
         }
       `}</style>
                 </>
-            ) : (
-                // optional: skeleton / blank placeholder
-                <Box sx={{ height: 300 }} />
             )}
         </Card>
     );
 };
 
-export default LiveMonitoringCamera;
+export default memo(LiveMonitoringCamera);

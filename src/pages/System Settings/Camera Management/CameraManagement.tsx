@@ -274,9 +274,16 @@ const CameraManagement = () => {
             setExportingLoading(true); // ✅ start loader
 
             try {
-                const response = await axios.post(
-                    `${BaseUrl}${endPoints.exportCameras}`,
-                    { report_type: reportType },
+                const response = await axios.get(
+                    `${BaseUrl}${endPoints.exportCameras(
+                        {
+                            report_type: reportType,
+                            location_id: appliedFilters.locationFilter,
+                            site_id: appliedFilters.siteFilter,
+                            ip_address: appliedFilters?.searchTerm,
+                            health_status: appliedFilters.statusFilter,
+                        }
+                    )}`,
                     {
                         ...getAuthHeaders(),
                         responseType: "blob",
@@ -285,7 +292,7 @@ const CameraManagement = () => {
 
                 // ✅ filename from header
                 const disposition = response.headers["content-disposition"];
-                let fileName = `camera_report.${reportType}`;
+                let fileName = `camera_report.${reportType === "excel" ? "xlsx" : reportType}`;
 
                 if (disposition) {
                     const match = disposition.match(/filename="?(.+)"?/);
@@ -375,7 +382,7 @@ const CameraManagement = () => {
                         color="primary"
                         startIcon={<Add />}
                         onClick={handleAddCamera}
-                        sx={{ borderRadius: '5px', fontSize: "13px", boxShadow: "none"  }}
+                        sx={{ borderRadius: '5px', fontSize: "13px", boxShadow: "none" }}
                     >
                         Add New Camera
                     </Button>

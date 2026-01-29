@@ -20,8 +20,6 @@ const getVehicleIcon = (type: string) => {
 
 const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
     currentDetection,
-    loading,
-    hasLoadedOnce
 }) => {
 
     return (
@@ -36,24 +34,21 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                 boxShadow: " rgba(0, 0, 0, 0.24) 0px 3px 8px",
             }}
         >
-            {!currentDetection && hasLoadedOnce && !loading ? (
+            {!currentDetection ? (
                 <Box
                     sx={{
                         height: 300,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        color: "text.secondary",
+                        color: "",
                     }}
                 >
-
-
                     <Typography variant="h6" fontWeight={600}>
                         No live detection
                     </Typography>
                 </Box>
-            ) : currentDetection ? (
-
+            ) : (
                 <>
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
                         <Typography
@@ -224,7 +219,7 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                                                 <Typography
                                                     variant="body1"
                                                     fontWeight={700}
-                                                    fontSize={13} sx={{ textTransform: "capitalize",}}>
+                                                    fontSize={13} sx={{ textTransform: "capitalize", }}>
                                                     {currentDetection.camera.camera_id}
                                                 </Typography>
                                             </Box>
@@ -353,9 +348,6 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
         }
       `}</style>
                 </>
-            ) : (
-                // optional: skeleton / blank placeholder
-                <Box sx={{ height: 300 }} />
             )}
         </Card>
     );

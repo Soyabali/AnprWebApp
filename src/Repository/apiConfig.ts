@@ -282,7 +282,67 @@ const endPoints = {
 
 
     // export apis 
-     exportCameras: "cameras/export/report",
+
+    exportUsers: (
+        params: {
+            report_type?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `auth/export/user_report?${query}`;
+    },
+    exportLocation: (
+        params: {
+            report_type?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `cameras/export/location_report?${query}`;
+    },
+
+    exportCameras: (
+        params: {
+            report_type?: string;
+            camera_id?: string;
+            health_status?: string;
+            ip_address?: string;
+            location_id?: string;
+            site_id?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `cameras/export/report?${query}`;
+    },
+
+    exportHotlist: (
+        params: {
+            report_type?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `export/hotlist_report?${query}`;
+    },
+
 };
 
 export default endPoints;

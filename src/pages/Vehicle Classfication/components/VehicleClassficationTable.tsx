@@ -1,6 +1,6 @@
 /** @format */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, memo, useMemo, useState } from "react";
 import {
   Box,
   Typography,
@@ -29,51 +29,8 @@ import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
 import { VehicleclassifiedFiltersModal } from "../../../components/Modals";
 import { formatDate, formatTime } from "../../../utils/utils";
 
-
-const VehicleClassficationTable: React.FC<VehicleClassficationTableProps> = ({
-  data,
-  page,
-  rowsPerPage,
-  total,
-  onPageChange,
-  onRowsPerPageChange,
-  appliedFilters,
-  onApplyFilters,
-  hasLoadedOnce,
-  loading
-}) => {
-  const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
-
-  // Data
-  const vehicleClassificationdata = data;
-
-
-  const handleChangePage = useCallback(
-    (_: unknown, newPage: number) => {
-      onPageChange(newPage);
-    },
-    []
-  );
-
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onRowsPerPageChange(parseInt(event.target.value, 10));
-    onPageChange(0);
-  };
-
-  const handleOpenFilters = useCallback(() => {
-    setFiltersModalOpen(true);
-  }, []);
-
-  const handleApplyFilters = useCallback((newFilters: VehicleClassifiedFilterState) => {
-    onApplyFilters(newFilters);
-    onPageChange(0);
-    setFiltersModalOpen(false);
-  }, []);
-
-  useEffect(() => {
-    onPageChange(0);
-  }, [appliedFilters]);
-
+// Memoized table row component
+const TableRowItem = memo(({ detection, index, page, rowsPerPage }: any) => {
 
   const getVehicleIcon = (type: string) => {
     switch (type) {
@@ -85,14 +42,177 @@ const VehicleClassficationTable: React.FC<VehicleClassficationTableProps> = ({
     }
   };
 
-  const getActiveFilterCount = () => {
+
+  return (
+    <TableRow
+      key={detection.id}
+      hover
+      sx={{
+        '&:hover': {
+          backgroundColor: 'rgba(0, 119, 255, 0.02)'
+        }
+      }}
+    >
+      <TableCell sx={{
+        fontWeight: 600,
+      }}>
+        {page * rowsPerPage + index + 1}
+      </TableCell>
+
+      <TableCell sx={{
+        whiteSpace: "nowrap",
+        p: 1,
+      }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Avatar
+            sx={{
+              bgcolor: `#0077ff15`,
+              color: "#0077ff",
+              width: 30,
+              height: 30,
+            }}
+          >
+            {getVehicleIcon(detection.vehicle_type)}
+          </Avatar>
+          <Typography variant="body2"
+            sx={{
+              fontSize: 12,
+              fontWeight: 600,
+              color: "#1a237e",
+              letterSpacing: 0.2
+            }}>
+            {detection.vehicle_type}
+          </Typography>
+        </Box>
+      </TableCell>
+
+      <TableCell>
+        <Box
+          sx={{
+            width: '100%',
+            height: { xs: 36, sm: 36 },
+            borderRadius: 0,
+            overflow: "hidden",
+            border: '1px solid rgba(0, 119, 255, 0.2)',
+          }}
+        >
+          <Box
+            component="img"
+            src={`http://192.168.5.101:8001/${detection.vehicle_image}`}
+            alt="vehicle img"
+            sx={{
+              width: "100%",
+              height: "100%",
+              objectFit: "fill",
+            }}
+          />
+        </Box>
+      </TableCell>
+
+      <TableCell>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <CalendarToday sx={{ fontSize: 12, color: "text.secondary" }} />
+            <Typography variant="body2" fontWeight={500}>
+              {formatDate(detection.captured_at)}
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <AccessTime sx={{ fontSize: 11, color: "text.secondary" }} />
+            <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
+              {formatTime(detection.captured_at)}
+            </Typography>
+          </Box>
+        </Box>
+      </TableCell>
+
+      <TableCell>
+        <Typography
+          sx={{
+            fontSize: 13,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {detection.camera.site.site_name}
+        </Typography>
+      </TableCell>
+      <TableCell>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
+          <Typography variant="body2" fontWeight={500}>
+            {detection.camera.location.location_name}
+          </Typography>
+        </Box>
+      </TableCell>
+    </TableRow>
+  );
+});
+
+TableRowItem.displayName = 'TableRowItem';
+
+
+const VehicleClassficationTable: React.FC<VehicleClassficationTableProps> = ({
+  data,
+  page,
+  rowsPerPage,
+  total,
+  onPageChange,
+  onRowsPerPageChange,
+  appliedFilters,
+  onApplyFilters,
+}) => {
+  const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
+
+
+  const handleChangePage = useCallback(
+    (_: unknown, newPage: number) => {
+      onPageChange(newPage);
+    },
+    [onPageChange]
+  );
+
+
+  const handleChangeRowsPerPage = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      onRowsPerPageChange(parseInt(event.target.value, 10));
+      onPageChange(0);
+    },
+    [onRowsPerPageChange, onPageChange]
+  );
+
+
+  const handleOpenFilters = useCallback(() => {
+    setFiltersModalOpen(true);
+  }, []);
+
+  const handleApplyFilters = useCallback((newFilters: VehicleClassifiedFilterState) => {
+    onApplyFilters(newFilters);
+    onPageChange(0);
+    setFiltersModalOpen(false);
+  }, [onApplyFilters, onPageChange]);
+
+
+
+  const getActiveFilterCount = useMemo(() => {
     let count = 0;
     if (appliedFilters.siteFilter !== "all") count++;
     if (appliedFilters.locationFilter !== "all") count++;
+    if (appliedFilters.cameraFilter !== "all") count++;
     return count;
-  };
+  }, [appliedFilters]);
 
-  const activeFilterCount = getActiveFilterCount();
+  const tableRows = useMemo(() => {
+    return data.map((detection, index) => (
+      <TableRowItem
+        key={detection.id}
+        detection={detection}
+        index={index}
+        page={page}
+        rowsPerPage={rowsPerPage}
+      />
+    ));
+  }, [data, page, rowsPerPage]);
 
 
   return (
@@ -141,9 +261,9 @@ const VehicleClassficationTable: React.FC<VehicleClassficationTableProps> = ({
               sx={{ position: 'relative', borderRadius: '5px', height: 35, width: 100 }}
             >
               Filters
-              {activeFilterCount > 0 && (
+              {getActiveFilterCount > 0 && (
                 <Chip
-                  label={activeFilterCount}
+                  label={getActiveFilterCount}
                   size="small"
                   color="primary"
                   sx={{
@@ -215,112 +335,9 @@ const VehicleClassficationTable: React.FC<VehicleClassficationTableProps> = ({
               whiteSpace: { xs: "nowrap", sm: "nowrap" },
             },
           }}>
-            {vehicleClassificationdata?.length > 0 ? (
-              vehicleClassificationdata.map((detection, index) => (
-                <TableRow
-                  key={detection.id}
-                  hover
-                  sx={{
-                    '&:hover': {
-                      backgroundColor: 'rgba(0, 119, 255, 0.02)'
-                    }
-                  }}
-                >
-                  <TableCell sx={{
-                    fontWeight: 600,
-                  }}>
-                    {page * rowsPerPage + index + 1}
-                  </TableCell>
-
-                  <TableCell sx={{
-                    whiteSpace: "nowrap",
-                    p: 1,
-                  }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Avatar
-                        sx={{
-                          bgcolor: `#0077ff15`,
-                          color: "#0077ff",
-                          width: 30,
-                          height: 30,
-                        }}
-                      >
-                        {getVehicleIcon(detection.vehicle_type)}
-                      </Avatar>
-                      <Typography variant="body2"
-                        sx={{
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: "#1a237e",
-                          letterSpacing: 0.2
-                        }}>
-                        {detection.vehicle_type}
-                      </Typography>
-                    </Box>
-                  </TableCell>
-
-                  <TableCell>
-                    <Box
-                      sx={{
-                        width: '100%',
-                        height: { xs: 36, sm: 36 },
-                        borderRadius: 0,
-                        overflow: "hidden",
-                        border: '1px solid rgba(0, 119, 255, 0.2)',
-                      }}
-                    >
-                      <Box
-                        component="img"
-                        src={`http://192.168.5.101:8001/${detection.vehicle_image}`}
-                        alt="vehicle img"
-                        sx={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "fill",
-                        }}
-                      />
-                    </Box>
-                  </TableCell>
-
-                  <TableCell>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <CalendarToday sx={{ fontSize: 12, color: "text.secondary" }} />
-                        <Typography variant="body2" fontWeight={500}>
-                          {formatDate(detection.captured_at)}
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <AccessTime sx={{ fontSize: 11, color: "text.secondary" }} />
-                        <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
-                          {formatTime(detection.captured_at)}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </TableCell>
-
-                  <TableCell>
-                    <Typography
-                      sx={{
-                        fontSize: 13,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                      }}
-                    >
-                      {detection.camera.site.site_name}
-                    </Typography>
-                  </TableCell>
-                  <TableCell>
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                      <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
-                      <Typography variant="body2" fontWeight={500}>
-                        {detection.camera.location.location_name}
-                      </Typography>
-                    </Box>
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : hasLoadedOnce && !loading ? (
+            {data?.length > 0 ? (
+              tableRows
+            ) : (
               <TableRow>
                 <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                   <Typography variant="h6" fontWeight={600}>
@@ -330,11 +347,6 @@ const VehicleClassficationTable: React.FC<VehicleClassficationTableProps> = ({
                     Try adjusting your filters.
                   </Typography>
                 </TableCell>
-              </TableRow>
-            ) : (
-              // first load → empty space (no blink)
-              <TableRow>
-                <TableCell colSpan={6} sx={{ py: 6 }} />
               </TableRow>
             )}
           </TableBody>

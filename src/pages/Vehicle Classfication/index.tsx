@@ -14,11 +14,17 @@ import {
   tripleRideIcon,
 } from "../../assets/icons";
 import { DashboardStats } from '../Dashboard/components';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CountSummary, vehicleclassifiedApiResponse, vehicleclassifiedRecord, VehicleClassifiedFilterState } from './types/vehicleclassficationType';
 import { INITIAL_FILTER_STATE } from './constants/vehicleclassfication';
 import endPoints from '../../Repository/apiConfig';
 import { getApi } from '../../Repository/Api';
+
+
+import { VehicleClassificationSkelton } from '../../components/Skeleton/LiveMonitoringSkelton';
+import { LiveMonitoringTableSkeleton } from '../../components/Skeleton/LiveMonitoringSkelton';
+import { StatCardSkeleton } from '../../components/Skeleton/StatCardSkeleton';
+
 
 export interface StatCardItem {
   label: string;
@@ -83,6 +89,9 @@ const VehicleClassficationPage = () => {
   const [appliedFilters, setAppliedFilters] = useState<VehicleClassifiedFilterState>(INITIAL_FILTER_STATE);
 
   const isFirstLoad = useRef(true);
+  const lastDataRef = useRef({ detection: null as any, records: [] as any[] });
+  const loadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const minLoadingTimeRef = useRef(500);
 
   const paramsRef = useRef({
     page,
@@ -90,76 +99,113 @@ const VehicleClassficationPage = () => {
     appliedFilters,
   });
 
-  const isSameDetectionList = (
-    prev: vehicleclassifiedRecord[],
-    next: vehicleclassifiedRecord[]
-  ): boolean => {
-    if (prev.length !== next.length) return false;
+  const isSameDetectionList = useCallback(
+    (prev: vehicleclassifiedRecord[], next: vehicleclassifiedRecord[]): boolean => {
+      if (prev.length !== next.length) return false;
 
-    for (let i = 0; i < prev.length; i++) {
-      if (
-        prev[i].id !== next[i].id ||
-        prev[i].captured_at !== next[i].captured_at
-      ) {
-        return false;
-      }
-    }
-
-    return true;
-  };
-
-
-  const fetchVehicleClassification = async (
-    silent = false,
-    overrideParams?: {
-      page: number;
-      rowsPerPage: number;
-      appliedFilters: VehicleClassifiedFilterState;
-    }
-  ) => {
-    const p = overrideParams ?? paramsRef.current;
-    await getApi<vehicleclassifiedApiResponse>(
-      endPoints.getVehicleClassficationData(
-        {
-          page: p.page + 1,
-          page_size: p.rowsPerPage,
-          location_id: p.appliedFilters.locationFilter,
-          site_name: p.appliedFilters.siteFilter,
-          camera_id: p.appliedFilters.cameraFilter,
-          vehicle_type: p.appliedFilters.vehicleTypeFilter,
+      for (let i = 0; i < prev.length; i++) {
+        if (
+          prev[i].id !== next[i].id ||
+          prev[i].captured_at !== next[i].captured_at
+        ) {
+          return false;
         }
-      ),
-      {
-        setLoading: silent ? undefined : setLoading,
-        useAuth: true,
-        errorMsg: "Failed to fetch vehicle classification data!",
-        additionalFunctions: [
-          (res) => {
-            setCurrentDetection(prev => {
-              const next = res.data.current_detection;
-              if (
-                prev &&
-                next &&
-                prev.id === next.id &&
-                prev.captured_at === next.captured_at
-              ) {
-                return prev;
-              }
-              return next;
-            });
-
-            setMonitoringData(prev => {
-              const next = res.data.live_detections.records;
-              return isSameDetectionList(prev, next) ? prev : next;
-            });
-            setStats(mapCountSummaryToStats(res.data.countsummary));
-            setTotal(res.data.live_detections.meta.total);
-            isFirstLoad.current = false;
-          },
-        ],
       }
-    );
-  };
+
+      return true;
+    },
+    []
+  );
+
+
+
+  const fetchVehicleClassification = useCallback(
+    async (
+      silent = false,
+      overrideParams?: {
+        page: number;
+        rowsPerPage: number;
+        appliedFilters: VehicleClassifiedFilterState;
+      }
+    ) => {
+      const p = overrideParams ?? paramsRef.current;
+      const startTime = Date.now();
+
+      // Clear any existing timer
+      if (loadingTimerRef.current) {
+        clearTimeout(loadingTimerRef.current);
+        loadingTimerRef.current = null;
+      }
+
+      // Set loading state if not silent
+      if (!silent) {
+        setLoading(true);
+      }
+      await getApi<vehicleclassifiedApiResponse>(
+        endPoints.getVehicleClassficationData(
+          {
+            page: p.page + 1,
+            page_size: p.rowsPerPage,
+            location_id: p.appliedFilters.locationFilter,
+            site_name: p.appliedFilters.siteFilter,
+            camera_id: p.appliedFilters.cameraFilter,
+            vehicle_type: p.appliedFilters.vehicleTypeFilter,
+          }
+        ),
+        {
+          setLoading: undefined,
+          useAuth: true,
+          errorMsg: "Failed to fetch vehicle classification data!",
+          additionalFunctions: [
+            (res) => {
+              // Calculate remaining time to meet minimum loading time
+              const elapsedTime = Date.now() - startTime;
+              const remainingTime = Math.max(0, minLoadingTimeRef.current - elapsedTime);
+
+
+              // Only update if data actually changed
+              const nextDetection = res.data.current_detection;
+              const nextRecords = res.data.live_detections.records;
+
+              if (
+                !lastDataRef.current.detection ||
+                lastDataRef.current.detection.id !== nextDetection?.id ||
+                lastDataRef.current.detection.captured_at !== nextDetection?.captured_at
+              ) {
+                setCurrentDetection(nextDetection);
+                lastDataRef.current.detection = nextDetection;
+              }
+
+              if (!isSameDetectionList(lastDataRef.current.records, nextRecords)) {
+                setMonitoringData(nextRecords);
+                lastDataRef.current.records = nextRecords;
+              }
+
+              setTotal(res.data.live_detections.meta.total);
+              setStats(mapCountSummaryToStats(res.data.countsummary));
+
+              // Only update loading after minimum time has passed
+              if (remainingTime > 0) {
+                loadingTimerRef.current = setTimeout(() => {
+                  if (!silent) {
+                    setLoading(false);
+                  }
+                  loadingTimerRef.current = null;
+                  isFirstLoad.current = false;
+                }, remainingTime);
+              } else {
+                if (!silent) {
+                  setLoading(false);
+                }
+                isFirstLoad.current = false;
+              }
+            },
+          ],
+        }
+      );
+    },
+    [isSameDetectionList]
+  );
 
 
   useEffect(() => {
@@ -172,50 +218,70 @@ const VehicleClassficationPage = () => {
 
   useEffect(() => {
     fetchVehicleClassification(false);
-  }, [page, rowsPerPage, appliedFilters]);
+  }, [page, rowsPerPage, appliedFilters, fetchVehicleClassification]);
 
 
   useEffect(() => {
+    // Polling interval - only when data is loaded
     const interval = setInterval(() => {
       fetchVehicleClassification(true);
-    }, 5000);
+    }, 10000);
 
-    return () => clearInterval(interval);
-  }, []);
+    return () => {
+      clearInterval(interval);
+      if (loadingTimerRef.current) {
+        clearTimeout(loadingTimerRef.current);
+      }
+    };
+  }, [fetchVehicleClassification]);
 
-  const hasLoadedOnce = !isFirstLoad.current;
+  const showSkeleton = isFirstLoad.current && loading;
 
 
 
   return (
     <DashboardLayout>
       <Box sx={{ mb: 2 }}>
-        <DashboardStats data={stats} />
+        {showSkeleton ? (
+          <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }} >
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }} key={i}>
+                <StatCardSkeleton />
+              </Grid>
+            ))}
+          </Grid>
+        ) : (
+          <DashboardStats data={stats} />
+        )}
       </Box>
 
 
       <Grid container spacing={1} alignItems="stretch" sx={{ mb: 2 }} >
         <Grid size={{ xs: 12, lg: 4.9 }}  >
-          <VehicleClassficationCamera
-            currentDetection={currentDetection}
-            loading={loading}
-            hasLoadedOnce={hasLoadedOnce}
-          />
+          {showSkeleton ? (
+            <VehicleClassificationSkelton />
+          ) : (
+            <VehicleClassficationCamera
+              currentDetection={currentDetection}
+            />
+          )}
         </Grid>
 
         <Grid size={{ xs: 12, lg: 7.1 }}>
-          <VehicleClassficationTable
-            data={monitoringData}
-            page={page}
-            rowsPerPage={rowsPerPage}
-            total={total}
-            onPageChange={setPage}
-            onRowsPerPageChange={setRowsPerPage}
-            appliedFilters={appliedFilters}
-            onApplyFilters={setAppliedFilters}
-            hasLoadedOnce={hasLoadedOnce}
-            loading={loading}
-          />
+          {showSkeleton ? (
+            <LiveMonitoringTableSkeleton rows={rowsPerPage} header={6} />
+          ) : (
+            <VehicleClassficationTable
+              data={monitoringData}
+              page={page}
+              rowsPerPage={rowsPerPage}
+              total={total}
+              onPageChange={setPage}
+              onRowsPerPageChange={setRowsPerPage}
+              appliedFilters={appliedFilters}
+              onApplyFilters={setAppliedFilters}
+            />
+          )}
         </Grid>
       </Grid>
     </DashboardLayout>

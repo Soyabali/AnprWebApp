@@ -3,7 +3,7 @@
 import { Box, Grid, Typography, Card } from '@mui/material';
 import { memo } from "react";
 import { useNavigate } from "react-router-dom";
-import { StatCardSkeleton } from "../../../components/Skeleton/StatCardSkeleton";
+// import { StatCardSkeleton } from "../../../components/Skeleton/StatCardSkeleton";
 
 export interface DashboardStat {
     label: string;
@@ -38,20 +38,20 @@ const cardBaseSx = {
     padding: "10px"
 };
 
-const LiveMonitoringCount = ({ data, loading }: DashboardStatsProps) => {
+const LiveMonitoringCount = ({ data }: DashboardStatsProps) => {
     const navigate = useNavigate()
 
-    if (loading) {
-        return (
-            <Grid container spacing={1}>
-                {Array.from({ length: 5 }).map((_, i) => (
-                    <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }} key={i}>
-                        <StatCardSkeleton />
-                    </Grid>
-                ))}
-            </Grid>
-        );
-    }
+    // if (loading) {
+    //     return (
+    //         <Grid container spacing={1}>
+    //             {Array.from({ length: 5 }).map((_, i) => (
+    //                 <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }} key={i}>
+    //                     <StatCardSkeleton />
+    //                 </Grid>
+    //             ))}
+    //         </Grid>
+    //     );
+    // }
     return (
         <Grid container spacing={1}>
             {data.map((item, index) => (

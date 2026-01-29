@@ -1,6 +1,6 @@
 /** @format */
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, useMemo, memo } from "react";
 import {
   Box,
   Typography,
@@ -31,50 +31,8 @@ import { LiveMontoringFiltersModal } from "../../../components/Modals";
 import { LiveMonitorFilterState, LiveMonitoringTableProps } from "../Types/livemontoringtype";
 import { formatDate, formatTime } from "../../../utils/utils";
 
-
-const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
-  data,
-  page,
-  rowsPerPage,
-  total,
-  onPageChange,
-  onRowsPerPageChange,
-  appliedFilters,
-  onApplyFilters,
-  hasLoadedOnce,
-  loading
-}) => {
-  const navigate = useNavigate();
-  const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
-
-  // Data
-  const livemontoring = data;
-
-
-  const handleChangePage = useCallback(
-    (_: unknown, newPage: number) => {
-      onPageChange(newPage);
-    },
-    []
-  );
-
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onRowsPerPageChange(parseInt(event.target.value, 10));
-    onPageChange(0);
-  };
-
-  const handleOpenFilters = useCallback(() => {
-    setFiltersModalOpen(true);
-  }, []);
-
-  const handleApplyFilters = useCallback((newFilters: LiveMonitorFilterState) => {
-    onApplyFilters(newFilters);
-    onPageChange(0);
-    setFiltersModalOpen(false);
-  }, []);
-
-
-
+// Memoized table row component
+const TableRowItem = memo(({ detection, index, page, rowsPerPage, navigate }: any) => {
   const getVehicleIcon = (type: string) => {
     switch (type) {
       case 'four-wheeler': return <DirectionsCar fontSize="small" />;
@@ -85,15 +43,189 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
     }
   };
 
-  const getActiveFilterCount = () => {
+  return (
+    <TableRow
+      key={detection.id}
+      hover
+      sx={{
+        '&:hover': {
+          backgroundColor: 'rgba(0, 119, 255, 0.02)'
+        }
+      }}
+    >
+      <TableCell sx={{ fontWeight: 600, }}>
+        {page * rowsPerPage + index + 1}
+      </TableCell>
+
+      <TableCell
+        sx={{
+          cursor: "pointer",
+          "&:hover .reg": { textDecoration: "underline" },
+        }}
+        onClick={() =>
+          navigate(`/vehicle-details/${detection.registration_number}`)
+        }
+      >
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          <Avatar
+            sx={{
+              bgcolor: "#1976d215",
+              color: "#1976d2",
+              width: 25,
+              height: 25,
+            }}
+          >
+            {getVehicleIcon(detection.vehicle_type)}
+          </Avatar>
+
+          <Typography
+            className="reg"
+            sx={{
+              fontSize: 12,
+              fontWeight: 600,
+              color: "#1a237e",
+              letterSpacing: 0.3,
+            }}
+          >
+            {detection.registration_number}
+          </Typography>
+        </Box>
+      </TableCell>
+
+      <TableCell>
+        <Box
+          sx={{
+            width: "100%",
+            height: 36,
+            borderRadius: 0,
+            overflow: "hidden",
+            border: "1px solid rgba(0,0,0,0.1)",
+            bgcolor: "#fafafa",
+          }}
+        >
+          <Box
+            component="img"
+            src={`http://192.168.5.101:8001/${detection.license_plate_image}`}
+            alt="License Plate"
+            sx={{
+              width: "100%",
+              height: "100%",
+              objectFit: "fill",
+            }}
+          />
+        </Box>
+      </TableCell>
+
+      <TableCell>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+            <CalendarToday sx={{ fontSize: 12, color: "text.secondary" }} />
+            <Typography sx={{ fontSize: 12, fontWeight: 500 }}>
+              {formatDate(detection.captured_at)}
+            </Typography>
+          </Box>
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+            <AccessTime sx={{ fontSize: 11, color: "text.secondary" }} />
+            <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
+              {formatTime(detection.captured_at)}
+            </Typography>
+          </Box>
+        </Box>
+      </TableCell>
+
+      <TableCell>
+        <Typography
+          sx={{
+            fontSize: 13,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {detection.camera.site.site_name}
+        </Typography>
+      </TableCell>
+
+      <TableCell>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
+          <Typography variant="body2" fontWeight={500}>
+            {detection.camera.location.location_name}
+          </Typography>
+        </Box>
+      </TableCell>
+
+      <TableCell sx={{
+        whiteSpace: "nowrap",
+      }}>
+        {detection?.vehicle_type
+          ?.replace("-", " ")
+          ?.replace(/\b\w/g, (char: string) => char.toUpperCase())}
+      </TableCell>
+    </TableRow>
+  );
+});
+
+TableRowItem.displayName = 'TableRowItem';
+
+const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
+  data,
+  page,
+  rowsPerPage,
+  total,
+  onPageChange,
+  onRowsPerPageChange,
+  appliedFilters,
+  onApplyFilters,
+}) => {
+  const navigate = useNavigate();
+  const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
+
+  const handleChangePage = useCallback(
+    (_: unknown, newPage: number) => {
+      onPageChange(newPage);
+    },
+    [onPageChange]
+  );
+
+  const handleChangeRowsPerPage = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      onRowsPerPageChange(parseInt(event.target.value, 10));
+      onPageChange(0);
+    },
+    [onRowsPerPageChange, onPageChange]
+  );
+
+  const handleOpenFilters = useCallback(() => {
+    setFiltersModalOpen(true);
+  }, []);
+
+  const handleApplyFilters = useCallback((newFilters: LiveMonitorFilterState) => {
+    onApplyFilters(newFilters);
+    onPageChange(0);
+    setFiltersModalOpen(false);
+  }, [onApplyFilters, onPageChange]);
+
+  const getActiveFilterCount = useMemo(() => {
     let count = 0;
     if (appliedFilters.siteFilter !== "all") count++;
     if (appliedFilters.locationFilter !== "all") count++;
     if (appliedFilters.cameraFilter !== "all") count++;
     return count;
-  };
+  }, [appliedFilters]);
 
-  const activeFilterCount = getActiveFilterCount();
+  const tableRows = useMemo(() => {
+    return data.map((detection, index) => (
+      <TableRowItem
+        key={detection.id}
+        detection={detection}
+        index={index}
+        page={page}
+        rowsPerPage={rowsPerPage}
+        navigate={navigate}
+      />
+    ));
+  }, [data, page, rowsPerPage, navigate]);
 
   return (
     <Card sx={{
@@ -141,9 +273,9 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
               sx={{ position: 'relative', fontWeight: "700", borderRadius: '5px', height: 35, width: 100 }}
             >
               Filters
-              {activeFilterCount > 0 && (
+              {getActiveFilterCount > 0 && (
                 <Chip
-                  label={activeFilterCount}
+                  label={getActiveFilterCount}
                   size="small"
                   color="primary"
                   sx={{
@@ -158,7 +290,6 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
               )}
             </Button>
           </Tooltip>
-          {/* Action Buttons */}
         </Stack>
       </Box>
 
@@ -215,134 +346,9 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
               whiteSpace: { xs: "nowrap", sm: "nowrap" },
             },
           }}>
-            {livemontoring?.length > 0 ? (
-              livemontoring.map((detection, index) => (
-                <TableRow
-                  key={detection.id}
-                  hover
-                  sx={{
-                    '&:hover': {
-                      backgroundColor: 'rgba(0, 119, 255, 0.02)'
-                    }
-                  }}
-                >
-                  <TableCell sx={{ fontWeight: 600, }}>
-                    {page * rowsPerPage + index + 1}
-                  </TableCell>
-
-                  <TableCell
-                    sx={{
-                      cursor: "pointer",
-                      "&:hover .reg": { textDecoration: "underline" },
-                    }}
-                    onClick={() =>
-                      navigate(`/vehicle-details/${detection.registration_number}`)
-                    }
-                  >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      <Avatar
-                        sx={{
-                          bgcolor: "#1976d215",
-                          color: "#1976d2",
-                          width: 25,
-                          height: 25,
-                        }}
-                      >
-                        {getVehicleIcon(detection.vehicle_type)}
-                      </Avatar>
-
-                      <Typography
-                        className="reg"
-                        sx={{
-                          fontSize: 12,
-                          fontWeight: 600,
-                          color: "#1a237e",
-                          letterSpacing: 0.3,
-                        }}
-                      >
-                        {detection.registration_number}
-                      </Typography>
-                    </Box>
-                  </TableCell>
-
-
-                  <TableCell>
-                    <Box
-                      sx={{
-                        width: "100%",
-                        height: 36,
-                        borderRadius: 0,
-                        overflow: "hidden",
-                        border: "1px solid rgba(0,0,0,0.1)",
-                        bgcolor: "#fafafa",
-                      }}
-                    >
-                      <Box
-                        component="img"
-                        src={`http://192.168.5.101:8001/${detection.license_plate_image}`}
-                        alt="License Plate"
-                        sx={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "fill",
-                        }}
-                      />
-                    </Box>
-                  </TableCell>
-
-
-                  <TableCell>
-                    <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25 }}>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                        <CalendarToday sx={{ fontSize: 12, color: "text.secondary" }} />
-                        <Typography sx={{ fontSize: 12, fontWeight: 500 }}>
-                          {formatDate(detection.captured_at)}
-                        </Typography>
-                      </Box>
-
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                        <AccessTime sx={{ fontSize: 11, color: "text.secondary" }} />
-                        <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
-                          {formatTime(detection.captured_at)}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </TableCell>
-
-
-
-                  <TableCell>
-                    <Typography
-                      sx={{
-                        fontSize: 13,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                      }}
-                    >
-                      {detection.camera.site.site_name}
-                    </Typography>
-                  </TableCell>
-
-
-                  <TableCell>
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                      <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
-                      <Typography variant="body2" fontWeight={500}>
-                        {detection.camera.location.location_name}
-                      </Typography>
-                    </Box>
-                  </TableCell>
-
-                  <TableCell sx={{
-                    whiteSpace: "nowrap",
-                  }}>
-                    {detection?.vehicle_type
-                      ?.replace("-", " ")
-                      ?.replace(/\b\w/g, char => char.toUpperCase())}
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : hasLoadedOnce && !loading ? (
+            {data?.length > 0 ? (
+              tableRows
+            ) : (
               <TableRow>
                 <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                   <Typography variant="h6" fontWeight={600}>
@@ -352,11 +358,6 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
                     Try adjusting your filters.
                   </Typography>
                 </TableCell>
-              </TableRow>
-            ) : (
-              // first load → empty space (no blink)
-              <TableRow>
-                <TableCell colSpan={7} sx={{ py: 6 }} />
               </TableRow>
             )}
           </TableBody>
@@ -388,4 +389,4 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
   );
 };
 
-export default LiveMonitoringTable;
+export default memo(LiveMonitoringTable);

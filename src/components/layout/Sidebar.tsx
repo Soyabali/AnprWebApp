@@ -1,6 +1,6 @@
 /** @format */
 
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   Box,
   Drawer,
@@ -75,29 +75,107 @@ interface SidebarProps {
   onMobileToggle: () => void;
 }
 
+const NavItemRenderer = ({ item, collapsed, onNavigate }: any) => {
+  const handleNavClick = useCallback(() => {
+    // Close mobile drawer on navigation for mobile only
+    if (typeof window !== "undefined" && window.innerWidth < 900) {
+      onNavigate();
+    }
+  }, [onNavigate]);
+
+  if (collapsed) {
+    return (
+      <Tooltip title={item.label} placement="right">
+        <ListItem disablePadding>
+          <ListItemButton
+            component={NavLink}
+            to={item.path}
+            onClick={handleNavClick}
+            sx={{
+              minHeight: 40,
+              justifyContent: "center",
+              px: 2,
+              borderRadius: 0,
+              mb: 2,
+              "&.active": {
+                background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+                color: "#fff",
+              },
+            }}
+          >
+            <ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
+              {item.icon}
+            </ListItemIcon>
+          </ListItemButton>
+        </ListItem>
+      </Tooltip>
+    );
+  }
+
+  return (
+    <ListItem disablePadding>
+      <ListItemButton
+        component={NavLink}
+        to={item.path}
+        onClick={handleNavClick}
+        sx={{
+          minHeight: 40,
+          borderRadius: 0,
+          mb: 3,
+          "&.active": {
+            background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+            color: "#fff",
+            boxShadow: "0 4px 12px rgba(0, 119, 255, 0.2)",
+            "& .MuiListItemIcon-root": {
+              color: "#fff",
+            },
+          },
+          "&:hover": {
+            background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+            color: "#fff"
+          },
+        }}
+      >
+        <ListItemIcon sx={{ minWidth: 30, color: "inherit" }}>
+          {item.icon}
+        </ListItemIcon>
+        <ListItemText
+          primary={item.label}
+          primaryTypographyProps={{
+            fontSize: {
+              xs: "0.75rem",
+              sm: "0.875rem",
+              md: "0.9rem",
+              lg: "0.8rem"
+            },
+            fontWeight: 600,
+          }}
+        />
+      </ListItemButton>
+    </ListItem>
+  );
+};
+
 const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
   const [collapsed, setCollapsed] = useState(false);
   const { permissions, user } = useAuth();
 
+  const toggleSidebar = useCallback(() => {
+    setCollapsed(prev => !prev);
+  }, []);
 
-  const toggleSidebar = () => {
-    setCollapsed(!collapsed);
-  };
+  const isSuperAdmin = useMemo(() => user?.role?.name === "superadmin", [user?.role?.name]);
 
-  const isSuperAdmin = user?.role?.name === "superadmin";
-
-  const allowedNavItems = isSuperAdmin
-    ? navItems
-    : navItems.filter((item) => {
-      // Always show System Settings
+  const allowedNavItems = useMemo(() => {
+    if (isSuperAdmin) return navItems;
+    
+    return navItems.filter((item) => {
       if (item.alwaysVisible) return true;
-
-      // Show only if permission exists
       return item.permission && permissions.includes(item.permission);
     });
+  }, [isSuperAdmin, permissions]);
 
-
-  const drawerContent = (
+  const drawerContent = useMemo(() => (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
       {/* Sidebar Header */}
       <Box
@@ -107,12 +185,11 @@ const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
           alignItems: "center",
           justifyContent: collapsed ? "center" : "space-between",
           borderBottom: "1px solid rgba(0, 119, 255, 0.1)",
-          // background: "linear-gradient(135deg, #0077ff10 0%, #00b7ff10 100%)",
         }}
       >
         {!collapsed && (
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <DataUsage sx={{ color: "#0077ff", fontSize: 18}} />
+            <DataUsage sx={{ color: "#0077ff", fontSize: 18 }} />
             <Typography
               variant="subtitle1"
               fontWeight={600}
@@ -145,94 +222,20 @@ const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
               },
             }}
           >
-            <MenuOpen sx={{ transform: collapsed ? "rotate(180deg)" : "none" }} />
+            <MenuOpen sx={{ transform: collapsed ? "rotate(180deg)" : "none", transition: "transform 0.3s ease" }} />
           </IconButton>
         </Tooltip>
       </Box>
 
       {/* Navigation Items */}
-      <List sx={{ flexGrow: 1, p: 1, }}>
+      <List sx={{ flexGrow: 1, p: 1 }}>
         {allowedNavItems.map((item) => (
           <Box key={item.label}>
-            {collapsed ? (
-              // Collapsed View (Icon only with tooltip)
-              <Tooltip title={item.label} placement="right">
-                <ListItem disablePadding>
-                  <ListItemButton
-                    component={NavLink}
-                    to={item.path}
-                    onClick={() => {
-                      // Close mobile drawer on navigation for mobile
-                      if (window.innerWidth < 900) {
-                        onMobileToggle();
-                      }
-                    }}
-                    sx={{
-                      minHeight: 40,
-                      justifyContent: "center",
-                      px: 2,
-                      borderRadius: 0,
-                      mb: 2,
-                      "&.active": {
-                        background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
-                        color: "#fff",
-                      },
-                    }}
-                  >
-                    <ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
-                      {item.icon}
-                    </ListItemIcon>
-                  </ListItemButton>
-                </ListItem>
-              </Tooltip>
-            ) : (
-              // Expanded View (Full width with text)
-              <ListItem disablePadding>
-                <ListItemButton
-                  component={NavLink}
-                  to={item.path}
-                  onClick={() => {
-                    // Close mobile drawer on navigation for mobile
-                    if (window.innerWidth < 900) {
-                      onMobileToggle();
-                    }
-                  }}
-                  sx={{
-                    minHeight: 40,
-                    borderRadius: 0,
-                    mb: 3,
-                    "&.active": {
-                      background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
-                      color: "#fff",
-                      boxShadow: "0 4px 12px rgba(0, 119, 255, 0.2)",
-                      "& .MuiListItemIcon-root": {
-                        color: "#fff",
-                      },
-                    },
-                    "&:hover": {
-                      background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
-                      color: "#fff"
-                    },
-                  }}
-                >
-                  <ListItemIcon sx={{ minWidth: 30, color: "inherit" }}>
-                    {item.icon}
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={item.label}
-                    primaryTypographyProps={{
-                      fontSize: {
-                        xs: "0.75rem",
-                        sm: "0.875rem",
-                        md: "0.9rem",
-                        lg: "0.8rem"
-                      },
-                      fontWeight: 600,
-                    }}
-                  />
-                </ListItemButton>
-              </ListItem>
-            )}
+            <NavItemRenderer
+              item={item}
+              collapsed={collapsed}
+              onNavigate={onMobileToggle}
+            />
           </Box>
         ))}
       </List>
@@ -259,11 +262,11 @@ const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
         )}
       </Box>
     </Box>
-  );
+  ), [collapsed, allowedNavItems, onMobileToggle]);
 
   return (
     <>
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer - kept mounted always */}
       <Drawer
         variant="temporary"
         open={mobileOpen}
@@ -284,7 +287,7 @@ const Sidebar = ({ mobileOpen, onMobileToggle }: SidebarProps) => {
         {drawerContent}
       </Drawer>
 
-      {/* Desktop Drawer */}
+      {/* Desktop Drawer - always mounted, permanent */}
       <Drawer
         variant="permanent"
         sx={{
