@@ -88,6 +88,7 @@ const UserRoleTableRow: React.FC<UserTableRowProps> = ({
                             fontSize: 13,
                             overflow: "hidden",
                             textOverflow: "ellipsis",
+                             textTransform: "capitalize",
                         }}
                     >
                         {userRole.name}

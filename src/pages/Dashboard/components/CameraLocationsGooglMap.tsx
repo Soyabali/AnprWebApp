@@ -245,7 +245,7 @@ const CameraLocationsGoogleMap: React.FC<CameraMapProps> = ({
                     justifyContent: "space-between",
                     mb: 0.75,
                     gap: 1,
-                    p: "2px"
+                    p: "5px"
                   }}
                 >
                   {/* Left: Icon + Camera ID */}
@@ -279,7 +279,7 @@ const CameraLocationsGoogleMap: React.FC<CameraMapProps> = ({
                 </Box>
 
 
-                <Stack spacing={0.25} sx={{ p: "5px" }}>
+                <Stack spacing={0.40} sx={{ p: "5px" }}>
                   <Typography variant="caption" fontSize="0.8rem" fontWeight="600" sx={{ minWidth: 80, color: '#000' }}>
                     Location:{" "}
                     <Typography variant="caption" fontWeight={700} fontSize="0.8rem" sx={{ ml: 1, color: "black" }}>
@@ -302,6 +302,9 @@ const CameraLocationsGoogleMap: React.FC<CameraMapProps> = ({
                       height: 30,
                       fontSize: '0.9rem',
                       fontWeight:"800",
+                      textTransform: "capitalize",
+                      borderRadius: "5px",
+                      marginBottom: 1,
                       bgcolor: getStatusColor(activeCamera.health_status) + "20",
                       color: getStatusColor(activeCamera.health_status),
                       border: `1px solid ${getStatusColor(activeCamera.health_status)}40`,

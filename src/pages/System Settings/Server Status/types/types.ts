@@ -1,39 +1,129 @@
 // serverStatus.types.ts
+export interface SystemCPU {
+    system_usage_percent: number;
+    system_free_percent: number;
+    total_cores: number;
+    used_cores: number;
+}
+
+export interface SystemMemory {
+    total_gb: number;
+    used_gb: number;
+    available_gb: number;
+    usage_percent: number;
+}
+
+export interface SystemDisk {
+    total_gb: number;
+    used_gb: number;
+    free_gb: number;
+    usage_percent: number;
+}
+
+export interface GPUMemory {
+    total_gb: number;
+    used_gb: number;
+    free_gb: number;
+    usage_percent: number;
+}
+
+export interface GPUUtilization {
+    gpu_percent: number;
+    memory_percent: number;
+}
+
+export interface GPUPower {
+    draw_watts: number | null;
+    limit_watts: number | null;
+}
+
+export interface SystemGPU {
+    name: string;
+    vendor: string;
+    driver_version: string;
+    cuda_version: string | null;
+    memory: GPUMemory;
+    utilization: GPUUtilization;
+    temperature_celsius: number;
+    power: GPUPower;
+    status: string;
+}
+
+export interface SystemOS {
+    system: string;
+    distribution: string;
+    kernel: string;
+    architecture: string;
+    uptime_seconds: number;
+}
+
+export interface ProcessInfo {
+    name: string;
+    pid: number;
+    cpu_percent: number;
+    memory_percent: number;
+    threads: number;
+    uptime_seconds: number;
+}
+
+export interface SystemData {
+    system: {
+        cpu: SystemCPU;
+        memory: SystemMemory;
+        disk: SystemDisk;
+        gpu: SystemGPU;
+        os: SystemOS;
+    };
+    process: ProcessInfo;
+    status: "ok" | "error" | "warning";
+    timestamp: number;
+}
+
+export interface MetricCardProps {
+    title: string;
+    value: string;
+    subtitle?: string;
+    icon: React.ReactNode;
+    color?: 'primary' | 'secondary' | 'error' | 'warning' | 'success' | 'info';
+    progress?: number;
+    progressColor?: 'primary' | 'secondary' | 'error' | 'warning' | 'success';
+}
+
 export interface ServerMetrics {
     id: string;
     name: string;
     hostname: string;
     ipAddress: string;
     status: 'online' | 'offline' | 'degraded' | 'maintenance';
-    uptime: number; // in seconds
+    uptime: number;
     uptimePercentage: number;
     lastCheck: Date;
-    responseTime: number; // in ms
+    responseTime: number;
     cpu: {
         usage: number;
         cores: number;
-        loadAverage: [number, number, number]; // 1min, 5min, 15min
-        temperature?: number; // in celsius
+        loadAverage: [number, number, number];
+        temperature?: number;
     };
     memory: {
-        total: number; // in MB
-        used: number; // in MB
-        free: number; // in MB
+        total: number;
+        used: number;
+        free: number;
         usagePercentage: number;
         swapTotal: number;
         swapUsed: number;
     };
     disk: {
-        total: number; // in GB
-        used: number; // in GB
-        free: number; // in GB
+        total: number;
+        used: number;
+        free: number;
         usagePercentage: number;
-        readSpeed: number; // MB/s
-        writeSpeed: number; // MB/s
+        readSpeed: number;
+        writeSpeed: number;
     };
     network: {
-        in: number; // MB/s
-        out: number; // MB/s
+        in: number;
+        out: number;
         connections: number;
         packetsIn: number;
         packetsOut: number;
@@ -78,8 +168,8 @@ export interface HealthCheck {
     name: string;
     type: 'http' | 'tcp' | 'ping' | 'ssl' | 'database';
     target: string;
-    interval: number; // in seconds
-    timeout: number; // in seconds
+    interval: number;
+    timeout: number;
     lastCheck: Date;
     status: 'up' | 'down' | 'warning';
     responseTime: number;
@@ -112,66 +202,6 @@ export interface ServerGroup {
     healthStatus: 'healthy' | 'warning' | 'critical';
 }
 
-export interface SystemCPU {
-    total_cores: number;
-    used_cores: number;
-    cpu_usage: string; // "156.7%"
-}
-
-
-export interface SystemMemory {
-    total: string;       // "251.4 GB"
-    available: string;   // "233.2 GB"
-    used: string;        // "18.2 GB"
-    usage: string;       // "7.2%"
-    free: string;        // "92.8%"
-}
-
-export interface SystemDisk {
-    total: string;   // "195.8 GB"
-    used: string;    // "79.8 GB"
-    free: string;    // "106.0 GB"
-    usage: string;   // "43.0%"
-}
-
-export interface SystemGPU {
-    name: string;
-    memory_total: string;
-    memory_used: string;
-    memory_free: string;
-    memory_usage: string;
-    utilization: string;
-}
-
-export interface SystemOS {
-    system: string;
-    release: string;
-    version: string;
-    architecture: string;
-}
-
-
-export interface ProcessInfo {
-    pid: number;
-    cpu_percent: number;
-    memory_percent: number;
-    uptime_seconds: number;
-}
-
-export interface SystemData {
-    system: {
-        cpu_percent: SystemCPU;
-        memory: SystemMemory;
-        disk: SystemDisk;
-        gpu: SystemGPU;
-        os: SystemOS;
-    };
-    process: ProcessInfo;
-    status: "ok" | "error" | "warning";
-    timestamp: number;
-}
-
-
 export interface HealthMetric {
     label: string;
     value: number;
@@ -180,14 +210,4 @@ export interface HealthMetric {
     icon: React.ReactNode;
     color: 'primary' | 'secondary' | 'error' | 'warning' | 'success' | 'info';
     severity: 'low' | 'medium' | 'high';
-}
-
-export interface MetricCardProps {
-    title: string;
-    value: string;
-    subtitle?: string;
-    icon: React.ReactNode;
-    color?: 'primary' | 'secondary' | 'error' | 'warning' | 'success' | 'info';
-    progress?: number;
-    progressColor?: 'primary' | 'secondary' | 'error' | 'warning' | 'success';
 }

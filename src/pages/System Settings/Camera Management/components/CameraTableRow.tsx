@@ -97,6 +97,7 @@ const CameraTableRow: React.FC<CameraTableRowProps> = ({
                             fontWeight: "600",
                             overflow: "hidden",
                             textOverflow: "ellipsis",
+                             textTransform: "capitalize",
                         }}
                     >
                         {camera.camera_id}
@@ -108,6 +109,7 @@ const CameraTableRow: React.FC<CameraTableRowProps> = ({
                             fontSize: 13,
                             overflow: "hidden",
                             textOverflow: "ellipsis",
+                             textTransform: "capitalize",
                         }}
                     >
                         {camera.site.site_name}
@@ -116,7 +118,7 @@ const CameraTableRow: React.FC<CameraTableRowProps> = ({
                 <TableCell>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
-                        <Typography variant="body2" fontWeight={500}>
+                        <Typography variant="body2" fontWeight={500} sx={{ textTransform: "capitalize",}}>
                             {camera.location.location_name}
                         </Typography>
                     </Box>
@@ -130,11 +132,13 @@ const CameraTableRow: React.FC<CameraTableRowProps> = ({
                     <Chip
                         label={camera.health_status}
                         size="small"
+
                         sx={{
                             bgcolor: getStatusColor(camera.health_status),
                             color: "#fff",
                             fontWeight: 500,
                             fontSize: 12,
+                             textTransform: "capitalize",
 
                             "& .MuiChip-icon": {
                                 color: "#fff",

@@ -86,9 +86,10 @@ const LocationTableRow: React.FC<LocationTableRowProps> = ({
                     <Typography
                         sx={{
                             fontSize: 13,
-                              fontWeight: '700',
+                            fontWeight: '700',
                             overflow: "hidden",
                             textOverflow: "ellipsis",
+                            textTransform: "capitalize",
                         }}
                     >
                         {location.name}
@@ -101,6 +102,7 @@ const LocationTableRow: React.FC<LocationTableRowProps> = ({
                             fontWeight: '700',
                             overflow: "hidden",
                             textOverflow: "ellipsis",
+                            textTransform: "capitalize",
                         }}
                     >
                         {location.project_name}

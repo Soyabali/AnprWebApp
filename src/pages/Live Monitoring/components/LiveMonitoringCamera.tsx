@@ -256,7 +256,7 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                                                 <Typography
                                                     variant="body1"
                                                     fontWeight={700}
-                                                    fontSize={13}>
+                                                    fontSize={13} sx={{ textTransform: "capitalize", }}>
                                                     {currentDetection?.camera.camera_id}
                                                 </Typography>
                                             </Box>
@@ -368,11 +368,11 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                                             sx={{
                                                 fontSize: 13,
                                                 fontWeight: '700',
-                                                mb: '2px'
+                                                mb: '2px',
                                             }} color="text.secondary">
                                             Camera Location
                                         </Typography>
-                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {currentDetection.camera.location.location_name}</Typography>
+                                        <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {currentDetection.camera.location.location_name}</Typography>
                                     </Box>
                                 </Box>
                                 {/* Site */}
@@ -393,10 +393,11 @@ const LiveMonitoringCamera: React.FC<LiveMonitoringCameraProps> = ({
                                             sx={{
                                                 fontSize: 13,
                                                 fontWeight: '700',
-                                                mb: '2px'
+                                                mb: '2px',
+                                                textTransform: "capitalize",
                                             }} color="text.secondary"
                                         >Camera Site</Typography>
-                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {currentDetection.camera.site.site_name}</Typography>
+                                        <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {currentDetection.camera.site.site_name}</Typography>
                                     </Box>
                                 </Box>
                             </Grid>

@@ -124,7 +124,9 @@ const HotlistTableRow = ({
                             textTransform: "capitalize"
                         }}
                     >
-                        {vehicle.vehicle_type}
+                        {vehicle?.vehicle_type
+                            ?.replace("-", " ")
+                            ?.replace(/\b\w/g, char => char.toUpperCase())}
                     </Typography>
                 </TableCell>
 
@@ -146,6 +148,7 @@ const HotlistTableRow = ({
                             fontSize: 13,
                             overflow: "hidden",
                             textOverflow: "ellipsis",
+                            textTransform: "capitalize",
                         }}
                     >
                         {vehicle.last_seen_location || '-'}

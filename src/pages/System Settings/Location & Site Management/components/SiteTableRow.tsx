@@ -88,6 +88,7 @@ const SiteTableRow: React.FC<LocationTableRowProps> = ({
                             fontSize: 13,
                             overflow: "hidden",
                             textOverflow: "ellipsis",
+                            textTransform: "capitalize",
                         }}
                     >
                         {site?.site?.site_name}
@@ -100,6 +101,7 @@ const SiteTableRow: React.FC<LocationTableRowProps> = ({
                             fontWeight: '700',
                             overflow: "hidden",
                             textOverflow: "ellipsis",
+                            textTransform: "capitalize",
                         }}
                     >
                         {site?.location?.location_name}

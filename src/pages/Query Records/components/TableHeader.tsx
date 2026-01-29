@@ -55,7 +55,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                         color: "text.primary",
                         lineHeight: 1.3,
                     }}>
-                    Detection Records
+                   Records
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                     {activeFilterCount > 0 && (

@@ -121,7 +121,7 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                         color: "text.primary",
                                         mb: 1,
                                     }}>
-                                        DETECTION DETAILS
+                                        Detection Details
                                     </Typography>
                                     <Box sx={{ mt: 1 }}>
                                         {/* Registration Number with Edit Button */}
@@ -255,7 +255,7 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                                 <Typography
                                                     variant="body1"
                                                     fontWeight={700}
-                                                    fontSize={13}>
+                                                    fontSize={13} sx={{ textTransform: "capitalize", }}>
                                                     {currentDetection.camera.camera_id}
                                                 </Typography>
                                             </Box>
@@ -368,11 +368,11 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                             sx={{
                                                 fontSize: 13,
                                                 fontWeight: '700',
-                                                mb: '2px'
+                                                mb: '2px',
                                             }} color="text.secondary">
                                             Camera Location
                                         </Typography>
-                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {currentDetection.camera.location.location_name}</Typography>
+                                        <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize" }}> {currentDetection.camera.location.location_name}</Typography>
                                     </Box>
                                 </Box>
                                 {/* Site */}
@@ -396,7 +396,7 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                                 mb: '2px'
                                             }} color="text.secondary"
                                         >Camera Site</Typography>
-                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {currentDetection.camera.site.site_name}</Typography>
+                                        <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize" }}> {currentDetection.camera.site.site_name}</Typography>
                                     </Box>
                                 </Box>
                             </Grid>

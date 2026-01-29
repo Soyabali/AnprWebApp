@@ -92,6 +92,7 @@ const UserTableRow: React.FC<UserTableRowProps> = ({
                             fontSize: 13,
                             overflow: "hidden",
                             textOverflow: "ellipsis",
+                             textTransform: "capitalize",
                         }}
                     >{user.username}
                     </Typography>
@@ -104,6 +105,7 @@ const UserTableRow: React.FC<UserTableRowProps> = ({
                             bgcolor: 'rgba(22, 35, 50, 0.1)',
                             fontWeight: 600,
                             color: "#0077ff",
+                             textTransform: "capitalize",
 
                         }}
                     />
