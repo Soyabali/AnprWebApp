@@ -180,7 +180,9 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
             </TableCell>
 
             <TableCell sx={{ whiteSpace: "nowrap" }}>
-                {record.vehicle_type}
+                {record?.vehicle_type
+                    ?.replace("-", " ")
+                    ?.replace(/\b\w/g, char => char.toUpperCase())}
             </TableCell>
         </TableRow>
     );

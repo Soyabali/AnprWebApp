@@ -3,7 +3,7 @@ export const VEHICLE_TYPES = [
     { value: "two-wheeler", label: "Two-Wheeler" },
     { value: "three-Wheeler", label: "Three-Wheeler" },
     { value: "four-Wheeler", label: "Four-Wheeler" },
-    { value: "heavy_vehicle", label: "Heavy Vehicle" }
+    { value: "six-Wheeler", label: "Heavy Vehicle" }
 ];
 
 
