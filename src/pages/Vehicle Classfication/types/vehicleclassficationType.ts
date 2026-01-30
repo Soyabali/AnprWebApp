@@ -76,6 +76,13 @@ export interface VehicleClassficationCameraProps {
     currentDetection: vehicleclassifiedRecord | null;
 }
 
+
+export interface VehicleImagePreviewModalProps {
+    open: boolean;
+    onClose: () => void;
+    vehicleData: vehicleclassifiedRecord | null;
+}
+
 export interface VehicleClassficationTableProps {
     data: vehicleclassifiedRecord[];
     page: number;

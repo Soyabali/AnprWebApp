@@ -26,7 +26,7 @@ import {
   TwoWheeler,
 } from "@mui/icons-material";
 import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
-import { VehicleclassifiedFiltersModal } from "../../../components/Modals";
+import { VehicleclassifiedFiltersModal, VehicleImagePreviewModal } from "../../../components/Modals";
 import { formatDate, formatTime } from "../../../utils/utils";
 
 // Memoized table row component
@@ -42,110 +42,126 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage }: any) => {
     }
   };
 
+  const [previewModalOpen, setPreviewModalOpen] = useState<boolean>(false);
+  const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
+
 
   return (
-    <TableRow
-      key={detection.id}
-      hover
-      sx={{
-        '&:hover': {
-          backgroundColor: 'rgba(0, 119, 255, 0.02)'
-        }
-      }}
-    >
-      <TableCell sx={{
-        fontWeight: 600,
-      }}>
-        {page * rowsPerPage + index + 1}
-      </TableCell>
+    <>
+      <TableRow
+        key={detection.id}
+        hover
+        sx={{
+          '&:hover': {
+            backgroundColor: 'rgba(0, 119, 255, 0.02)'
+          }
+        }}
+      >
+        <TableCell sx={{
+          fontWeight: 600,
+        }}>
+          {page * rowsPerPage + index + 1}
+        </TableCell>
 
-      <TableCell sx={{
-        whiteSpace: "nowrap",
-        p: 1,
-      }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Avatar
+        <TableCell sx={{
+          whiteSpace: "nowrap",
+          p: 1,
+        }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Avatar
+              sx={{
+                bgcolor: `#0077ff15`,
+                color: "#0077ff",
+                width: 30,
+                height: 30,
+              }}
+            >
+              {getVehicleIcon(detection.vehicle_type)}
+            </Avatar>
+            <Typography variant="body2"
+              sx={{
+                fontSize: 12,
+                fontWeight: 600,
+                color: "#1a237e",
+                letterSpacing: 0.2
+              }}>
+              {detection.vehicle_type}
+            </Typography>
+          </Box>
+        </TableCell>
+
+        <TableCell>
+          <Box
             sx={{
-              bgcolor: `#0077ff15`,
-              color: "#0077ff",
-              width: 30,
-              height: 30,
+              width: '100%',
+              height: { xs: 36, sm: 36 },
+              borderRadius: 0,
+              overflow: "hidden",
+              border: '1px solid rgba(0, 119, 255, 0.2)',
             }}
           >
-            {getVehicleIcon(detection.vehicle_type)}
-          </Avatar>
-          <Typography variant="body2"
-            sx={{
-              fontSize: 12,
-              fontWeight: 600,
-              color: "#1a237e",
-              letterSpacing: 0.2
-            }}>
-            {detection.vehicle_type}
-          </Typography>
-        </Box>
-      </TableCell>
+            <Box
+              component="img"
+              src={`http://192.168.5.101:8001/${detection.vehicle_image}`}
+              alt="vehicle img"
+              sx={{
+                width: "100%",
+                height: "100%",
+                objectFit: "fill",
+                cursor: "pointer",
+              }}
+              onClick={() => {
+                setSelectedVehicle(detection);
+                setPreviewModalOpen(true);
+              }}
+            />
 
-      <TableCell>
-        <Box
-          sx={{
-            width: '100%',
-            height: { xs: 36, sm: 36 },
-            borderRadius: 0,
-            overflow: "hidden",
-            border: '1px solid rgba(0, 119, 255, 0.2)',
-          }}
-        >
-          <Box
-            component="img"
-            src={`http://192.168.5.101:8001/${detection.vehicle_image}`}
-            alt="vehicle img"
+          </Box>
+        </TableCell>
+
+        <TableCell>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <CalendarToday sx={{ fontSize: 12, color: "text.secondary" }} />
+              <Typography variant="body2" fontWeight={500}>
+                {formatDate(detection.captured_at)}
+              </Typography>
+            </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <AccessTime sx={{ fontSize: 11, color: "text.secondary" }} />
+              <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
+                {formatTime(detection.captured_at)}
+              </Typography>
+            </Box>
+          </Box>
+        </TableCell>
+
+        <TableCell>
+          <Typography
             sx={{
-              width: "100%",
-              height: "100%",
-              objectFit: "fill",
+              fontSize: 13,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
             }}
-          />
-        </Box>
-      </TableCell>
-
-      <TableCell>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <CalendarToday sx={{ fontSize: 12, color: "text.secondary" }} />
-            <Typography variant="body2" fontWeight={500}>
-              {formatDate(detection.captured_at)}
-            </Typography>
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <AccessTime sx={{ fontSize: 11, color: "text.secondary" }} />
-            <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
-              {formatTime(detection.captured_at)}
-            </Typography>
-          </Box>
-        </Box>
-      </TableCell>
-
-      <TableCell>
-        <Typography
-          sx={{
-            fontSize: 13,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
-          {detection.camera.site.site_name}
-        </Typography>
-      </TableCell>
-      <TableCell>
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
-          <Typography variant="body2" fontWeight={500}>
-            {detection.camera.location.location_name}
+          >
+            {detection.camera.site.site_name}
           </Typography>
-        </Box>
-      </TableCell>
-    </TableRow>
+        </TableCell>
+        <TableCell>
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
+            <Typography variant="body2" fontWeight={500}>
+              {detection.camera.location.location_name}
+            </Typography>
+          </Box>
+        </TableCell>
+      </TableRow>
+      <VehicleImagePreviewModal
+        open={previewModalOpen}
+        onClose={() => setPreviewModalOpen(false)}
+        vehicleData={selectedVehicle}
+      />
+    </>
   );
 });
 
@@ -163,6 +179,8 @@ const VehicleClassficationTable: React.FC<VehicleClassficationTableProps> = ({
   onApplyFilters,
 }) => {
   const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
+
+
 
 
   const handleChangePage = useCallback(

@@ -51,8 +51,16 @@ import {
     Download,
     Description,
     TableChart,
+    ZoomIn,
+    ZoomOut,
+    RotateLeft,
+    RotateRight,
+    LocalShipping,
+    TwoWheeler,
+    AccessTime,
     PictureAsPdf
 } from "@mui/icons-material";
+import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
 
 import { useTheme, useMediaQuery } from "@mui/material";
 import { AddEditCameraModalProps, Camera, CameraFiltersModalProps, CameraFilterState, CameraFormData, CameraListApiResponse, ExportCameraModalProps, ReportType } from "../../pages/System Settings/Camera Management/types/camera";
@@ -74,7 +82,7 @@ import { AddEditHotlistVehicleModalProps, HotlistFilterState, HotlistFormData, H
 import { AddEditLocationModalProps, AddEditSiteModalProps, CreateLocationPayload, CreateSitePayload, LocationFiltersModalProps, LocationFilterState, locationdata, projects, SiteFiltersModalProps, SiteFilterState, SiteLocationdata, locationResponse, SiteResponse } from "../../pages/System Settings/Location & Site Management/types/locationType";
 import { showToast } from "../common/toastService";
 import { LiveMonitorFilterState, LiveMonitoringFiltersModalProps } from "../../pages/Live Monitoring/Types/livemontoringtype";
-import { VehicleClassifiedFiltersModalProps, VehicleClassifiedFilterState } from '../../pages/Vehicle Classfication/types/vehicleclassficationType';
+import { VehicleClassifiedFiltersModalProps, VehicleClassifiedFilterState, VehicleImagePreviewModalProps } from '../../pages/Vehicle Classfication/types/vehicleclassficationType';
 import { QueryRecordFiltersModalProps, QueryRecordFilterState } from "../../pages/Query Records/types/queryRecords";
 import { CameraDetailsModalProps, VideoFeedModalProps } from "../../pages/Dashboard/type/dashboard";
 import { CAMERA_STATUS_OPTIONS } from "../../pages/System Settings/Camera Management/data/cameraData";
@@ -6627,7 +6635,7 @@ export const ExportCameraModal: React.FC<ExportCameraModalProps> = ({
                     color="primary"
                     disabled={loading}
                     startIcon={
-                        loading ? <CircularProgress size={16} sx={{color:"white"}}/> : <Download />
+                        loading ? <CircularProgress size={16} sx={{ color: "white" }} /> : <Download />
                     }
                     onClick={() => onDownload(reportType)}
                     sx={{ borderRadius: '5px', boxShadow: "none" }}
@@ -6637,4 +6645,568 @@ export const ExportCameraModal: React.FC<ExportCameraModalProps> = ({
             </DialogActions>
         </Dialog>
     );
+}
+
+
+
+export const VehicleImagePreviewModal: React.FC<VehicleImagePreviewModalProps> = ({
+    open,
+    onClose,
+    vehicleData
+}) => {
+    const [zoom, setZoom] = useState<number>(1);
+    const [rotation, setRotation] = useState<number>(0);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [imageError, setImageError] = useState<boolean>(false);
+
+    const getVehicleIcon = (type: string) => {
+        switch (type) {
+            case '4-Wheeler': return <DirectionsCar fontSize="medium" />;
+            case 'Heavy Vehicle': return <LocalShipping fontSize="medium" />;
+            case '2-Wheeler': return <TwoWheeler fontSize="medium" />;
+            case '3-Wheeler': return <ElectricRickshawIcon fontSize="medium" />;
+            default: return <DirectionsCar fontSize="medium" />;
+        }
+    };
+
+
+    const handleZoomIn = () => {
+        setZoom(prev => Math.min(prev + 0.25, 3));
+    };
+
+    const handleZoomOut = () => {
+        setZoom(prev => Math.max(prev - 0.25, 0.5));
+    };
+
+    const handleRotateLeft = () => {
+        setRotation(prev => prev - 90);
+    };
+
+    const handleRotateRight = () => {
+        setRotation(prev => prev + 90);
+    };
+
+
+    const handleDownload = () => {
+        if (!vehicleData) return;
+
+        const link = document.createElement('a');
+        const imageUrl = `http://192.168.5.101:8001/${vehicleData.vehicle_image}`;
+
+        link.href = imageUrl;
+        link.download = `vehicle_${vehicleData.id}_${new Date(vehicleData.captured_at).toISOString().split('T')[0]}.jpg`;
+        link.target = '_blank';
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+
+
+    const handleImageLoad = () => {
+        setLoading(false);
+        setImageError(false);
+    };
+
+    const handleImageError = () => {
+        setLoading(false);
+        setImageError(true);
+    };
+
+    const formatDate = (dateString: string) => {
+        return new Date(dateString).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+    };
+
+    const formatTime = (dateString: string) => {
+        return new Date(dateString).toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+    };
+
+    useEffect(() => {
+        if (open) {
+            setZoom(1);
+            setRotation(0);
+            setLoading(true);
+            setImageError(false);
+        }
+    }, [open]);
+
+    return (
+        <Dialog
+            open={open}
+            onClose={onClose}
+            maxWidth="lg"
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: '5px',
+                    background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)",
+                    maxHeight: '90vh'
+                }
+            }}
+        >
+            <DialogTitle sx={{
+                background: "linear-gradient(135deg, #0077ff 0%, #00b7ff 100%)",
+                color: "white",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                p: 1.5,
+                fontSize: "1.2rem"
+            }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    {vehicleData && getVehicleIcon(vehicleData.vehicle_type)}
+                    Vehicle Image Preview
+                </Box>
+                <IconButton
+                    onClick={onClose}
+                    size="small"
+                    sx={{ color: 'white' }}
+                >
+                    <Close />
+                </IconButton>
+            </DialogTitle>
+
+            <DialogContent sx={{ p: 0 }}>
+                <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, height: '100%' }}>
+                    {/* Left side - Image Preview */}
+                    <Box sx={{
+                        flex: 1,
+                        p: 1,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        minHeight: 400,
+                        borderRight: { md: '1px solid rgba(0,0,0,0.08)' },
+                    }}>
+                        <Box sx={{
+                            width: '100%',
+                            height: '100%',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'start',
+                            justifyContent: 'center',
+                            position: 'relative'
+                        }}>
+                            <Typography variant="h6" fontWeight={600} sx={{ mb: 0.5, color: '#0077ff', fontSize:"18px" }}>
+                                Frame Image
+                            </Typography>
+                            {vehicleData && (
+                                <>
+                                    {/* Image Container */}
+
+                                    <Box sx={{
+                                        width: '100%',
+                                        maxWidth: 700,
+                                        height: 400,
+                                        position: 'relative',
+                                        overflow: 'hidden',
+                                        border: '1px solid rgba(0, 119, 255, 0.2)',
+                                        borderRadius: '5px',
+                                        backgroundColor: '#f5f5f5',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center'
+                                    }}>
+                                        {loading && (
+                                            <CircularProgress
+                                                sx={{
+                                                    position: 'absolute',
+                                                    color: '#0077ff'
+                                                }}
+                                            />
+                                        )}
+
+                                        {imageError ? (
+                                            <Box sx={{
+                                                textAlign: 'center',
+                                                color: 'text.secondary'
+                                            }}>
+                                                <CameraAlt sx={{ fontSize: 48, opacity: 0.3 }} />
+                                                <Typography variant="body2" sx={{ mt: 1 }}>
+                                                    Failed to load image
+                                                </Typography>
+                                            </Box>
+                                        ) : (
+                                            <Box
+                                                component="img"
+                                                src={`http://192.168.5.101:8001/${vehicleData.vehicle_image}`}
+                                                alt="Vehicle Preview"
+                                                onLoad={handleImageLoad}
+                                                onError={handleImageError}
+                                                sx={{
+                                                    width: '100%',
+                                                    height: '100%',
+                                                    objectFit: 'fill',
+                                                    transform: `scale(${zoom}) rotate(${rotation}deg)`,
+                                                    transition: 'transform 0.3s ease',
+                                                    // display: loading ? 'none' : 'block'
+                                                }}
+                                            />
+                                        )}
+                                    </Box>
+
+                                    {/* Image Controls */}
+                                    <Stack
+                                        direction="row"
+                                        spacing={1}
+                                        sx={{
+                                            mt: 2,
+                                            flexWrap: 'wrap',
+                                            justifyContent: 'center',
+                                            gap: 1
+                                        }}
+                                    >
+                                        <Tooltip title="Zoom In">
+                                            <IconButton
+                                                size="small"
+                                                onClick={handleZoomIn}
+                                                disabled={zoom >= 3}
+                                                sx={{
+                                                    border: '1px solid rgba(0, 119, 255, 0.2)',
+                                                    borderRadius: '5px'
+                                                }}
+                                            >
+                                                <ZoomIn />
+                                            </IconButton>
+                                        </Tooltip>
+
+                                        <Tooltip title="Zoom Out">
+                                            <IconButton
+                                                size="small"
+                                                onClick={handleZoomOut}
+                                                disabled={zoom <= 0.5}
+                                                sx={{
+                                                    border: '1px solid rgba(0, 119, 255, 0.2)',
+                                                    borderRadius: '5px'
+                                                }}
+                                            >
+                                                <ZoomOut />
+                                            </IconButton>
+                                        </Tooltip>
+
+                                        <Tooltip title="Rotate Left">
+                                            <IconButton
+                                                size="small"
+                                                onClick={handleRotateLeft}
+                                                sx={{
+                                                    border: '1px solid rgba(0, 119, 255, 0.2)',
+                                                    borderRadius: '5px'
+                                                }}
+                                            >
+                                                <RotateLeft />
+                                            </IconButton>
+                                        </Tooltip>
+
+                                        <Tooltip title="Rotate Right">
+                                            <IconButton
+                                                size="small"
+                                                onClick={handleRotateRight}
+                                                sx={{
+                                                    border: '1px solid rgba(0, 119, 255, 0.2)',
+                                                    borderRadius: '5px'
+                                                }}
+                                            >
+                                                <RotateRight />
+                                            </IconButton>
+                                        </Tooltip>
+
+                                        <Tooltip title="Download Image">
+                                            <IconButton
+                                                size="small"
+                                                onClick={handleDownload}
+                                                sx={{
+                                                    border: '1px solid rgba(0, 119, 255, 0.2)',
+                                                    borderRadius: '5px',
+                                                    color: '#0077ff'
+                                                }}
+                                            >
+                                                <Download />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </Stack>
+
+                                    {/* Zoom/Rotation Info */}
+                                    {/* <Box sx={{
+                                        display: 'flex',
+                                        gap: 2,
+                                        mt: 1,
+                                        fontSize: '0.8rem',
+                                        color: 'text.secondary'
+                                    }}>
+                                        <Typography variant="caption">
+                                            Zoom: {zoom.toFixed(2)}x
+                                        </Typography>
+                                        <Typography variant="caption">
+                                            Rotation: {rotation % 360}°
+                                        </Typography>
+                                    </Box> */}
+                                </>
+                            )}
+                        </Box>
+                    </Box>
+
+                    {/* Right side - Vehicle Details */}
+                    <Box sx={{
+                        flex: 1,
+                        p: 1,
+                        minWidth: { md: 400 }
+                    }}>
+                        <Typography variant="h6" fontWeight={600} sx={{ mb: 0.5, color: '#0077ff', fontSize:"18px" }}>
+                            Detection Details
+                        </Typography>
+
+                        {vehicleData ? (
+                            <Paper
+                                elevation={0}
+                                sx={{
+                                    p: 1,
+                                    borderRadius: "5px",
+                                    bgcolor: "#fff",
+                                    height: 400,
+                                    border: "2px solid rgba(0,0,0,0.08)",
+                                }}
+                            >
+                                <Box sx={{ flex: 1 }}>
+                                    <Box sx={{ mt: 0 }}>
+                                        {/* Vehicle Type */}
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                minHeight: 48,
+                                                mb: 1,
+                                                p: 1,
+                                                background: "rgba(0, 119, 255, 0.05)",
+                                                borderRadius: '5px'
+                                            }}
+                                        >
+                                            <Typography
+                                                sx={{
+                                                    fontWeight: 700,
+                                                    color: "#0077ff",
+                                                    mr: 1,
+                                                    fontSize: 16
+                                                }}
+                                            >
+                                                {getVehicleIcon(vehicleData.vehicle_type)}
+                                            </Typography>
+                                            <Box
+                                                sx={{ flex: 1 }}
+                                            >
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontSize: 13,
+                                                        fontWeight: '700',
+                                                        mb: '2px'
+                                                    }} color="text.secondary"
+                                                >
+                                                    Vehicle Type
+                                                </Typography>
+                                                {/* <Typography variant="body1" fontWeight={600} fontSize={15}>{currentDetection.vehicle_make} •  {currentDetection.vehicle_model}</Typography> */}
+                                                <Typography variant="body1" fontWeight={700} fontSize={13}>
+                                                    {vehicleData.vehicle_type}
+                                                </Typography>
+                                            </Box>
+                                            {/* <Chip label={currentDetection.vehicle_type} size="small" color="primary" variant="outlined" /> */}
+                                        </Box>
+
+                                        {/* Camera Id */}
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                minHeight: 48,
+                                                mb: 1,
+                                                p: 1,
+                                                background: "rgba(0, 119, 255, 0.05)",
+                                                borderRadius: '5px'
+                                            }}>
+                                            <CameraAlt
+                                                sx={{
+                                                    color: "#9c27b0",
+                                                    mr: 1,
+                                                    fontSize: 16
+                                                }} />
+                                            <Box sx={{ flex: 1 }}>
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontSize: 13,
+                                                        fontWeight: '700',
+                                                        mb: '2px',
+                                                    }} color="text.secondary"
+                                                >
+                                                    Camera Id
+                                                </Typography>
+                                                <Typography
+                                                    variant="body1"
+                                                    fontWeight={700}
+                                                    fontSize={13} sx={{ textTransform: "capitalize", }}>
+                                                    {vehicleData.camera.camera_id}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+
+                                        {/* Location */}
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                minHeight: 48,
+                                                mb: 1,
+                                                p: 1,
+                                                background: "rgba(0, 119, 255, 0.05)",
+                                                borderRadius: '5px'
+                                            }}
+                                        >
+                                            <LocationOn
+                                                sx={{
+                                                    color: "#ff4444",
+                                                    mr: 1,
+                                                    fontSize: 16
+                                                }}
+                                            />
+                                            <Box sx={{ flex: 1 }}>
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontSize: 13,
+                                                        fontWeight: '700',
+                                                        mb: '2px',
+                                                    }} color="text.secondary">
+                                                    Camera Location
+                                                </Typography>
+                                                <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {vehicleData.camera.location.location_name}</Typography>
+                                            </Box>
+                                        </Box>
+                                        {/* Site */}
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                minHeight: 48,
+                                                mb: 1,
+                                                p: 1,
+                                                background: "rgba(0, 119, 255, 0.05)",
+                                                borderRadius: '5px'
+                                            }}>
+                                            <LocationOn sx={{ color: "#ff4444", mr: 1, fontSize: 16 }} />
+                                            <Box sx={{ flex: 1 }}>
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{
+                                                        fontSize: 13,
+                                                        fontWeight: '700',
+                                                        mb: '2px'
+                                                    }} color="text.secondary"
+                                                >Camera Site</Typography>
+                                                <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {vehicleData.camera.site.site_name}</Typography>
+                                            </Box>
+                                        </Box>
+
+                                        {/* Date & Time */}
+                                        <Grid container spacing={1}>
+                                            <Grid size={{ xs: 12 }}>
+                                                <Box
+                                                    sx={{
+                                                        display: "flex",
+                                                        alignItems: "center",
+                                                        minHeight: 48,
+                                                        p: 1,
+                                                        background: "rgba(0, 119, 255, 0.05)",
+                                                        borderRadius: '5px',
+                                                        height: "100%"
+                                                    }}>
+                                                    <CalendarToday sx={{ color: "#00c853", mr: 1, fontSize: 16 }} />
+                                                    <Box>
+                                                        <Typography
+                                                            variant="body2"
+                                                            sx={{
+                                                                fontSize: 13,
+                                                                fontWeight: '700',
+                                                                mb: '2px'
+                                                            }} color="text.secondary">
+                                                            Date
+                                                        </Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatDate(vehicleData.captured_at)}</Typography>
+                                                    </Box>
+                                                </Box>
+                                            </Grid>
+                                            <Grid size={{ xs: 12 }}>
+                                                <Box
+                                                    sx={{
+                                                        display: "flex",
+                                                        alignItems: "center",
+                                                        minHeight: 48,
+                                                        p: 1,
+                                                        background: "rgba(0, 119, 255, 0.05)",
+                                                        borderRadius: '5px',
+                                                        height: "100%"
+                                                    }}>
+                                                    <AccessTime sx={{ color: "#9c27b0", mr: 1, fontSize: 16 }} />
+                                                    <Box>
+                                                        <Typography variant="body2" sx={{
+                                                            fontSize: 13,
+                                                            fontWeight: '700',
+                                                            mb: '2px'
+                                                        }} color="text.secondary">Time</Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatTime(vehicleData.captured_at)}</Typography>
+                                                    </Box>
+                                                </Box>
+                                            </Grid>
+                                        </Grid>
+                                    </Box>
+                                </Box>
+                            </Paper>
+                        ) : (
+                            <Box sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                height: 200,
+                                color: 'text.secondary'
+                            }}>
+                                <Typography>
+                                    No vehicle data available
+                                </Typography>
+                            </Box>
+                        )}
+                    </Box>
+                </Box>
+            </DialogContent>
+
+            {/* <DialogActions sx={{ p: 2, borderTop: '1px solid rgba(0,0,0,0.08)' }}>
+                <Button
+                    onClick={onClose}
+                    startIcon={<Close />}
+                    sx={{ borderRadius: '5px' }}
+                >
+                    Close
+                </Button>
+                <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={handleDownload}
+                    startIcon={<Download />}
+                    disabled={!vehicleData || imageError}
+                    sx={{ borderRadius: '5px', minWidth: 140, boxShadow: 'none' }}
+                >
+                    Download
+                </Button>
+            </DialogActions> */}
+        </Dialog>
+    );
 };
+
