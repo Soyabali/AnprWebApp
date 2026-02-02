@@ -59,8 +59,8 @@ const LocationManagement = () => {
             {
                 page: page + 1,
                 page_size: rowsPerPage,
-                name: appliedFilters.searchTerm,
-                projectid: appliedFilters.projectIdFilter,
+                search: appliedFilters.searchTerm,
+                project_id: appliedFilters.projectIdFilter,
             }
         ), {
             setLoading,

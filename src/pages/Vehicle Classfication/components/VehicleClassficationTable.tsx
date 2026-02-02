@@ -214,6 +214,7 @@ const VehicleClassficationTable: React.FC<VehicleClassficationTableProps> = ({
 
   const getActiveFilterCount = useMemo(() => {
     let count = 0;
+    if (appliedFilters.vehicleTypeFilter !== "all") count++;
     if (appliedFilters.siteFilter !== "all") count++;
     if (appliedFilters.locationFilter !== "all") count++;
     if (appliedFilters.cameraFilter !== "all") count++;

@@ -17,6 +17,32 @@ import { LiveMonitoringSkelton } from '../../components/Skeleton/LiveMonitoringS
 import { LiveMonitoringTableSkeleton } from '../../components/Skeleton/LiveMonitoringSkelton';
 import { StatCardSkeleton } from '../../components/Skeleton/StatCardSkeleton';
 
+// Storage keys for persisting state
+const STORAGE_KEYS = {
+    PAGE: 'liveMonitoring_page',
+    ROWS_PER_PAGE: 'liveMonitoring_rowsPerPage',
+    FILTERS: 'liveMonitoring_filters',
+};
+
+// Helper functions for state persistence
+const saveToStorage = (key: string, value: any) => {
+    try {
+        sessionStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+        console.error('Failed to save to sessionStorage:', error);
+    }
+};
+
+const loadFromStorage = <T,>(key: string, defaultValue: T): T => {
+    try {
+        const stored = sessionStorage.getItem(key);
+        return stored ? JSON.parse(stored) : defaultValue;
+    } catch (error) {
+        console.error('Failed to load from sessionStorage:', error);
+        return defaultValue;
+    }
+};
+
 const mapCountSummaryToStats = (
     summary: counts
 ): StatCardItem[] => {
@@ -55,14 +81,17 @@ const mapCountSummaryToStats = (
 };
 
 const LiveMonitoringPage = () => {
-    const [page, setPage] = useState<number>(0);
-    const [rowsPerPage, setRowsPerPage] = useState<number>(10);
+    // Load persisted state from sessionStorage
+    const [page, setPage] = useState<number>(() => loadFromStorage(STORAGE_KEYS.PAGE, 0));
+    const [rowsPerPage, setRowsPerPage] = useState<number>(() => loadFromStorage(STORAGE_KEYS.ROWS_PER_PAGE, 10));
     const [total, setTotal] = useState<number>(0);
     const [loading, setLoading] = useState(false);
     const [currentDetection, setCurrentDetection] = useState<DetectionRecord | null>(null);
     const [monitoringData, setMonitoringData] = useState<DetectionRecord[]>([]);
     const [stats, setStats] = useState<StatCardItem[]>([]);
-    const [appliedFilters, setAppliedFilters] = useState<LiveMonitorFilterState>(INITIAL_FILTER_STATE);
+    const [appliedFilters, setAppliedFilters] = useState<LiveMonitorFilterState>(() => 
+        loadFromStorage(STORAGE_KEYS.FILTERS, INITIAL_FILTER_STATE)
+    );
 
     const isFirstLoad = useRef(true);
     const lastDataRef = useRef({ detection: null as any, records: [] as any[] });
@@ -186,6 +215,11 @@ const LiveMonitoringPage = () => {
             rowsPerPage,
             appliedFilters,
         };
+        
+        // Persist state changes to sessionStorage
+        saveToStorage(STORAGE_KEYS.PAGE, page);
+        saveToStorage(STORAGE_KEYS.ROWS_PER_PAGE, rowsPerPage);
+        saveToStorage(STORAGE_KEYS.FILTERS, appliedFilters);
     }, [page, rowsPerPage, appliedFilters]);
 
     useEffect(() => {

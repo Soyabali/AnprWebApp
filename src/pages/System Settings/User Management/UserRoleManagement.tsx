@@ -59,7 +59,7 @@ const UserRoleManagement = () => {
             {
                 page: page + 1,
                 page_size: rowsPerPage,
-                role: appliedFilters.searchTerm,
+                search: appliedFilters.searchTerm,
             }
         ), {
             setLoading,

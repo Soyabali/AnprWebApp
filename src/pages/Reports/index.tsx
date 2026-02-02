@@ -37,8 +37,8 @@ const ReportsPage = () => {
     const buildReportPayload = (filters: FilterState): ReportFormData => {
         const appliedFilters: Filter = removeEmpty({
             vehicle_type: filters.vehicleTypeFilter,
-            location_name: filters.locationFilter,
-            site_name: filters.siteFilter,
+            location_id: filters.locationFilter,
+            site_id: filters.siteFilter,
             camera_id: filters.cameraFilter,
             from_date: filters.fromDateFilter,
             to_date: filters.toDateFilter,
@@ -164,7 +164,7 @@ const ReportsPage = () => {
                     from_date: appliedFilters1.fromDateFilter ?? undefined,
                     to_date: appliedFilters1.toDateFilter ?? undefined,
                     file_type: appliedFilters1.fileTypeFilter,
-                    file_name: appliedFilters1.searchTerm,
+                    search: appliedFilters1.searchTerm,
                     status: appliedFilters1.statusFilter,
                 }
             ),

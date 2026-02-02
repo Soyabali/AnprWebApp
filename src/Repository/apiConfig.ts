@@ -20,8 +20,8 @@ const endPoints = {
         params: {
             page?: number;
             page_size?: number;
-            username?: string;
-            role?: string;
+            search?: string;
+            role_id?: string;
         }
     ): string => {
         const query = new URLSearchParams(
@@ -37,7 +37,7 @@ const endPoints = {
         params: {
             page?: number;
             page_size?: number;
-            role?: string;
+            search?: string;
         }
     ): string => {
         const query = new URLSearchParams(
@@ -53,8 +53,8 @@ const endPoints = {
         params: {
             page?: number;
             page_size?: number;
-            name?: string;
-            projectid?: string;
+            search?: string;
+            project_id?: string;
         }
     ): string => {
         const query = new URLSearchParams(
@@ -70,7 +70,7 @@ const endPoints = {
         params: {
             page?: number;
             page_size?: number;
-            name?: string;
+            search?: string;
             location_id?: string;
         }
     ): string => {
@@ -170,7 +170,7 @@ const endPoints = {
             registration_number?: string;
             vehicle_type?: string;
             location_id?: string;
-            site_name?: string;
+            site_id?: string;
             camera_id?: string;
         }
     ): string => {
@@ -193,7 +193,7 @@ const endPoints = {
             to_date?: number;
             file_type?: string;
             status?: string;
-            file_name?: string
+            search?: string
         }
     ): string => {
         const query = new URLSearchParams(
@@ -231,8 +231,8 @@ const endPoints = {
             duration?: string;
             from_date?: number;
             to_date?: number;
-            location_name?: string;
-            site_name?: string;
+            location_id?: string;
+            site_id?: string;
             camera_id?: string;
         },
         id: string

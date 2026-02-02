@@ -60,7 +60,7 @@ const SiteManagement = () => {
             {
                 page: page + 1,
                 page_size: rowsPerPage,
-                name: appliedFilters.searchTerm,
+                search: appliedFilters.searchTerm,
                 location_id: appliedFilters.locationidFilter,
             }
         ), {

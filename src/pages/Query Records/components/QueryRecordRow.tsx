@@ -179,6 +179,19 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                 </Box>
             </TableCell>
 
+            <TableCell>
+                <Typography
+                    sx={{
+                        fontSize: 13,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        fontWeight: 600,
+                    }}
+                >
+                    {record.camera.camera_id}
+                </Typography>
+            </TableCell>
+
             <TableCell sx={{ whiteSpace: "nowrap" }}>
                 {record?.vehicle_type
                     ?.replace("-", " ")

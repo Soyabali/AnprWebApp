@@ -38,7 +38,7 @@ export interface HotlistFilterState {
     fromDateFilter: string  | null;
     toDateFilter: string  | null;
     alertFilter: boolean | '';
-    statusFilter: "all" | "active" | "inactive";
+    statusFilter: string;
 }
 
 

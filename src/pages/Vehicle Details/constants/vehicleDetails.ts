@@ -2,7 +2,7 @@
 
 
 export const INITIAL_FILTER_STATE = {
-    searchTerm: "",
+    // searchTerm: "",
     fromDateFilter: null,
     toDateFilter: null,
     durationFilter: "all",

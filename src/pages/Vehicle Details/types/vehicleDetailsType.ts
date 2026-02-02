@@ -65,7 +65,7 @@ export interface DetectionApiResponse {
 
 
 export interface VehicleFilterState {
-    searchTerm: string;
+    // searchTerm: string;
     durationFilter: string;
     fromDateFilter: number | null;
     toDateFilter: number | null;

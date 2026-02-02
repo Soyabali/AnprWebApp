@@ -2682,11 +2682,15 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
 
 
     const handleReset = () => {
-        setFilters({
+        const resetFilters = {
             siteFilter: "all",
             locationFilter: "all",
-            cameraFilter: "all"
-        });
+            cameraFilter: "all",
+        };
+
+        setFilters(resetFilters);
+        onApplyFilters(resetFilters); // 🔥 APPLY IMMEDIATELY
+        onClose(); // optional – close modal
     };
 
 
@@ -2791,6 +2795,16 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
 
 
 
+    const getLocationName = (id: string) => {
+        if (id === "all") return "All Locations";
+        return locationData.find(loc => loc.id === id)?.name || id;
+    };
+
+    const getSiteName = (id: string) => {
+        if (id === "all") return "All Sites";
+        return siteData.find(site => site.site.site_id === id)?.site?.site_name || id;
+    };
+
 
 
 
@@ -2822,7 +2836,7 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, }}>
                         <FilterList sx={{ color: '#0077ff' }} />
                         <Typography variant="h6" fontWeight={600}>
-                            Filter Records
+                            Filter Records11
                         </Typography>
                         {getActiveFilterCount() > 0 && (
                             <Chip
@@ -2960,7 +2974,7 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                                 {filters.locationFilter !== "all" && (
                                     <Chip
-                                        label={`Location: ${filters.locationFilter}`}
+                                        label={`Location: ${getLocationName(filters.locationFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('locationFilter', 'all')}
                                         sx={{
@@ -2971,7 +2985,7 @@ export const LiveMontoringFiltersModal: React.FC<LiveMonitoringFiltersModalProps
                                 )}
                                 {filters.siteFilter !== "all" && (
                                     <Chip
-                                        label={`Site: ${filters.siteFilter}`}
+                                        label={`Site: ${getSiteName(filters.siteFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('siteFilter', 'all')}
                                         sx={{
@@ -3075,12 +3089,16 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
     };
 
     const handleReset = () => {
-        setFilters({
+        const resetFilters = {
             siteFilter: "all",
             locationFilter: "all",
             cameraFilter: "all",
-            vehicleTypeFilter: "all"
-        });
+            vehicleTypeFilter: "all",
+        };
+
+        setFilters(resetFilters);
+        onApplyFilters(resetFilters); // 🔥 APPLY IMMEDIATELY
+        onClose(); // optional – close modal
     };
 
 
@@ -3182,6 +3200,21 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
     }, [open, FetchLocations, FetchSites, FetchCameras]);
 
 
+
+    const getLocationName = (id: string) => {
+        if (id === "all") return "All Locations";
+        return locationData.find(loc => loc.id === id)?.name || id;
+    };
+
+    const getSiteName = (id: string) => {
+        if (id === "all") return "All Sites";
+        return siteData.find(site => site.site.site_id === id)?.site?.site_name || id;
+    };
+
+    const getVehicleLabel = (id: string) => {
+        if (id === "all") return "All Vehicle Types";
+        return VEHICLE_TYPES.find(vehicle => vehicle.value === id)?.label || id;
+    };
 
 
 
@@ -3375,7 +3408,7 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                                 {filters.vehicleTypeFilter !== "all" && (
                                     <Chip
-                                        label={`Type: ${filters.vehicleTypeFilter}`}
+                                        label={`Vehicle Type: ${getVehicleLabel(filters.vehicleTypeFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('vehicleTypeFilter', 'all')}
                                         sx={{
@@ -3386,7 +3419,7 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
                                 )}
                                 {filters.locationFilter !== "all" && (
                                     <Chip
-                                        label={`Location: ${filters.locationFilter}`}
+                                        label={`Location: ${getLocationName(filters.locationFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('locationFilter', 'all')}
                                         sx={{
@@ -3397,7 +3430,7 @@ export const VehicleclassifiedFiltersModal: React.FC<VehicleClassifiedFiltersMod
                                 )}
                                 {filters.siteFilter !== "all" && (
                                     <Chip
-                                        label={`Site: ${filters.siteFilter}`}
+                                        label={`Site: ${getSiteName(filters.siteFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('siteFilter', 'all')}
                                         sx={{
@@ -3502,7 +3535,7 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
 
 
     const handleReset = () => {
-        setFilters({
+        const resetFilters = {
             searchFilter: "",
             fromDateFilter: null,
             toDateFilter: null,
@@ -3510,7 +3543,11 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
             siteFilter: "all",
             locationFilter: "all",
             cameraFilter: "all"
-        });
+        };
+
+        setFilters(resetFilters);
+        onApplyFilters(resetFilters); // 🔥 APPLY IMMEDIATELY
+        onClose(); // optional – close modal
     };
 
 
@@ -3617,6 +3654,21 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
     }, [open, FetchLocations, FetchSites, FetchCameras]);
 
 
+    const getLocationName = (id: string) => {
+        if (id === "all") return "All Locations";
+        return locationData.find(loc => loc.id === id)?.name || id;
+    };
+
+    const getSiteName = (id: string) => {
+        if (id === "all") return "All Sites";
+        return siteData.find(site => site.site.site_id === id)?.site?.site_name || id;
+    };
+
+    const getVehicleLabel = (id: string) => {
+        if (id === "all") return "All Vehicle Types";
+        return VEHICLE_TYPES.find(vehicle => vehicle.value === id)?.label || id;
+    };
+
 
     return (
         <Modal
@@ -3672,23 +3724,29 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                                 placeholder="Search by plate number..."
                                 label="Search Vehicle Number"
                                 value={filters.searchFilter}
-                                onChange={(e) => handleFilterChange('searchFilter', e.target.value)}
+                                onChange={(e) =>
+                                    handleFilterChange(
+                                        'searchFilter',
+                                        e.target.value.toUpperCase()
+                                    )
+                                }
                                 InputProps={{
                                     startAdornment: (
                                         <InputAdornment position="start">
                                             <Search sx={{ color: '#0077ff' }} />
                                         </InputAdornment>
                                     ),
-
                                 }}
                                 size="small"
                                 sx={{
                                     '& .MuiOutlinedInput-root': {
                                         borderRadius: '5px',
-                                        height: 45
+                                        height: 45,
+                                        textTransform: 'uppercase',
                                     },
                                 }}
                             />
+
                         </Grid>
 
                         {/* From Date */}
@@ -3888,7 +3946,7 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
 
                                 {filters.vehicleTypeFilter !== "all" && (
                                     <Chip
-                                        label={`Type: ${filters.vehicleTypeFilter}`}
+                                        label={`Vehicle Type: ${getVehicleLabel(filters.vehicleTypeFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('vehicleTypeFilter', 'all')}
                                         sx={{
@@ -3899,7 +3957,7 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                                 )}
                                 {filters.locationFilter !== "all" && (
                                     <Chip
-                                        label={`Location: ${filters.locationFilter}`}
+                                        label={`Location: ${getLocationName(filters.locationFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('locationFilter', 'all')}
                                         sx={{
@@ -3910,7 +3968,7 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                                 )}
                                 {filters.siteFilter !== "all" && (
                                     <Chip
-                                        label={`Site: ${filters.siteFilter}`}
+                                        label={`Site: ${getSiteName(filters.siteFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('siteFilter', 'all')}
                                         sx={{
@@ -4004,17 +4062,23 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                 updated.siteFilter = "all";
             }
 
+
             return updated;
         });
     };
 
+
     const handleReset = () => {
-        setFilters({
-            searchTerm: '',
+        const resetFilters: CameraFilterState = {
+            searchTerm: "",
             statusFilter: "all",
             siteFilter: "all",
             locationFilter: "all"
-        });
+        };
+
+        setFilters(resetFilters);
+        onApplyFilters(resetFilters);
+        onClose();
     };
 
     const handleApply = () => {
@@ -4088,6 +4152,15 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
     }, [open, FetchLocations, FetchSites]);
 
 
+    const getLocationName = (id: string) => {
+        if (id === "all") return "All Locations";
+        return locationData.find(loc => loc.id === id)?.name || id;
+    };
+
+    const getSiteName = (id: string) => {
+        if (id === "all") return "All Sites";
+        return siteData.find(site => site.site.site_id === id)?.site?.site_name || id;
+    };
 
 
     return (
@@ -4281,13 +4354,14 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                                         onDelete={() => handleFilterChange('statusFilter', 'all')}
                                         sx={{
                                             borderRadius: 1,
-                                            height: 30
+                                            height: 30,
+                                            textTransform: 'capitalize'
                                         }}
                                     />
                                 )}
                                 {filters.siteFilter !== "all" && (
                                     <Chip
-                                        label={`Site: ${filters.siteFilter}`}
+                                        label={`Site: ${getSiteName(filters.siteFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('siteFilter', 'all')}
                                         sx={{
@@ -4298,7 +4372,7 @@ export const CameraFiltersModal: React.FC<CameraFiltersModalProps> = ({
                                 )}
                                 {filters.locationFilter !== "all" && (
                                     <Chip
-                                        label={`location: ${filters.locationFilter}`}
+                                        label={`Location: ${getLocationName(filters.locationFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('locationFilter', 'all')}
                                         sx={{
@@ -4391,17 +4465,24 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
     };
 
 
+
     const handleReset = () => {
-        setFilters({
-            searchTerm: "",
+        const resetFilters = {
+            // searchTerm: "",
             fromDateFilter: null,
             toDateFilter: null,
             durationFilter: 'all',
             locationFilter: "all",
             siteFilter: "all",
             cameraFilter: "all"
-        });
+        };
+
+        setFilters(resetFilters);
+        onApplyFilters(resetFilters); // 🔥 APPLY IMMEDIATELY
+        onClose(); // optional – close modal
     };
+
+
 
     const handleApply = () => {
         onApplyFilters(filters);
@@ -4410,7 +4491,7 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
 
     const getActiveFilterCount = () => {
         let count = 0;
-        if (filters.searchTerm) count++;
+        // if (filters.searchTerm) count++;
         if (filters.fromDateFilter || filters.toDateFilter) count++;
         if (filters.durationFilter !== "all") count++;
         if (filters.siteFilter !== "all") count++;
@@ -4508,6 +4589,16 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
 
 
 
+    const getLocationName = (id: string) => {
+        if (id === "all") return "All Locations";
+        return locationData.find(loc => loc.id === id)?.name || id;
+    };
+
+    const getSiteName = (id: string) => {
+        if (id === "all") return "All Sites";
+        return siteData.find(site => site.site.site_id === id)?.site?.site_name || id;
+    };
+
 
 
     return (
@@ -4558,7 +4649,7 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                 <Box sx={{ mb: 3 }}>
                     <Grid container spacing={3}>
                         {/* Search Bar */}
-                        <Grid size={{ xs: 12 }}>
+                        {/* <Grid size={{ xs: 12 }}>
                             <TextField
                                 fullWidth
                                 placeholder="Search by location or site..."
@@ -4581,7 +4672,7 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                                     },
                                 }}
                             />
-                        </Grid>
+                        </Grid> */}
 
                         {/* duration */}
                         <Grid size={{ xs: 12, md: 6 }}>
@@ -4764,14 +4855,14 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                                 Active Filters:
                             </Typography>
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                                {filters.searchTerm && (
+                                {/* {filters.searchTerm && (
                                     <Chip
                                         label={`Search: ${filters.searchTerm}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('searchTerm', '')}
 
                                     />
-                                )}
+                                )} */}
                                 {(filters.fromDateFilter || filters.toDateFilter) && (
                                     <Chip
                                         label={`Date: ${filters.fromDateFilter ? new Date(filters.fromDateFilter).toLocaleDateString() : "Any"
@@ -4785,18 +4876,19 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                                 )}
                                 {filters.durationFilter !== "all" && (
                                     <Chip
-                                        label={`duration period: ${filters.durationFilter}`}
+                                        label={`Duration Period: ${filters.durationFilter}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('durationFilter', 'all')}
                                         sx={{
                                             borderRadius: 1,
-                                            height: 30
+                                            height: 30,
+                                            textTransform: 'capitalize'
                                         }}
                                     />
                                 )}
                                 {filters.siteFilter !== "all" && (
                                     <Chip
-                                        label={`Site: ${filters.siteFilter}`}
+                                        label={`Site: ${getSiteName(filters.siteFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('siteFilter', 'all')}
                                         sx={{
@@ -4807,7 +4899,7 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                                 )}
                                 {filters.locationFilter !== "all" && (
                                     <Chip
-                                        label={`Location: ${filters.locationFilter}`}
+                                        label={`Location: ${getLocationName(filters.locationFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('locationFilter', 'all')}
                                         sx={{
@@ -4879,15 +4971,21 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
         setFilters(prev => ({ ...prev, [key]: value }));
     };
 
+
     const handleReset = () => {
-        setFilters({
+        const resetFilters = {
             searchTerm: "",
             fromDateFilter: null,
             toDateFilter: null,
             fileTypeFilter: "all",
             statusFilter: "all"
-        });
+        };
+
+        setFilters(resetFilters);
+        onApplyFilters(resetFilters); // 🔥 APPLY IMMEDIATELY
+        onClose(); // optional – close modal
     };
+
 
     const handleApply = () => {
         onApplyFilters(filters);
@@ -4897,8 +4995,7 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
     const getActiveFilterCount = () => {
         let count = 0;
         if (filters.searchTerm) count++;
-        if (filters.fromDateFilter) count++;
-        if (filters.toDateFilter) count++;
+        if (filters.fromDateFilter || filters.toDateFilter) count++;
         if (filters.fileTypeFilter !== "all") count++;
         if (filters.statusFilter !== "all") count++;
         return count;
@@ -5089,26 +5186,15 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
 
                                     />
                                 )}
-                                {filters.fromDateFilter && (
+                                {(filters.fromDateFilter || filters.toDateFilter) && (
                                     <Chip
-                                        label={`Start Date: ${new Date(filters.fromDateFilter).toLocaleDateString()}`}
+                                        label={`Date: ${filters.fromDateFilter ? new Date(filters.fromDateFilter).toLocaleDateString() : "Any"
+                                            } → ${filters.toDateFilter ? new Date(filters.toDateFilter).toLocaleDateString() : "Any"
+                                            }`}
                                         size="small"
-                                        onDelete={() => handleFilterChange('fromDateFilter', '')}
-                                        sx={{
-                                            borderRadius: 1,
-                                            height: 30
-                                        }}
-                                    />
-                                )}
-                                {filters.toDateFilter && (
-                                    <Chip
-                                        label={`End Date: ${new Date(filters.toDateFilter).toLocaleDateString()}`}
-                                        size="small"
-                                        onDelete={() => handleFilterChange('toDateFilter', '')}
-                                        sx={{
-                                            borderRadius: 1,
-                                            height: 30
-                                        }}
+                                        onDelete={() =>
+                                            setFilters(prev => ({ ...prev, fromDate: null, toDate: null }))
+                                        }
                                     />
                                 )}
                                 {filters.fileTypeFilter !== "all" && (
@@ -5118,7 +5204,8 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
                                         onDelete={() => handleFilterChange('fileTypeFilter', 'all')}
                                         sx={{
                                             borderRadius: 1,
-                                            height: 30
+                                            height: 30,
+                                            textTransform: 'capitalize'
                                         }}
                                     />
                                 )}
@@ -5129,7 +5216,8 @@ export const DonwloadFiltersModal: React.FC<DownloadFiltersModalProps> = ({
                                         onDelete={() => handleFilterChange('statusFilter', 'all')}
                                         sx={{
                                             borderRadius: 1,
-                                            height: 30
+                                            height: 30,
+                                            textTransform: 'capitalize'
                                         }}
                                     />
                                 )}
@@ -5190,10 +5278,14 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
     };
 
     const handleReset = () => {
-        setFilters({
+        const resetFilters = {
             searchTerm: "",
             roleFilter: "all",
-        });
+        };
+
+        setFilters(resetFilters);
+        onApplyFilters(resetFilters); // 🔥 APPLY IMMEDIATELY
+        onClose(); // optional – close modal
     };
 
     const handleApply = () => {
@@ -5230,6 +5322,13 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
     useEffect(() => {
         FetchRoles();
     }, []);
+
+
+
+    const getRoleName = (id: string) => {
+        if (id === "all") return "All Roles";
+        return userRoleData.find(role => role.id === id)?.name || id;
+    };
 
     return (
         <Modal
@@ -5327,7 +5426,7 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
                                         </MenuItem>
                                     )}
                                     {userRoleData.map((role, index) => (
-                                        <MenuItem key={index} value={role.name}>
+                                        <MenuItem key={index} value={role.id}>
                                             {role.name}
                                         </MenuItem>
                                     ))}
@@ -5353,7 +5452,7 @@ export const UserFiltersModal: React.FC<UserFiltersModalProps> = ({
                                 )}
                                 {filters.roleFilter !== "all" && (
                                     <Chip
-                                        label={`Role: ${filters.roleFilter}`}
+                                        label={`Role: ${getRoleName(filters.roleFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('roleFilter', 'all')}
                                         sx={{
@@ -5415,10 +5514,15 @@ export const UserRoleFiltersModal: React.FC<UserRoleFiltersModalProps> = ({
     };
 
     const handleReset = () => {
-        setFilters({
+        const resetFilters = {
             searchTerm: "",
-        });
+        };
+
+        setFilters(resetFilters);
+        onApplyFilters(resetFilters); // 🔥 APPLY IMMEDIATELY
+        onClose(); // optional – close modal
     };
+
 
     const handleApply = () => {
         onApplyFilters(filters);
@@ -5430,6 +5534,8 @@ export const UserRoleFiltersModal: React.FC<UserRoleFiltersModalProps> = ({
         if (filters.searchTerm) count++;
         return count;
     };
+
+
 
     return (
         <Modal
@@ -5577,11 +5683,16 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
     const [loading, setLoading] = useState(false);
     const [projectData, setProjectData] = useState<projects[]>([]);
 
+
     const handleReset = () => {
-        setFilters({
+        const resetFilters = {
             searchTerm: "",
             projectIdFilter: "all",
-        });
+        };
+
+        setFilters(resetFilters);
+        onApplyFilters(resetFilters); // 🔥 APPLY IMMEDIATELY
+        onClose(); // optional – close modal
     };
 
     const handleApply = () => {
@@ -5592,6 +5703,7 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
     const getActiveFilterCount = () => {
         let count = 0;
         if (filters.searchTerm) count++;
+        if (filters.projectIdFilter !== "all") count++;
         return count;
     };
 
@@ -5611,6 +5723,11 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
     useEffect(() => {
         FetchProjects();
     }, []);
+
+    const getProjectName = (id: string) => {
+        if (id === "all") return "All Projects";
+        return projectData.find(pro => pro.id === id)?.name || id;
+    };
 
     return (
         <Modal
@@ -5707,7 +5824,7 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
                                         <MenuItem value="all">All Projects</MenuItem>
                                     )}
                                     {projectData.map(projectItem => (
-                                        <MenuItem key={projectItem.id} value={projectItem.name}>
+                                        <MenuItem key={projectItem.id} value={projectItem.id}>
                                             {projectItem.name}
                                         </MenuItem>
                                     ))}
@@ -5735,7 +5852,7 @@ export const LocationFiltersModal: React.FC<LocationFiltersModalProps> = ({
                                 )}
                                 {filters.projectIdFilter !== "all" && (
                                     <Chip
-                                        label={`Project: ${filters.projectIdFilter}`}
+                                        label={`Project: ${getProjectName(filters.projectIdFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('projectIdFilter', 'all')}
                                         sx={{
@@ -5798,11 +5915,16 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
         setFilters(prev => ({ ...prev, [key]: value }));
     };
 
+
     const handleReset = () => {
-        setFilters({
+        const resetFilters = {
             searchTerm: "",
             locationidFilter: "all",
-        });
+        };
+
+        setFilters(resetFilters);
+        onApplyFilters(resetFilters); // 🔥 APPLY IMMEDIATELY
+        onClose(); // optional – close modal
     };
 
     const handleApply = () => {
@@ -5839,6 +5961,14 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
     useEffect(() => {
         FetchLocations();
     }, []);
+
+
+    const getLocationName = (id: string) => {
+        if (id === "all") return "All Locations";
+        return locationData.find(loc => loc.id === id)?.name || id;
+    };
+
+
 
     return (
         <Modal
@@ -5963,6 +6093,17 @@ export const SiteFiltersModal: React.FC<SiteFiltersModalProps> = ({
 
                                     />
                                 )}
+                                {filters.locationidFilter !== "all" && (
+                                    <Chip
+                                        label={`Location: ${getLocationName(filters.locationidFilter)}`}
+                                        size="small"
+                                        onDelete={() => handleFilterChange('locationidFilter', 'all')}
+                                        sx={{
+                                            borderRadius: 1,
+                                            height: 30
+                                        }}
+                                    />
+                                )}
                             </Box>
                         </Box>
                     )}
@@ -6010,23 +6151,30 @@ export const HotlistFiltersModal: React.FC<HotlistVehicleFiltersModalProps> = ({
     initialFilters,
 }) => {
     const [filters, setFilters] = useState<HotlistFilterState>(initialFilters);
-    const handleFilterChange = <K extends keyof HotlistFilterState>(
-        key: K,
-        value: HotlistFilterState[K]
+
+
+    const handleFilterChange = (
+        key: keyof HotlistFilterState,
+        value: string | boolean
     ) => {
         setFilters(prev => ({ ...prev, [key]: value }));
     };
 
 
+
     const handleReset = () => {
-        setFilters({
+        const resetFilters: HotlistFilterState = {
             searchFilter: "",
             fromDateFilter: null,
             toDateFilter: null,
             vehicleTypeFilter: "all",
             alertFilter: '',
             statusFilter: 'all',
-        });
+        };
+
+        setFilters(resetFilters);
+        onApplyFilters(resetFilters); // 🔥 APPLY IMMEDIATELY
+        onClose(); // optional – close modal
     };
 
 
@@ -6043,6 +6191,12 @@ export const HotlistFiltersModal: React.FC<HotlistVehicleFiltersModalProps> = ({
         if (filters.statusFilter !== "all") count++;
         if (filters.alertFilter !== '') count++;
         return count;
+    };
+
+
+    const getVehicleLabel = (id: string) => {
+        if (id === "all") return "All Vehicle Types";
+        return VEHICLE_TYPES.find(vehicle => vehicle.value === id)?.label || id;
     };
 
 
@@ -6100,23 +6254,28 @@ export const HotlistFiltersModal: React.FC<HotlistVehicleFiltersModalProps> = ({
                                 placeholder="Search Vehicle Number..."
                                 label="Search Vehicle Number"
                                 value={filters.searchFilter}
-                                onChange={(e) => handleFilterChange('searchFilter', e.target.value)}
+                                onChange={(e) =>
+                                    handleFilterChange(
+                                        'searchFilter',
+                                        e.target.value.toUpperCase()
+                                    )
+                                }
                                 InputProps={{
                                     startAdornment: (
                                         <InputAdornment position="start">
                                             <Search sx={{ color: '#0077ff' }} />
                                         </InputAdornment>
                                     ),
-
-                                    sx: {
-                                        borderRadius: '5px',
-                                        height: 45,
-                                        textTransform: "uppercase",
-                                    }
-
                                 }}
                                 size="small"
 
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: '5px',
+                                        height: 45,
+                                        textTransform: 'uppercase', // 👀 visual consistency
+                                    },
+                                }}
                             />
                         </Grid>
 
@@ -6259,12 +6418,12 @@ export const HotlistFiltersModal: React.FC<HotlistVehicleFiltersModalProps> = ({
 
                                 {filters.vehicleTypeFilter !== "all" && (
                                     <Chip
-                                        label={`Type: ${filters.vehicleTypeFilter}`}
+                                        label={`Vehicle Type: ${getVehicleLabel(filters.vehicleTypeFilter)}`}
                                         size="small"
                                         onDelete={() => handleFilterChange('vehicleTypeFilter', 'all')}
                                         sx={{
                                             borderRadius: 1,
-                                            height: 30
+                                            height: 30,
                                         }}
                                     />
                                 )}
@@ -6275,7 +6434,8 @@ export const HotlistFiltersModal: React.FC<HotlistVehicleFiltersModalProps> = ({
                                         onDelete={() => handleFilterChange('statusFilter', 'all')}
                                         sx={{
                                             borderRadius: 1,
-                                            height: 30
+                                            height: 30,
+                                            textTransform: "capitalize"
                                         }}
                                     />
                                 )}
@@ -6798,7 +6958,7 @@ export const VehicleImagePreviewModal: React.FC<VehicleImagePreviewModalProps> =
                             justifyContent: 'center',
                             position: 'relative'
                         }}>
-                            <Typography variant="h6" fontWeight={600} sx={{ mb: 0.5, color: '#0077ff', fontSize:"18px" }}>
+                            <Typography variant="h6" fontWeight={600} sx={{ mb: 0.5, color: '#0077ff', fontSize: "18px" }}>
                                 Frame Image
                             </Typography>
                             {vehicleData && (
@@ -6962,7 +7122,7 @@ export const VehicleImagePreviewModal: React.FC<VehicleImagePreviewModalProps> =
                         p: 1,
                         minWidth: { md: 400 }
                     }}>
-                        <Typography variant="h6" fontWeight={600} sx={{ mb: 0.5, color: '#0077ff', fontSize:"18px" }}>
+                        <Typography variant="h6" fontWeight={600} sx={{ mb: 0.5, color: '#0077ff', fontSize: "18px" }}>
                             Detection Details
                         </Typography>
 

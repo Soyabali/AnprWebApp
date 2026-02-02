@@ -58,8 +58,7 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
     const getActiveFilterCount = () => {
         let count = 0;
         if (appliedFilters.searchTerm) count++;
-        if (appliedFilters.fromDateFilter) count++;
-        if (appliedFilters.toDateFilter) count++;
+        if (appliedFilters.fromDateFilter || appliedFilters.toDateFilter) count++;
         if (appliedFilters.fileTypeFilter !== "all") count++;
         if (appliedFilters.statusFilter !== "all") count++;
         return count;
@@ -187,7 +186,7 @@ const DownloadHistorySection: React.FC<DownloadHistorySectionProps> = ({
                                 whiteSpace: { xs: "nowrap", sm: "nowrap" },
                             },
                         }}>
-                        {downloadloading ? (
+                            {downloadloading ? (
                                 Array.from({ length: 5 }).map((_, i) => (
                                     <ReportHistorySkeleton key={i} />
                                 ))

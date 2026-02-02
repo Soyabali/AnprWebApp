@@ -60,8 +60,8 @@ const UserManagement = () => {
                 {
                     page: page + 1,
                     page_size: rowsPerPage,
-                    username: appliedFilters.searchTerm,
-                    role: appliedFilters.roleFilter,
+                    search: appliedFilters.searchTerm,
+                    role_id: appliedFilters.roleFilter,
                 }
             ), {
             setLoading,

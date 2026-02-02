@@ -30,35 +30,80 @@ import { getApi } from "../../Repository/Api";
 import endPoints from "../../Repository/apiConfig";
 import CameraTableSkeleton from "../../components/Skeleton/CameraTableSkeleton";
 
+// Storage keys for persisting state
+const STORAGE_KEYS = {
+    PAGE: 'queryRecords_page',
+    ROWS_PER_PAGE: 'queryRecords_rowsPerPage',
+    FILTERS: 'queryRecords_filters',
+};
+
+// Helper functions for state persistence
+const saveToStorage = (key: string, value: any) => {
+    try {
+        sessionStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+        console.error('Failed to save to sessionStorage:', error);
+    }
+};
+
+const loadFromStorage = <T,>(key: string, defaultValue: T): T => {
+    try {
+        const stored = sessionStorage.getItem(key);
+        return stored ? JSON.parse(stored) : defaultValue;
+    } catch (error) {
+        console.error('Failed to load from sessionStorage:', error);
+        return defaultValue;
+    }
+};
 
 const QueryRecordsPage = () => {
     const navigate = useNavigate()
-    const [page, setPage] = useState<number>(0);
-    const [rowsPerPage, setRowsPerPage] = useState<number>(10);
+    // Load persisted state from sessionStorage
+    const [page, setPage] = useState<number>(() => loadFromStorage(STORAGE_KEYS.PAGE, 0));
+    const [rowsPerPage, setRowsPerPage] = useState<number>(() => loadFromStorage(STORAGE_KEYS.ROWS_PER_PAGE, 10));
     const [total, setTotal] = useState<number>(0);
     const [loading, setLoading] = useState(false);
     const [monitoringData, setMonitoringData] = useState<QueryRecord[]>([]);
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
-    const [appliedFilters, setAppliedFilters] = useState<QueryRecordFilterState>(INITIAL_FILTER_STATE);
+    const [appliedFilters, setAppliedFilters] = useState<QueryRecordFilterState>(() =>
+        loadFromStorage(STORAGE_KEYS.FILTERS, INITIAL_FILTER_STATE)
+    );
 
 
 
 
-    const fetchMonitoring = async () => {
+    const fetchMonitoring = useCallback(async () => {
         await getApi<QueryRecordsResponse>(
-            endPoints.getQueryRecordsData(
-                {
-                    page: page + 1,
-                    page_size: rowsPerPage,
-                    registration_number: appliedFilters.searchFilter,
-                    vehicle_type: appliedFilters.vehicleTypeFilter,
-                    from_date: appliedFilters.fromDateFilter ?? undefined,
-                    to_date: appliedFilters.toDateFilter ?? undefined,
-                    location_id: appliedFilters.locationFilter,
-                    site_name: appliedFilters.siteFilter,
-                    camera_id: appliedFilters.cameraFilter,
-                }
-            ),
+            endPoints.getQueryRecordsData({
+                page: page + 1,
+                page_size: rowsPerPage,
+
+                registration_number:
+                    appliedFilters.searchFilter || undefined,
+
+                vehicle_type:
+                    appliedFilters.vehicleTypeFilter !== "all"
+                        ? appliedFilters.vehicleTypeFilter
+                        : undefined,
+
+                from_date: appliedFilters.fromDateFilter ?? undefined,
+                to_date: appliedFilters.toDateFilter ?? undefined,
+
+                location_id:
+                    appliedFilters.locationFilter !== "all"
+                        ? appliedFilters.locationFilter
+                        : undefined,
+
+                site_id:
+                    appliedFilters.siteFilter !== "all"
+                        ? appliedFilters.siteFilter
+                        : undefined,
+
+                camera_id:
+                    appliedFilters.cameraFilter !== "all"
+                        ? appliedFilters.cameraFilter
+                        : undefined,
+            }),
             {
                 setLoading,
                 useAuth: true,
@@ -71,15 +116,18 @@ const QueryRecordsPage = () => {
                 ],
             }
         );
-    };
+    }, [page, rowsPerPage, appliedFilters]);
 
     useEffect(() => {
         fetchMonitoring();
+    }, [fetchMonitoring]);
+
+    // Persist state changes to sessionStorage
+    useEffect(() => {
+        saveToStorage(STORAGE_KEYS.PAGE, page);
+        saveToStorage(STORAGE_KEYS.ROWS_PER_PAGE, rowsPerPage);
+        saveToStorage(STORAGE_KEYS.FILTERS, appliedFilters);
     }, [page, rowsPerPage, appliedFilters]);
-
-
-
-
 
     const queryRecords = monitoringData;
 
@@ -109,11 +157,6 @@ const QueryRecordsPage = () => {
     const handleViewDetails = useCallback((record: QueryRecord) => {
         navigate(`/vehicle-details/${record.registration_number}`)
     }, []);
-
-
-    useEffect(() => {
-        setPage(0);
-    }, [appliedFilters]);
 
     const start = page * rowsPerPage + 1;
     const end = Math.min(start + monitoringData?.length - 1, total);
@@ -191,6 +234,7 @@ const QueryRecordsPage = () => {
                                             "Captured",
                                             "Site",
                                             "Location",
+                                            "Camera Id",
                                             "Vehicle Type",
                                         ].map((label) => (
                                             <TableCell

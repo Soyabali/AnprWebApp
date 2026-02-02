@@ -115,5 +115,5 @@ export interface SiteFiltersModalProps {
 
 export interface projects {
   name: number;
-  id: number;
+  id: string;
 }

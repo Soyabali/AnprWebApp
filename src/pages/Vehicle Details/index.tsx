@@ -103,12 +103,12 @@ const Vehicledetails = () => {
                 {
                     page: page + 1,
                     page_size: rowsPerPage,
-                    search: appliedFilters.searchTerm,
+                    // search: appliedFilters.searchTerm,
                     duration: appliedFilters.durationFilter,
                     from_date: appliedFilters.fromDateFilter ?? undefined,
                     to_date: appliedFilters.toDateFilter ?? undefined,
-                    location_name: appliedFilters.locationFilter,
-                    site_name: appliedFilters.siteFilter,
+                    location_id: appliedFilters.locationFilter,
+                    site_id: appliedFilters.siteFilter,
                     camera_id: appliedFilters.cameraFilter,
                 },
                 id
