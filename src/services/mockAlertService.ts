@@ -86,11 +86,11 @@ export class MockAlertService {
       cameraId: mockCameraIds[Math.floor(Math.random() * mockCameraIds.length)],
       timestamp,
       severity,
-      description: this.generateDescription(alertType, severity),
+      description: this.generateDescription(alertType),
     };
   }
 
-  private generateDescription(alertType: string, severity: string): string {
+  private generateDescription(alertType: string): string {
     const descriptions: Record<string, string[]> = {
       STOLEN: [
         'Vehicle reported stolen 2 days ago',
