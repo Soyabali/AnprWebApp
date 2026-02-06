@@ -9,8 +9,8 @@ import ProtectedRoute from "./components/common/ProtectedRoute";
 import { registerToast } from "./components/common/toastService";
 import Toast from "./components/common/Toast";
 import { AlertProvider } from "./components/context/AlertContext";
-import AlertManager from "./components/alerts/AlertManager";
-import AlertTesterButton from "./components/alerts/AlertTesterButton";
+// import AlertManager from "./components/alerts/AlertManager";
+// import AlertTesterButton from "./components/alerts/AlertTesterButton";
 
 const Loader: React.FC = () => {
   return (
