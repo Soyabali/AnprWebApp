@@ -10,7 +10,7 @@ const endPoints = {
     loginAdmin: "auth/login/",
     getProfile: "auth/users/me",
 
-    getallProjectData: "cameras/project/get/",
+    // getallProjectData: "cameras/project/get/",
     getMapConfig: "maps/config",
     dashboardsummary: "dashboard/summary",
     systemummary: "server/overview",
@@ -47,6 +47,22 @@ const endPoints = {
         ).toString();
 
         return `auth/roles/?${query}`;
+    },
+
+    getallProjectData: (
+        params: {
+            page?: number;
+            page_size?: number;
+            search?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `cameras/project/get/?${query}`;
     },
 
     getallLocationsData: (
@@ -252,6 +268,7 @@ const endPoints = {
 
     createUser: "auth/create_users",
     createUserRole: "auth/roles",
+    createProject: "cameras/project/create",
     createLocation: "cameras/location/create",
     createSite: "cameras/site/create",
     createcamera: "cameras/create",
@@ -262,6 +279,7 @@ const endPoints = {
 
     editUser: (id: ID): string => `auth/users/${id}`,
     editUserRole: (id: ID): string => `auth/roles/${id}`,
+    editProject: (id: ID): string => `cameras/project/update/${id}`,
     editLocation: (id: ID): string => `cameras/location/update/${id}`,
     editSite: (id: ID): string => `cameras/site/update/${id}`,
     editCamera: (id: ID): string => `cameras/update/${id}`,
@@ -273,6 +291,7 @@ const endPoints = {
 
     deleteUser: (id: ID): string => `auth/delete_users/${id}`,
     deleteUserRole: (id: ID): string => `auth/roles/${id}`,
+    deleteProject: (id: ID): string => `cameras/project/delete/${id}`,
     deleteLocation: (id: ID): string => `cameras/location/delete/${id}`,
     deleteSite: (id: ID): string => `cameras/site/delete/${id}`,
     deleteCamera: (id: ID): string => `cameras/delete/${id}`,
@@ -341,6 +360,20 @@ const endPoints = {
         ).toString();
 
         return `export/hotlist_report?${query}`;
+    },
+
+    exportProject: (
+        params: {
+            report_type?: string;
+        }
+    ): string => {
+        const query = new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, v]) => v !== undefined && v !== "" && v !== "all")
+                .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+        ).toString();
+
+        return `cameras/export/project_report?${query}`;
     },
 
 };

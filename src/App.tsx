@@ -8,6 +8,9 @@ import { ScrollToTop } from "./utils/utils";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import { registerToast } from "./components/common/toastService";
 import Toast from "./components/common/Toast";
+import { AlertProvider } from "./components/context/AlertContext";
+import AlertManager from "./components/alerts/AlertManager";
+import AlertTesterButton from "./components/alerts/AlertTesterButton";
 
 const Loader: React.FC = () => {
   return (
@@ -28,14 +31,12 @@ const Loader: React.FC = () => {
   );
 };
 
-
 const App: React.FC = () => {
-  const publicRoutes: string[] = ["/"];
+  const publicRoutes: string[] = ["/", "/login"]; // Add your public routes
   const [toastOpen, setToastOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] =
     useState<"success" | "error" | "warning" | "info">("info");
-
 
   registerToast((message, severity = "info") => {
     setToastMessage(message);
@@ -52,29 +53,34 @@ const App: React.FC = () => {
         severity={toastType}
         onClose={() => setToastOpen(false)}
       />
-      <Suspense fallback={<Loader />}>
-        <Routes>
-          {allRoutes.map((routeConfig, index) => {
-            const isPublic = publicRoutes.includes(routeConfig.route);
 
-            return (
-              <Route
-                key={`route-${index}`}
-                path={routeConfig.route}
-                element={
-                  isPublic ? (
-                    <routeConfig.component />
-                  ) : (
+      <AlertProvider>
+        {/* <AlertManager /> */}
+        {/* <AlertTesterButton /> */}
+        <Suspense fallback={<Loader />}>
+          <Routes>
+            {allRoutes.map((routeConfig, index) => {
+              const isPublic = publicRoutes.includes(routeConfig.route);
+
+              return (
+                <Route
+                  key={`route-${index}`}
+                  path={routeConfig.route}
+                  element={
+                    isPublic ? (
+                      <routeConfig.component />
+                    ) : (
                       <ProtectedRoute>
                         <routeConfig.component />
                       </ProtectedRoute>
-                  )
-                }
-              />
-            );
-          })}
-        </Routes>
-      </Suspense>
+                    )
+                  }
+                />
+              );
+            })}
+          </Routes>
+        </Suspense>
+      </AlertProvider>
     </BrowserRouter>
   );
 };

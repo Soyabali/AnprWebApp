@@ -14,7 +14,7 @@ export const INITIAL_CAMERA_FILTERS: CameraFilterState = {
 
 
 export const CAMERA_STATUS_OPTIONS = [
-    { value: "all", label: "All Status" },
+    // { value: "all", label: "All Status" },
     { value: "online", label: "Online" },
     { value: "offline", label: "Offline" },
     { value: "warning", label: "Warning" },

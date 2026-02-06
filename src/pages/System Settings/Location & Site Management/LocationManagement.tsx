@@ -13,10 +13,8 @@ import {
     TableBody,
     TableRow,
     TableCell,
-    TablePagination,
     IconButton,
     Paper,
-    Grid,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Add } from "@mui/icons-material";
@@ -32,6 +30,7 @@ import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleto
 import { BaseUrl, getAuthHeaders } from "../../../components/BaseURl/BaseUrl";
 import axios from "axios";
 import { showToast } from "../../../components/common/toastService";
+import CustomPagination from "../../../components/Pagination/CustomPagination";
 
 
 const LocationManagement = () => {
@@ -80,18 +79,6 @@ const LocationManagement = () => {
     }, [page, rowsPerPage, appliedFilters]);
 
 
-    const handleChangePage = useCallback(
-        (_: unknown, newPage: number) => {
-            setPage(newPage);
-        },
-        []
-    );
-
-    const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0);
-    }, []);
-
 
     const handleOpenFilters = useCallback(() => {
         setFiltersModalOpen(true);
@@ -100,7 +87,8 @@ const LocationManagement = () => {
     const handleApplyFilters = useCallback((newFilters: LocationFilterState) => {
         setAppliedFilters(newFilters);
         setPage(0);
-    }, []);
+        setFiltersModalOpen(false);
+    }, [setAppliedFilters, setPage]);
 
 
     const handleAddLocation = useCallback(() => {
@@ -234,11 +222,6 @@ const LocationManagement = () => {
         []
     );
 
-
-
-
-    const start = page * rowsPerPage + 1;
-    const end = Math.min(start + locationData.length - 1, total);
 
 
     return (
@@ -411,31 +394,18 @@ const LocationManagement = () => {
                         </TableContainer>
 
                     }
+
                     {/* Pagination */}
-                    <Grid container spacing={2} alignItems="center" sx={{ p: 1 }}>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            {/* Summary */}
-                            <Typography variant="caption" color="text.secondary">
-                                Showing {locationData.length === 0 ? 0 : start}–{end} of {total} locations
-                            </Typography>
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <TablePagination
-                                rowsPerPageOptions={[10, 15, 20]}
-                                component="div"
-                                count={total}
-                                rowsPerPage={rowsPerPage}
-                                page={page}
-                                onPageChange={handleChangePage}
-                                onRowsPerPageChange={handleChangeRowsPerPage}
-                                sx={{
-                                    '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-                                        fontSize: '0.8rem'
-                                    }
-                                }}
-                            />
-                        </Grid>
-                    </Grid>
+                    <CustomPagination
+                        page={page}
+                        rowsPerPage={rowsPerPage}
+                        total={total}
+                        onPageChange={(newPage) => setPage(newPage)}
+                        onRowsPerPageChange={(newRows) => {
+                            setRowsPerPage(newRows);
+                            setPage(0);
+                        }}
+                    />
                 </Card>
             </Box>
 

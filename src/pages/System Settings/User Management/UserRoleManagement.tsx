@@ -13,10 +13,8 @@ import {
     TableBody,
     TableRow,
     TableCell,
-    TablePagination,
     IconButton,
     Paper,
-    Grid,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Add } from "@mui/icons-material";
@@ -32,6 +30,7 @@ import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleto
 import { showToast } from "../../../components/common/toastService";
 import { BaseUrl, getAuthHeaders } from "../../../components/BaseURl/BaseUrl";
 import axios from "axios";
+import CustomPagination from "../../../components/Pagination/CustomPagination";
 
 
 const UserRoleManagement = () => {
@@ -79,17 +78,6 @@ const UserRoleManagement = () => {
     }, [page, rowsPerPage, appliedFilters]);
 
 
-    const handleChangePage = useCallback(
-        (_: unknown, newPage: number) => {
-            setPage(newPage);
-        },
-        []
-    );
-
-    const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0);
-    }, []);
 
     const handleOpenFilters = useCallback(() => {
         setFiltersModalOpen(true);
@@ -101,7 +89,7 @@ const UserRoleManagement = () => {
         setAppliedFilters(newFilters);
         setPage(0);
         setFiltersModalOpen(false);
-    }, []);
+    }, [setAppliedFilters, setPage]);
 
 
     const handleAddUserRole = useCallback(() => {
@@ -161,7 +149,7 @@ const UserRoleManagement = () => {
             } catch (error) {
                 showToast("Failed to export role", "error");
             } finally {
-                setExportingLoading(false); 
+                setExportingLoading(false);
             }
         },
         []
@@ -399,30 +387,16 @@ const UserRoleManagement = () => {
                     }
 
                     {/* Pagination */}
-                    <Grid container spacing={2} alignItems="center" sx={{ p: 1 }}>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            {/* Summary */}
-                            <Typography variant="caption" color="text.secondary">
-                                Showing {Math.min(rowsPerPage, userroleData.length - page * rowsPerPage)} of {userroleData.length} users roles
-                            </Typography>
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <TablePagination
-                                rowsPerPageOptions={[10, 15, 20]}
-                                component="div"
-                                count={total}
-                                rowsPerPage={rowsPerPage}
-                                page={page}
-                                onPageChange={handleChangePage}
-                                onRowsPerPageChange={handleChangeRowsPerPage}
-                                sx={{
-                                    '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-                                        fontSize: '0.8rem'
-                                    }
-                                }}
-                            />
-                        </Grid>
-                    </Grid>
+                    <CustomPagination
+                        page={page}
+                        rowsPerPage={rowsPerPage}
+                        total={total}
+                        onPageChange={(newPage) => setPage(newPage)}
+                        onRowsPerPageChange={(newRows) => {
+                            setRowsPerPage(newRows);
+                            setPage(0);
+                        }}
+                    />
                 </Card>
             </Box>
 

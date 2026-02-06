@@ -39,6 +39,7 @@ export interface DetectionSummary {
 
 export interface DetectionRecords {
     records: VehicledetailsRecords[];
+    meta: PaginationMeta
 }
 export interface DetectionData {
     detection_summary: DetectionSummary;
@@ -80,7 +81,7 @@ export interface VehicleDetailsRowProps {
     page: number;
     rowsPerPage: number;
     selected: boolean;
-  onSelect: () => void;
+    onSelect: () => void;
 }
 
 
@@ -104,16 +105,16 @@ export interface VehicleRegistrationNumber {
 }
 
 export interface UpdateRegistrationPayload {
-  new_plate_text: string;
+    new_plate_text: string;
 }
 
 
 export interface RegistrationNumberUpdateModalProps {
     open: boolean;
     onClose: () => void;
-    onSave: (payload: Partial<UpdateRegistrationPayload>) => void; 
+    onSave: (payload: Partial<UpdateRegistrationPayload>) => void;
     vehicle?: VehicleRegistrationNumber | null;
-    editloading:boolean
+    editloading: boolean
 }
 
 

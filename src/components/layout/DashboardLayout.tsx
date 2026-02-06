@@ -116,7 +116,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           }
         }}
       >
-        <Navbar onSidebarToggle={handleDrawerToggle} />
+        <Navbar onSidebarToggle={handleDrawerToggle} />    
 
         <Box
           component="main"

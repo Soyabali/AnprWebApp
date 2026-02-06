@@ -22,7 +22,8 @@ import {
     MonitorHeart,
     Warning,
     Map,
-    Explore
+    Explore,
+    AssignmentTurnedIn
 } from "@mui/icons-material";
 import { getApi } from "../../Repository/Api";
 import endPoints from "../../Repository/apiConfig";
@@ -35,6 +36,33 @@ const mapCountSummaryToStats = (
     summary: SystemStatsResponse
 ): SettingItem[] => {
     return [
+        {
+            id: "project-management",
+            title: "Project Management",
+            description: "Add, edit, and manage project",
+            icon: <AssignmentTurnedIn sx={{ fontSize: 28 }} />,
+            path: "/system-settings/project-management",
+            color: "#ff9800",
+            gradient: "linear-gradient(135deg, #ff9800 0%, #ffb74d 100%)",
+            badge: `1 Projects`,
+            stats: [
+                { label: "Active", value: `1` },
+                { label: "Completed", value: `0` }
+            ],
+        },
+        {
+            id: "location-site-management",
+            title: "Location & Site Management",
+            description: "Manage camera locations, and sites",
+            icon: <Map sx={{ fontSize: 28 }} />,
+            path: "/system-settings/location-management",
+            color: "#4caf50",
+            gradient: "linear-gradient(135deg, #4caf50 0%, #8bc34a 100%)",
+            stats: [
+                { label: "Locations", value: `${summary.data.location_site_management.locations}` },
+                { label: "Sites", value: `${summary.data.location_site_management.sites}` }
+            ]
+        },
         {
             id: "user-management",
             title: "User Management",
@@ -49,19 +77,6 @@ const mapCountSummaryToStats = (
                 { label: "Roles", value: `${summary.data.user_management.total_users}` }
             ],
 
-        },
-        {
-            id: "location-site-management",
-            title: "Location & Site Management",
-            description: "Manage camera locations, and sites",
-            icon: <Map sx={{ fontSize: 28 }} />,
-            path: "/system-settings/location-management",
-            color: "#4caf50",
-            gradient: "linear-gradient(135deg, #4caf50 0%, #8bc34a 100%)",
-            stats: [
-                { label: "Locations", value: `${summary.data.location_site_management.locations}` },
-                { label: "Sites", value: `${summary.data.location_site_management.sites}` }
-            ]
         },
         {
             id: "camera-management",
@@ -193,7 +208,7 @@ const SystemSettingsPage = () => {
                 </Box>
                 <Grid container spacing={2}>
                     {loading
-                        ? Array.from({ length: 6 }).map((_, i) => (
+                        ? Array.from({ length: 7 }).map((_, i) => (
                             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={i}>
                                 <SettingsCardSkeleton />
                             </Grid>

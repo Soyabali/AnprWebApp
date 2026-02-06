@@ -13,10 +13,8 @@ import {
     TableBody,
     TableRow,
     TableCell,
-    TablePagination,
     IconButton,
     Paper,
-    Grid,
 } from "@mui/material";
 import { Add } from "@mui/icons-material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -37,6 +35,7 @@ import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleto
 import axios from "axios";
 import { BaseUrl, getAuthHeaders } from "../../../components/BaseURl/BaseUrl";
 import { showToast } from "../../../components/common/toastService";
+import CustomPagination from "../../../components/Pagination/CustomPagination";
 
 
 
@@ -156,18 +155,6 @@ const CameraManagement = () => {
     );
 
 
-    const handleChangePage = useCallback(
-        (_: unknown, newPage: number) => {
-            setPage(newPage);
-        },
-        []
-    );
-
-    const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0);
-    }, []);
-
     const handleOpenFilters = useCallback(() => {
         setFiltersModalOpen(true);
     }, []);
@@ -178,7 +165,7 @@ const CameraManagement = () => {
         setAppliedFilters(newFilters);
         setPage(0);
         setFiltersModalOpen(false);
-    }, []);
+    }, [setAppliedFilters, setPage]);
 
     const handleViewVideo = useCallback((camera: Camera) => {
         setSelectedCamera(camera);
@@ -327,9 +314,6 @@ const CameraManagement = () => {
 
 
 
-
-    const start = page * rowsPerPage + 1;
-    const end = Math.min(start + cameraData?.length - 1, total);
 
 
     return (
@@ -513,30 +497,16 @@ const CameraManagement = () => {
                     }
 
                     {/* Pagination */}
-                    <Grid container spacing={2} alignItems="center">
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            {/* Summary */}
-                            <Typography variant="caption" color="text.secondary">
-                                Showing {cameraData?.length === 0 ? 0 : start}–{end} of {total} cameras
-                            </Typography>
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <TablePagination
-                                rowsPerPageOptions={[10, 15, 20]}
-                                component="div"
-                                count={total}
-                                rowsPerPage={rowsPerPage}
-                                page={page}
-                                onPageChange={handleChangePage}
-                                onRowsPerPageChange={handleChangeRowsPerPage}
-                                sx={{
-                                    '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-                                        fontSize: '0.8rem'
-                                    }
-                                }}
-                            />
-                        </Grid>
-                    </Grid>
+                    <CustomPagination
+                        page={page}
+                        rowsPerPage={rowsPerPage}
+                        total={total}
+                        onPageChange={(newPage) => setPage(newPage)}
+                        onRowsPerPageChange={(newRows) => {
+                            setRowsPerPage(newRows);
+                            setPage(0);
+                        }}
+                    />
                 </Card>
 
                 {/* Modals */}

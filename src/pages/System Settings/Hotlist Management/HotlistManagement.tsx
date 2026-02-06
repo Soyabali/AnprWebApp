@@ -13,10 +13,8 @@ import {
     TableBody,
     TableRow,
     TableCell,
-    TablePagination,
     IconButton,
     Paper,
-    Grid,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Add } from "@mui/icons-material";
@@ -32,6 +30,7 @@ import CameraTableSkeleton from "../../../components/Skeleton/CameraTableSkeleto
 import { showToast } from "../../../components/common/toastService";
 import { BaseUrl, getAuthHeaders } from "../../../components/BaseURl/BaseUrl";
 import axios from "axios";
+import CustomPagination from "../../../components/Pagination/CustomPagination";
 
 
 const HotlistManagement = () => {
@@ -89,12 +88,6 @@ const HotlistManagement = () => {
 
 
 
-    const handleChangePage = useCallback(
-        (_: unknown, newPage: number) => {
-            setPage(newPage);
-        },
-        []
-    );
 
 
     const handleOpenFilters = useCallback(() => {
@@ -107,13 +100,9 @@ const HotlistManagement = () => {
         setAppliedFilters(newFilters);
         setPage(0);
         setFiltersModalOpen(false);
-    }, []);
+    }, [setAppliedFilters, setPage]);
 
 
-    const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0);
-    }, []);
 
     const handleViewDetails = useCallback((vehicle: HotlistVehicleRecord) => {
         setSelectedVehicle(vehicle);
@@ -287,8 +276,6 @@ const HotlistManagement = () => {
     );
 
 
-    const start = page * rowsPerPage + 1;
-    const end = Math.min(start + hotlistData?.length - 1, total);
 
 
     return (
@@ -461,30 +448,16 @@ const HotlistManagement = () => {
                     }
 
                     {/* Pagination */}
-                    <Grid container spacing={2} alignItems="center" sx={{ p: 1 }}>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            {/* Summary */}
-                            <Typography variant="caption" color="text.secondary">
-                                Showing {hotlistData?.length === 0 ? 0 : start}–{end} of {total} vehicles
-                            </Typography>
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <TablePagination
-                                rowsPerPageOptions={[10, 15, 20]}
-                                component="div"
-                                count={total}
-                                rowsPerPage={rowsPerPage}
-                                page={page}
-                                onPageChange={handleChangePage}
-                                onRowsPerPageChange={handleChangeRowsPerPage}
-                                sx={{
-                                    '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-                                        fontSize: '0.8rem'
-                                    }
-                                }}
-                            />
-                        </Grid>
-                    </Grid>
+                    <CustomPagination
+                        page={page}
+                        rowsPerPage={rowsPerPage}
+                        total={total}
+                        onPageChange={(newPage) => setPage(newPage)}
+                        onRowsPerPageChange={(newRows) => {
+                            setRowsPerPage(newRows);
+                            setPage(0);
+                        }}
+                    />
                 </Card>
             </Box>
 

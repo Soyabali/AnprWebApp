@@ -114,7 +114,7 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                 </Box>
             </TableCell>
 
-            <TableCell>
+            {/* <TableCell>
                 <Box
                     sx={{
                         width: '100%',
@@ -137,7 +137,7 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                         }}
                     />
                 </Box>
-            </TableCell>
+            </TableCell> */}
 
             <TableCell>
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25 }}>
@@ -156,7 +156,14 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                     </Box>
                 </Box>
             </TableCell>
-
+            <TableCell>
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
+                    <Typography variant="body2" fontWeight={500}>
+                        {record.camera.location.location_name}
+                    </Typography>
+                </Box>
+            </TableCell>
             <TableCell>
                 <Typography
                     sx={{
@@ -170,14 +177,7 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
             </TableCell>
 
 
-            <TableCell>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
-                    <Typography variant="body2" fontWeight={500}>
-                        {record.camera.location.location_name}
-                    </Typography>
-                </Box>
-            </TableCell>
+
 
             <TableCell>
                 <Typography

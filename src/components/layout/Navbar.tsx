@@ -24,6 +24,7 @@ import SecurityIcon from "@mui/icons-material/Security";
 import synergyLogo from "../../assets/Images/Synergy-logo.png";
 import { handleLogout } from "../../utils/logoutHandler";
 import { useAuth } from "../context/AuthContext";
+import AlertPanel from "../alerts/AlertPanel";
 
 interface NavbarProps {
   onSidebarToggle?: () => void;
@@ -87,6 +88,7 @@ const Navbar = ({ onSidebarToggle }: NavbarProps) => {
 
         {/* RIGHT: User Actions */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+              <AlertPanel />
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <Tooltip title="Profile">
               <IconButton

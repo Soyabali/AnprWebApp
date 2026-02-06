@@ -1,6 +1,7 @@
 /** @format */
 import React, { lazy } from "react";
 import type { LazyExoticComponent, } from "react";
+import ProjectManagement from "../pages/System Settings/Project Management/ProjectManagement";
 
 
 const LoginPage = lazy(() => import("../pages/Login"));
@@ -70,6 +71,10 @@ const allRoutes: AppRoute[] = [
   {
     route: "/system-settings/location-management",
     component: LocationManagement,
+  },
+  {
+    route: "/system-settings/project-management",
+    component: ProjectManagement,
   },
   {
     route: "/system-settings/location-management/site",

@@ -11,15 +11,14 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  TablePagination,
   Paper,
   Avatar,
   Stack,
   Tooltip,
   Button,
-  Chip
+  Chip,
 } from "@mui/material";
-import { CalendarToday, AccessTime, LocationOn, FilterList } from "@mui/icons-material";
+import { CalendarToday, AccessTime, LocationOn, FilterList} from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -30,6 +29,7 @@ import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
 import { LiveMontoringFiltersModal } from "../../../components/Modals";
 import { LiveMonitorFilterState, LiveMonitoringTableProps } from "../Types/livemontoringtype";
 import { formatDate, formatTime } from "../../../utils/utils";
+import CustomPagination from "../../../components/Pagination/CustomPagination";
 
 // Memoized table row component
 const TableRowItem = memo(({ detection, index, page, rowsPerPage, navigate }: any) => {
@@ -168,6 +168,7 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage, navigate }: an
 
 TableRowItem.displayName = 'TableRowItem';
 
+
 const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
   data,
   page,
@@ -180,21 +181,6 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
 }) => {
   const navigate = useNavigate();
   const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
-
-  const handleChangePage = useCallback(
-    (_: unknown, newPage: number) => {
-      onPageChange(newPage);
-    },
-    [onPageChange]
-  );
-
-  const handleChangeRowsPerPage = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      onRowsPerPageChange(parseInt(event.target.value, 10));
-      onPageChange(0);
-    },
-    [onRowsPerPageChange, onPageChange]
-  );
 
   const handleOpenFilters = useCallback(() => {
     setFiltersModalOpen(true);
@@ -364,20 +350,17 @@ const LiveMonitoringTable: React.FC<LiveMonitoringTableProps> = ({
         </Table>
       </TableContainer>
 
-      <TablePagination
-        rowsPerPageOptions={[10, 15, 20]}
-        component="div"
-        count={total}
-        rowsPerPage={rowsPerPage}
+      <CustomPagination
         page={page}
-        onPageChange={handleChangePage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
-        sx={{
-          '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-            fontSize: '0.8rem'
-          }
+        rowsPerPage={rowsPerPage}
+        total={total}
+        onPageChange={(newPage) => onPageChange(newPage)}
+        onRowsPerPageChange={(newRows) => {
+          onRowsPerPageChange(newRows);
+          onPageChange(0);
         }}
       />
+
 
       <LiveMontoringFiltersModal
         open={filtersModalOpen}

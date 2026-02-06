@@ -12,7 +12,6 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    TablePagination,
     Grid,
     IconButton,
     Chip,
@@ -39,6 +38,7 @@ import { getApi, putApi } from '../../Repository/Api';
 import endPoints from '../../Repository/apiConfig';
 import { StatCardItem } from '../Dashboard/type/dashboard';
 import CameraTableSkeleton from '../../components/Skeleton/CameraTableSkeleton';
+import CustomPagination from '../../components/Pagination/CustomPagination';
 
 const mapCountSummaryToStats = (
     summary: DetectionSummary
@@ -122,7 +122,7 @@ const Vehicledetails = () => {
                         setCurrentDetection(res.data.detection_records.records[0] ?? null);
                         setMonitoringData(res.data.detection_records.records);
                         setStats(mapCountSummaryToStats(res.data.detection_summary));
-                        setTotal(res.data?.detection_summary?.total_records ?? 0);
+                        setTotal(res.data?.detection_records?.meta.total ?? 0);
                     },
 
                 ],
@@ -136,18 +136,6 @@ const Vehicledetails = () => {
 
 
 
-    // Event Handlers
-    const handleChangePage = useCallback(
-        (_: unknown, newPage: number) => {
-            setPage(newPage);
-        },
-        []
-    );
-
-    const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0);
-    }, []);
 
     const handleOpenFilters = useCallback(() => {
         setFiltersModalOpen(true);
@@ -155,8 +143,9 @@ const Vehicledetails = () => {
 
     const handleApplyFilters = useCallback((newFilters: VehicleFilterState) => {
         setAppliedFilters(newFilters);
-        setPage(0); // Reset to first page when filters change
-    }, []);
+        setPage(0);
+        setFiltersModalOpen(false);
+    }, [setAppliedFilters, setPage]);
 
     useEffect(() => {
         setPage(0);
@@ -168,7 +157,7 @@ const Vehicledetails = () => {
             if (!currentDetection) return;
 
             const updatedRecord = await putApi<VehicledetailsRecords>(
-                endPoints.Updateregistrationnumber(currentDetection.registration_number),
+                endPoints.Updateregistrationnumber(currentDetection.id),
                 payload,
                 {
                     setLoading: setEditLoading,
@@ -196,9 +185,6 @@ const Vehicledetails = () => {
     );
 
 
-
-    const start = page * rowsPerPage + 1;
-    const end = Math.min(start + monitoringData?.length - 1, total);
 
 
 
@@ -376,29 +362,17 @@ const Vehicledetails = () => {
                                 </TableContainer>
                             }
                             {/* Pagination */}
-                            <Grid container spacing={2} alignItems="center">
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <Typography variant="caption" color="text.secondary">
-                                        Showing {monitoringData?.length === 0 ? 0 : start}–{end} of {total} records
-                                    </Typography>
-                                </Grid>
-                                <Grid size={{ xs: 12, md: 8 }}>
-                                    <TablePagination
-                                        rowsPerPageOptions={[10, 25, 50]}
-                                        component="div"
-                                        count={total}
-                                        rowsPerPage={rowsPerPage}
-                                        page={page}
-                                        onPageChange={handleChangePage}
-                                        onRowsPerPageChange={handleChangeRowsPerPage}
-                                        sx={{
-                                            '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-                                                fontSize: '0.8rem'
-                                            }
-                                        }}
-                                    />
-                                </Grid>
-                            </Grid>
+                            <CustomPagination
+                                page={page}
+                                rowsPerPage={rowsPerPage}
+                                total={total}
+                                onPageChange={(newPage) => setPage(newPage)}
+                                onRowsPerPageChange={(newRows) => {
+                                    setRowsPerPage(newRows);
+                                    setPage(0);
+                                }}
+                            />
+
                         </Card>
                     </Grid>
                 </Grid>

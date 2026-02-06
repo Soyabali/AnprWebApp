@@ -11,7 +11,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  TablePagination,
   Paper,
   Stack,
   Tooltip,
@@ -28,6 +27,7 @@ import {
 import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
 import { VehicleclassifiedFiltersModal, VehicleImagePreviewModal } from "../../../components/Modals";
 import { formatDate, formatTime } from "../../../utils/utils";
+import CustomPagination from "../../../components/Pagination/CustomPagination";
 
 // Memoized table row component
 const TableRowItem = memo(({ detection, index, page, rowsPerPage }: any) => {
@@ -182,27 +182,10 @@ const VehicleClassficationTable: React.FC<VehicleClassficationTableProps> = ({
 
 
 
-
-  const handleChangePage = useCallback(
-    (_: unknown, newPage: number) => {
-      onPageChange(newPage);
-    },
-    [onPageChange]
-  );
-
-
-  const handleChangeRowsPerPage = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      onRowsPerPageChange(parseInt(event.target.value, 10));
-      onPageChange(0);
-    },
-    [onRowsPerPageChange, onPageChange]
-  );
-
-
   const handleOpenFilters = useCallback(() => {
     setFiltersModalOpen(true);
   }, []);
+
 
   const handleApplyFilters = useCallback((newFilters: VehicleClassifiedFilterState) => {
     onApplyFilters(newFilters);
@@ -372,18 +355,14 @@ const VehicleClassficationTable: React.FC<VehicleClassficationTableProps> = ({
         </Table>
       </TableContainer>
 
-      <TablePagination
-        rowsPerPageOptions={[10, 15, 20]}
-        component="div"
-        count={total}
-        rowsPerPage={rowsPerPage}
+      <CustomPagination
         page={page}
-        onPageChange={handleChangePage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
-        sx={{
-          '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-            fontSize: '0.8rem'
-          }
+        rowsPerPage={rowsPerPage}
+        total={total}
+        onPageChange={(newPage) => onPageChange(newPage)}
+        onRowsPerPageChange={(newRows) => {
+          onRowsPerPageChange(newRows);
+          onPageChange(0);
         }}
       />
 

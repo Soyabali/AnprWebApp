@@ -12,8 +12,6 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    TablePagination,
-    Grid,
     Paper,
 } from "@mui/material";
 
@@ -29,6 +27,7 @@ import { useNavigate } from "react-router-dom";
 import { getApi } from "../../Repository/Api";
 import endPoints from "../../Repository/apiConfig";
 import CameraTableSkeleton from "../../components/Skeleton/CameraTableSkeleton";
+import CustomPagination from "../../components/Pagination/CustomPagination";
 
 // Storage keys for persisting state
 const STORAGE_KEYS = {
@@ -131,35 +130,21 @@ const QueryRecordsPage = () => {
 
     const queryRecords = monitoringData;
 
-    // Event Handlers
-    const handleChangePage = useCallback(
-        (_: unknown, newPage: number) => {
-            setPage(newPage);
-        },
-        []
-    );
-
-    const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0);
-    }, []);
-
     const handleOpenFilters = useCallback(() => {
         setFiltersModalOpen(true);
     }, []);
+
 
     const handleApplyFilters = useCallback((newFilters: QueryRecordFilterState) => {
         setAppliedFilters(newFilters);
         setPage(0);
         setFiltersModalOpen(false);
-    }, []);
+    }, [setAppliedFilters, setPage]);
 
     const handleViewDetails = useCallback((record: QueryRecord) => {
         navigate(`/vehicle-details/${record.registration_number}`)
     }, []);
 
-    const start = page * rowsPerPage + 1;
-    const end = Math.min(start + monitoringData?.length - 1, total);
 
     return (
         <DashboardLayout>
@@ -230,10 +215,10 @@ const QueryRecordsPage = () => {
                                             "Sr No.",
                                             "Reg. No.",
                                             "Plate",
-                                            "Vehicle Image",
+                                            // "Vehicle Image",
                                             "Captured",
-                                            "Site",
                                             "Location",
+                                            "Site",
                                             "Camera Id",
                                             "Vehicle Type",
                                         ].map((label) => (
@@ -305,30 +290,16 @@ const QueryRecordsPage = () => {
                     }
 
                     {/* Pagination */}
-                    <Grid container spacing={2} alignItems="center" sx={{ p: 1 }}>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            {/* Summary */}
-                            <Typography variant="caption" color="text.secondary">
-                                Showing {monitoringData?.length === 0 ? 0 : start}–{end} of {total} records
-                            </Typography>
-                        </Grid>
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <TablePagination
-                                rowsPerPageOptions={[10, 25, 50]}
-                                component="div"
-                                count={total}
-                                rowsPerPage={rowsPerPage}
-                                page={page}
-                                onPageChange={handleChangePage}
-                                onRowsPerPageChange={handleChangeRowsPerPage}
-                                sx={{
-                                    '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-                                        fontSize: '0.8rem'
-                                    }
-                                }}
-                            />
-                        </Grid>
-                    </Grid>
+                    <CustomPagination
+                        page={page}
+                        rowsPerPage={rowsPerPage}
+                        total={total}
+                        onPageChange={(newPage) => setPage(newPage)}
+                        onRowsPerPageChange={(newRows) => {
+                            setRowsPerPage(newRows);
+                            setPage(0);
+                        }}
+                    />
                 </Card>
 
                 {/* Filters Modal */}

@@ -66,7 +66,7 @@ export default function SettingsCardSkeleton() {
     return (
         <Card
             sx={{
-                p: 2.5,
+                p: 1.5,
                 borderRadius: "5px",
                 border: "1px solid rgba(0, 0, 0, 0.08)",
                 position: "relative",
