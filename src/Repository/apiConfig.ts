@@ -10,7 +10,6 @@ const endPoints = {
     loginAdmin: "auth/login/",
     getProfile: "auth/users/me",
 
-    // getallProjectData: "cameras/project/get/",
     getMapConfig: "maps/config",
     dashboardsummary: "dashboard/summary",
     systemummary: "server/overview",
@@ -181,8 +180,8 @@ const endPoints = {
         params: {
             page?: number;
             page_size?: number;
-            from_date?: number;
-            to_date?: number;
+            from_date?: string;
+            to_date?: string;
             registration_number?: string;
             vehicle_type?: string;
             location_id?: string;
@@ -245,8 +244,8 @@ const endPoints = {
             page_size?: number;
             search?: string;
             duration?: string;
-            from_date?: number;
-            to_date?: number;
+            from_date?: string;
+            to_date?: string;
             location_id?: string;
             site_id?: string;
             camera_id?: string;

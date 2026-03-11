@@ -39,8 +39,8 @@ export interface ReportFormData {
 
 export interface FilterState {
     searchTerm: string;
-    fromDateFilter: number | null;
-    toDateFilter: number | null;
+    fromDateFilter: string | null;
+    toDateFilter: string | null;
     vehicleTypeFilter: string;
     siteFilter: string;
     locationFilter: string;

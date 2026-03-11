@@ -3,7 +3,6 @@
 
 import React from "react";
 import { Navigate } from "react-router-dom";
-import { AuthProvider } from "../context/AuthContext";
 
 interface ProtectedRouteProps {
     children: React.ReactNode;
@@ -16,12 +15,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
         return <Navigate to="/" replace />;
     }
 
-    // Wrap with AuthProvider only for authenticated routes
-    return (
-        <AuthProvider>
-            {children}
-        </AuthProvider>
-    );
+    return <>{children}</>;
 };
 
 export default ProtectedRoute;

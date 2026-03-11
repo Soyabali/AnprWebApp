@@ -9,8 +9,8 @@ import ProtectedRoute from "./components/common/ProtectedRoute";
 import { registerToast } from "./components/common/toastService";
 import Toast from "./components/common/Toast";
 import { AlertProvider } from "./components/context/AlertContext";
-// import AlertManager from "./components/alerts/AlertManager";
-// import AlertTesterButton from "./components/alerts/AlertTesterButton";
+import { AuthProvider } from "./components/context/AuthContext";
+import AlertTesterButton from "./components/alerts/AlertTesterButton";
 
 const Loader: React.FC = () => {
   return (
@@ -54,11 +54,11 @@ const App: React.FC = () => {
         onClose={() => setToastOpen(false)}
       />
 
-      <AlertProvider>
-        {/* <AlertManager /> */}
-        {/* <AlertTesterButton /> */}
-        <Suspense fallback={<Loader />}>
-          <Routes>
+      <AuthProvider>
+        <AlertProvider>
+          <AlertTesterButton />
+          <Suspense fallback={<Loader />}>
+            <Routes>
             {allRoutes.map((routeConfig, index) => {
               const isPublic = publicRoutes.includes(routeConfig.route);
 
@@ -78,9 +78,10 @@ const App: React.FC = () => {
                 />
               );
             })}
-          </Routes>
-        </Suspense>
-      </AlertProvider>
+            </Routes>
+          </Suspense>
+        </AlertProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 };

@@ -18,7 +18,7 @@ import {
   Button,
   Chip,
 } from "@mui/material";
-import { CalendarToday, AccessTime, LocationOn, FilterList} from "@mui/icons-material";
+import { CalendarToday, AccessTime, LocationOn, FilterList } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -30,6 +30,7 @@ import { LiveMontoringFiltersModal } from "../../../components/Modals";
 import { LiveMonitorFilterState, LiveMonitoringTableProps } from "../Types/livemontoringtype";
 import { formatDate, formatTime } from "../../../utils/utils";
 import CustomPagination from "../../../components/Pagination/CustomPagination";
+import { ImgUrl } from "../../../components/BaseURl/BaseUrl";
 
 // Memoized table row component
 const TableRowItem = memo(({ detection, index, page, rowsPerPage, navigate }: any) => {
@@ -63,7 +64,7 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage, navigate }: an
           "&:hover .reg": { textDecoration: "underline" },
         }}
         onClick={() =>
-          navigate(`/vehicle-details/${detection.registration_number}`)
+          navigate(`/vehicle-details/${detection?.registration_number}`)
         }
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -75,7 +76,7 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage, navigate }: an
               height: 25,
             }}
           >
-            {getVehicleIcon(detection.vehicle_type)}
+            {getVehicleIcon(detection?.vehicle_type)}
           </Avatar>
 
           <Typography
@@ -87,7 +88,7 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage, navigate }: an
               letterSpacing: 0.3,
             }}
           >
-            {detection.registration_number}
+            {detection?.registration_number || "--"}
           </Typography>
         </Box>
       </TableCell>
@@ -105,7 +106,7 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage, navigate }: an
         >
           <Box
             component="img"
-            src={`http://192.168.5.101:8001/${detection.license_plate_image}`}
+            src={detection?.license_plate_image ? `${ImgUrl}${detection.license_plate_image}` : undefined}
             alt="License Plate"
             sx={{
               width: "100%",
@@ -121,14 +122,14 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage, navigate }: an
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
             <CalendarToday sx={{ fontSize: 12, color: "text.secondary" }} />
             <Typography sx={{ fontSize: 12, fontWeight: 500 }}>
-              {formatDate(detection.captured_at)}
+              {formatDate(detection?.captured_at || "--")}
             </Typography>
           </Box>
 
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
             <AccessTime sx={{ fontSize: 11, color: "text.secondary" }} />
             <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
-              {formatTime(detection.captured_at)}
+              {formatTime(detection?.captured_at || "--")}
             </Typography>
           </Box>
         </Box>
@@ -142,7 +143,7 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage, navigate }: an
             textOverflow: "ellipsis",
           }}
         >
-          {detection.camera.site.site_name}
+          {detection?.camera?.site?.site_name || "--"}
         </Typography>
       </TableCell>
 
@@ -150,7 +151,7 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage, navigate }: an
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
           <Typography variant="body2" fontWeight={500}>
-            {detection.camera.location.location_name}
+            {detection?.camera?.location?.location_name || "--"}
           </Typography>
         </Box>
       </TableCell>

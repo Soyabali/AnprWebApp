@@ -5,6 +5,7 @@ import { LocationOn, DirectionsCar, CalendarToday, AccessTime, CameraAlt, LocalS
 import { VehicleClassficationCameraProps } from "../types/vehicleclassficationType";
 import { formatDate, formatTime } from "../../../utils/utils";
 import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
+import { ImgUrl } from "../../../components/BaseURl/BaseUrl";
 
 
 const getVehicleIcon = (type: string) => {
@@ -83,7 +84,7 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                         {/* Camera Image */}
                         <Box
                             component="img"
-                            src={`http://192.168.5.101:8001/${currentDetection.vehicle_image}`}
+                            src={currentDetection?.vehicle_image ? `${ImgUrl}${currentDetection.vehicle_image}` : undefined}
                             alt="Camera Feed"
                             sx={{
                                 position: "absolute",
@@ -165,7 +166,7 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                                                     fontSize: 16
                                                 }}
                                             >
-                                                {getVehicleIcon(currentDetection.vehicle_type)}
+                                                {getVehicleIcon(currentDetection?.vehicle_type || '--')}
                                             </Typography>
                                             <Box
                                                 sx={{ flex: 1 }}
@@ -182,7 +183,7 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                                                 </Typography>
                                                 {/* <Typography variant="body1" fontWeight={600} fontSize={15}>{currentDetection.vehicle_make} •  {currentDetection.vehicle_model}</Typography> */}
                                                 <Typography variant="body1" fontWeight={700} fontSize={13}>
-                                                    {currentDetection.vehicle_type}
+                                                    {currentDetection?.vehicle_type || '--'}
                                                 </Typography>
                                             </Box>
                                             {/* <Chip label={currentDetection.vehicle_type} size="small" color="primary" variant="outlined" /> */}
@@ -220,7 +221,7 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                                                     variant="body1"
                                                     fontWeight={700}
                                                     fontSize={13} sx={{ textTransform: "capitalize", }}>
-                                                    {currentDetection.camera.camera_id}
+                                                    {currentDetection?.camera?.camera_id || '--'}
                                                 </Typography>
                                             </Box>
                                         </Box>
@@ -254,7 +255,7 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                                                     }} color="text.secondary">
                                                     Camera Location
                                                 </Typography>
-                                                <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {currentDetection.camera.location.location_name}</Typography>
+                                                <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {currentDetection?.camera?.location?.location_name || '--'}</Typography>
                                             </Box>
                                         </Box>
                                         {/* Site */}
@@ -278,7 +279,7 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                                                         mb: '2px'
                                                     }} color="text.secondary"
                                                 >Camera Site</Typography>
-                                                <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {currentDetection.camera.site.site_name}</Typography>
+                                                <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {currentDetection?.camera?.site?.site_name || '--'}</Typography>
                                             </Box>
                                         </Box>
 
@@ -306,7 +307,7 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                                                             }} color="text.secondary">
                                                             Date
                                                         </Typography>
-                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatDate(currentDetection.captured_at)}</Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatDate(currentDetection?.captured_at || '--')}</Typography>
                                                     </Box>
                                                 </Box>
                                             </Grid>
@@ -328,7 +329,7 @@ const VehicleClassficationCamera: React.FC<VehicleClassficationCameraProps> = ({
                                                             fontWeight: '700',
                                                             mb: '2px'
                                                         }} color="text.secondary">Time</Typography>
-                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatTime(currentDetection.captured_at)}</Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatTime(currentDetection?.captured_at || '--')}</Typography>
                                                     </Box>
                                                 </Box>
                                             </Grid>

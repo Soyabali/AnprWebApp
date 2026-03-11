@@ -5,6 +5,7 @@ import { Box, CircularProgress, Typography } from "@mui/material";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 import { useAuth } from "../context/AuthContext";
+import AlertManager from "../alerts/AlertManager";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -96,6 +97,8 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
       {/* Sidebar - Never unmount on mobile toggle */}
       <Sidebar mobileOpen={mobileOpen} onMobileToggle={handleDrawerToggle} />
+
+        <AlertManager />
 
       {/* Main Content Wrapper */}
       <Box

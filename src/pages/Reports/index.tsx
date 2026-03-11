@@ -34,14 +34,21 @@ const ReportsPage = () => {
         ) as Partial<T>;
     };
 
+    const formatDateTimeToISO = (dateTimeValue: string | null): string | null => {
+        if (!dateTimeValue) return null;
+        // datetime-local gives "2026-01-30T13:00", convert to "2026-01-30T13:00:00Z"
+        const date = new Date(dateTimeValue);
+        return date.toISOString();
+    };
+
     const buildReportPayload = (filters: FilterState): ReportFormData => {
         const appliedFilters: Filter = removeEmpty({
             vehicle_type: filters.vehicleTypeFilter,
             location_id: filters.locationFilter,
             site_id: filters.siteFilter,
             camera_id: filters.cameraFilter,
-            from_date: filters.fromDateFilter,
-            to_date: filters.toDateFilter,
+            from_date: formatDateTimeToISO(filters.fromDateFilter),
+            to_date: formatDateTimeToISO(filters.toDateFilter),
             registration_number: filters.searchTerm,
         }) as Filter;
 
@@ -86,7 +93,13 @@ const ReportsPage = () => {
 
         await handleAppliedFilter(payload);
 
-        setAppliedFilters(filters);
+        const formattedFilters = {
+            ...filters,
+            fromDateFilter: formatDateTimeToISO(filters.fromDateFilter),
+            toDateFilter: formatDateTimeToISO(filters.toDateFilter),
+        };
+
+        setAppliedFilters(formattedFilters);
         setShowExportButtons(true);
     }, [filters, handleAppliedFilter]);
 

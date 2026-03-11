@@ -20,6 +20,7 @@ import { QueryRecord } from '../types/queryRecords';
 
 import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
 import { formatDate, formatTime } from '../../../utils/utils';
+import { ImgUrl } from '../../../components/BaseURl/BaseUrl';
 
 interface QueryRecordRowProps {
     record: QueryRecord;
@@ -76,7 +77,7 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                             height: 25,
                         }}
                     >
-                        {getVehicleIcon(record.vehicle_type)}
+                        {getVehicleIcon(record?.vehicle_type)}
                     </Avatar>
                     <Typography className="reg"
                         sx={{
@@ -85,7 +86,7 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                             color: "#1a237e",
                             letterSpacing: 0.3,
                         }}>
-                        {record.registration_number}
+                        {record?.registration_number || '--'}
                     </Typography>
                 </Box>
             </TableCell>
@@ -103,7 +104,7 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                 >
                     <Box
                         component="img"
-                        src={`http://192.168.5.101:8001/${record.license_plate_image}`}
+                        src={record?.license_plate_image ? `${ImgUrl}${record.license_plate_image}` : undefined}
                         alt="License Plate"
                         sx={{
                             width: "100%",
@@ -127,7 +128,7 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                 >
                     <Box
                         component="img"
-                        src={`http://192.168.5.101:8001/${record.vehicle_image}`}
+                        src={`${ImgUrl}${record.vehicle_image}`}
                         alt="vehicle image"
                         sx={{
                             width: "100%",
@@ -144,14 +145,14 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                         <CalendarToday sx={{ fontSize: 12, color: "text.secondary" }} />
                         <Typography sx={{ fontSize: 12, fontWeight: 500 }}>
-                            {formatDate(record.captured_at)}
+                            {formatDate(record?.captured_at || '--')}
                         </Typography>
                     </Box>
 
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                         <AccessTime sx={{ fontSize: 11, color: "text.secondary" }} />
                         <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
-                            {formatTime(record.captured_at)}
+                            {formatTime(record?.captured_at || '--')}
                         </Typography>
                     </Box>
                 </Box>
@@ -160,7 +161,7 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
                     <Typography variant="body2" fontWeight={500}>
-                        {record.camera.location.location_name}
+                        {record?.camera?.location?.location_name || '--'}
                     </Typography>
                 </Box>
             </TableCell>
@@ -172,13 +173,9 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                         textOverflow: "ellipsis",
                     }}
                 >
-                    {record.camera.site.site_name}
+                    {record?.camera?.site?.site_name || '--'}
                 </Typography>
             </TableCell>
-
-
-
-
             <TableCell>
                 <Typography
                     sx={{
@@ -188,14 +185,14 @@ const QueryRecordRow: React.FC<QueryRecordRowProps> = ({
                         fontWeight: 600,
                     }}
                 >
-                    {record.camera.camera_id}
+                    {record?.camera?.camera_id || '--'}
                 </Typography>
             </TableCell>
 
             <TableCell sx={{ whiteSpace: "nowrap" }}>
                 {record?.vehicle_type
                     ?.replace("-", " ")
-                    ?.replace(/\b\w/g, char => char.toUpperCase())}
+                    ?.replace(/\b\w/g, char => char.toUpperCase()) || '--'}
             </TableCell>
         </TableRow>
     );

@@ -14,6 +14,7 @@ import {
 } from "@mui/icons-material";
 import { formatDate, formatTime } from '../../../utils/utils';
 import { VehicleDetailsRowProps } from '../types/vehicleDetailsType';
+import { ImgUrl } from '../../../components/BaseURl/BaseUrl';
 
 
 
@@ -52,7 +53,7 @@ const VehicleDetailsRow: React.FC<VehicleDetailsRowProps> = ({
 
             <TableCell>
                 <Typography variant="body2" fontWeight={600} color="#1a237e">
-                    {record?.registration_number}
+                    {record?.registration_number || "--"}
                 </Typography>
             </TableCell>
 
@@ -69,7 +70,7 @@ const VehicleDetailsRow: React.FC<VehicleDetailsRowProps> = ({
                 >
                     <Box
                         component="img"
-                        src={`http://192.168.5.101:8001/${record?.license_plate_image}`}
+                        src={record?.license_plate_image ? `${ImgUrl}${record.license_plate_image}` : undefined}
                         alt="License Plate"
                         sx={{
                             width: "100%",
@@ -86,14 +87,14 @@ const VehicleDetailsRow: React.FC<VehicleDetailsRowProps> = ({
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                         <CalendarToday sx={{ fontSize: 12, color: "text.secondary" }} />
                         <Typography sx={{ fontSize: 12, fontWeight: 500 }}>
-                            {formatDate(record.captured_at)}
+                            {formatDate(record?.captured_at || "--")}
                         </Typography>
                     </Box>
 
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                         <AccessTime sx={{ fontSize: 11, color: "text.secondary" }} />
                         <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
-                            {formatTime(record.captured_at)}
+                            {formatTime(record?.captured_at || "--")}
                         </Typography>
                     </Box>
                 </Box>
@@ -107,7 +108,7 @@ const VehicleDetailsRow: React.FC<VehicleDetailsRowProps> = ({
                         textOverflow: "ellipsis",
                     }}
                 >
-                    {record.camera.site.site_name}
+                    {record?.camera?.site?.site_name || "--"}
                 </Typography>
             </TableCell>
 
@@ -115,12 +116,10 @@ const VehicleDetailsRow: React.FC<VehicleDetailsRowProps> = ({
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
                     <Typography variant="body2" fontWeight={500}>
-                        {record.camera.location.location_name}
+                        {record?.camera?.location?.location_name || "--"}
                     </Typography>
                 </Box>
             </TableCell>
-
-
         </TableRow>
     );
 };

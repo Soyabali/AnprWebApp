@@ -12,6 +12,7 @@ import {
 import { VehicleDetailsLeftProps } from "../types/vehicleDetailsType";
 import { formatDate, formatTime } from "../../../utils/utils";
 import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
+import { ImgUrl } from "../../../components/BaseURl/BaseUrl";
 
 const getVehicleIcon = (type: string) => {
     switch (type) {
@@ -89,7 +90,7 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                     >
                         <Box
                             component="img"
-                            src={`http://192.168.5.101:8001/${currentDetection?.vehicle_image || "--"}`}
+                            src={`${ImgUrl}${currentDetection?.vehicle_image || "--"}`}
                             alt="Camera Feed"
                             sx={{
                                 position: "absolute",
@@ -199,7 +200,7 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                                     fontSize: 16
                                                 }}
                                             >
-                                                {getVehicleIcon(currentDetection.vehicle_type)}
+                                                {getVehicleIcon(currentDetection?.vehicle_type || "--")}
                                             </Typography>
                                             <Box
                                                 sx={{ flex: 1 }}
@@ -256,7 +257,7 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                                     variant="body1"
                                                     fontWeight={700}
                                                     fontSize={13} sx={{ textTransform: "capitalize", }}>
-                                                    {currentDetection.camera.camera_id}
+                                                    {currentDetection?.camera?.camera_id || "--"}
                                                 </Typography>
                                             </Box>
                                         </Box>
@@ -285,7 +286,7 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                                             }} color="text.secondary">
                                                             Date
                                                         </Typography>
-                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatDate(currentDetection.captured_at)}</Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatDate(currentDetection?.captured_at || "--")}</Typography>
                                                     </Box>
                                                 </Box>
                                             </Grid>
@@ -307,7 +308,7 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                                             fontWeight: '700',
                                                             mb: '2px'
                                                         }} color="text.secondary">Time</Typography>
-                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatTime(currentDetection.captured_at)}</Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatTime(currentDetection?.captured_at || "--")}</Typography>
                                                     </Box>
                                                 </Box>
                                             </Grid>
@@ -332,7 +333,7 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                 >
                                     <Box
                                         component="img"
-                                        src={`http://192.168.5.101:8001/${currentDetection?.license_plate_image}`}
+                                        src={`${ImgUrl}${currentDetection?.license_plate_image || "--"}`}
                                         alt="Number Plate"
                                         sx={{
                                             width: "100%",
@@ -372,7 +373,7 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                             }} color="text.secondary">
                                             Camera Location
                                         </Typography>
-                                        <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize" }}> {currentDetection.camera.location.location_name}</Typography>
+                                        <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize" }}> {currentDetection?.camera?.location?.location_name || "--"}</Typography>
                                     </Box>
                                 </Box>
                                 {/* Site */}
@@ -396,7 +397,7 @@ const VehicleDetailsLeft: React.FC<VehicleDetailsLeftProps> = ({
                                                 mb: '2px'
                                             }} color="text.secondary"
                                         >Camera Site</Typography>
-                                        <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize" }}> {currentDetection.camera.site.site_name}</Typography>
+                                        <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize" }}> {currentDetection?.camera?.site?.site_name || "--"}</Typography>
                                     </Box>
                                 </Box>
                             </Grid>

@@ -10,14 +10,14 @@ const AlertManager: React.FC = () => {
   const { state } = useAlert();
   const [currentAlert, setCurrentAlert] = React.useState<HotlistAlert | null>(null);
 
-  // Show modal for the latest high-severity alert
+  // Show modal for the latest critical-severity alert
   useEffect(() => {
-    const highSeverityAlerts = state.activeAlerts.filter(
-      alert => alert.severity === 'HIGH' && alert.confidence > 80
+    const criticalAlerts = state.activeAlerts.filter(
+      alert => alert.severity === 'critical' && alert.vehicle.confidence > 0.8
     );
 
-    if (highSeverityAlerts.length > 0 && !currentAlert) {
-      setCurrentAlert(highSeverityAlerts[0]);
+    if (criticalAlerts.length > 0 && !currentAlert) {
+      setCurrentAlert(criticalAlerts[0]);
     }
   }, [state.activeAlerts, currentAlert]);
 
@@ -29,7 +29,7 @@ const AlertManager: React.FC = () => {
     <Box>
       {/* Show toast notifications for all alerts */}
       {state.activeAlerts.map(alert => (
-        <AlertNotification key={alert.id} alert={alert} />
+        <AlertNotification key={alert.alert_id} alert={alert} />
       ))}
 
       {/* Show modal for critical alerts */}

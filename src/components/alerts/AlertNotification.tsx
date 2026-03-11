@@ -22,22 +22,25 @@ const AlertNotification: React.FC<AlertNotificationProps> = ({ alert }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
       setOpen(false);
-      // Auto-acknowledge after 10 seconds
-      setTimeout(() => acknowledgeAlert(alert.id), 1000);
-    }, 10000);
+      // Auto-acknowledge after delay
+      setTimeout(() => acknowledgeAlert(alert.alert_id), 1000);
+    }, 8000);
 
     return () => clearTimeout(timer);
-  }, [alert.id, acknowledgeAlert]);
-
-  // const handleClose = () => {
-  //   setOpen(false);
-  //   acknowledgeAlert(alert.id);
-  // };
+  }, [alert.alert_id, acknowledgeAlert]);
 
   const handleView = () => {
-    // Navigate to alert details
-    console.log('View alert:', alert.id);
+    console.log('View alert:', alert.alert_id);
     setOpen(false);
+  };
+
+  const getSeverity = () => {
+    switch (alert.severity) {
+      case 'critical': return 'error';
+      case 'error': return 'error';
+      case 'warning': return 'warning';
+      default: return 'info';
+    }
   };
 
   return (
@@ -48,13 +51,10 @@ const AlertNotification: React.FC<AlertNotificationProps> = ({ alert }) => {
     >
       <MuiAlert
         icon={<DirectionsCar />}
-        severity={
-          alert.severity === 'HIGH' ? 'error' :
-          alert.severity === 'MEDIUM' ? 'warning' : 'info'
-        }
+        severity={getSeverity()}
         sx={{
           width: '100%',
-          maxWidth: 350,
+          maxWidth: 380,
           alignItems: 'flex-start',
           '& .MuiAlert-message': { width: '100%' },
         }}
@@ -62,19 +62,19 @@ const AlertNotification: React.FC<AlertNotificationProps> = ({ alert }) => {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Box>
             <Typography variant="subtitle2" fontWeight="bold">
-              {alert.licensePlate}
+              {alert.vehicle.plate_number}
             </Typography>
             <Typography variant="caption" display="block">
-              {alert.vehicleMake} • {alert.alertType}
+              {alert.vehicle.make} • {alert.alert_type}
             </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {alert.location}
+            <Typography variant="caption" color="inherit">
+              {alert.camera.location_name}
             </Typography>
           </Box>
           <Button
             size="small"
             onClick={handleView}
-            sx={{ ml: 1, minWidth: 'auto' }}
+            sx={{ ml: 1, minWidth: 'auto', color: 'inherit' }}
           >
             View
           </Button>

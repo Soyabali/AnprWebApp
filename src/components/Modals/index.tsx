@@ -98,6 +98,7 @@ import { QueryRecordFiltersModalProps, QueryRecordFilterState } from "../../page
 import { CameraDetailsModalProps, VideoFeedModalProps } from "../../pages/Dashboard/type/dashboard";
 import { CAMERA_STATUS_OPTIONS } from "../../pages/System Settings/Camera Management/data/cameraData";
 import { AddEditProjectModalProps, CreateProjectPayload, projectdata, ProjectFiltersModalProps, ProjectFilterState, projectResponse } from "../../pages/System Settings/Project Management/types/ProjectType";
+import { ImgUrl } from "../BaseURl/BaseUrl";
 
 
 
@@ -137,10 +138,12 @@ export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: C
 
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-
+    const [copiedUrl, setCopiedUrl] = useState(false);
 
     const handleCopy = (text: string) => {
         navigator.clipboard.writeText(text);
+        setCopiedUrl(true);
+        setTimeout(() => setCopiedUrl(false), 2000);
     };
 
     return (
@@ -352,12 +355,13 @@ export const CameraDetailsModal = ({ open, onClose, camera, handleViewVideo }: C
                                                         </Typography>
 
                                                         {/* Copy Button */}
-                                                        <Tooltip title="Copy Stream URL">
+                                                        <Tooltip title={copiedUrl ? "Copied!" : "Copy Stream URL"}>
                                                             <IconButton
                                                                 size="small"
                                                                 onClick={() => handleCopy(item.value)}
+                                                                sx={{ color: copiedUrl ? '#4caf50' : 'inherit' }}
                                                             >
-                                                                <ContentCopy fontSize="inherit" />
+                                                                {copiedUrl ? <Check fontSize="inherit" /> : <ContentCopy fontSize="inherit" />}
                                                             </IconButton>
                                                         </Tooltip>
                                                     </Box>
@@ -411,6 +415,7 @@ export const VideoFeedModal = ({ open, onClose, camera, streamurl, streamingonlo
     if (!camera) return null;
     const imgRef = useRef<HTMLImageElement>(null);
     const wsRef = useRef<WebSocket | null>(null);
+    const currentUrlRef = useRef<string | null>(null);
 
 
     useEffect(() => {
@@ -423,7 +428,12 @@ export const VideoFeedModal = ({ open, onClose, camera, streamurl, streamingonlo
 
         ws.onmessage = (event) => {
             if (imgRef.current) {
+                // Revoke the previous URL to prevent memory leak
+                if (currentUrlRef.current) {
+                    URL.revokeObjectURL(currentUrlRef.current);
+                }
                 const url = URL.createObjectURL(event.data);
+                currentUrlRef.current = url;
                 imgRef.current.src = url;
             }
         };
@@ -439,6 +449,11 @@ export const VideoFeedModal = ({ open, onClose, camera, streamurl, streamingonlo
         return () => {
             ws.close();
             wsRef.current = null;
+            // Revoke the last URL on cleanup
+            if (currentUrlRef.current) {
+                URL.revokeObjectURL(currentUrlRef.current);
+                currentUrlRef.current = null;
+            }
         };
     }, [open, camera, streamurl]);
 
@@ -4257,8 +4272,21 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
         onClose();
     };
 
+    // Format datetime to ISO 8601 format with Z suffix
+    const formatDateTimeToISO = (dateTimeValue: string | null): string | null => {
+        if (!dateTimeValue) return null;
+        // datetime-local gives "2026-01-30T13:00", convert to "2026-01-30T13:00:00Z"
+        const date = new Date(dateTimeValue);
+        return date.toISOString();
+    };
+
     const handleApply = () => {
-        onApplyFilters(filters);
+        const formattedFilters = {
+            ...filters,
+            fromDateFilter: formatDateTimeToISO(filters.fromDateFilter),
+            toDateFilter: formatDateTimeToISO(filters.toDateFilter),
+        };
+        onApplyFilters(formattedFilters);
         onClose();
     };
 
@@ -4520,18 +4548,18 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                             </FormControl>
                         </Grid>
 
-                        {/*From Date Filter */}
+                        {/*From Date & Time Filter */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <Box sx={{ mb: 1 }}>
                                 <Typography variant="body2" fontWeight={500} color="#333" gutterBottom>
                                     <CalendarToday sx={{ fontSize: 16, verticalAlign: 'middle', mr: 1, color: '#0d47a1' }} />
-                                    From Date
+                                    From Date & Time
                                 </Typography>
                             </Box>
                             <FormControl fullWidth size="small">
                                 <TextField
                                     fullWidth
-                                    type="date"
+                                    type="datetime-local"
                                     value={filters.fromDateFilter || ""}
                                     onChange={(e) => handleFilterChange('fromDateFilter', e.target.value)}
                                     sx={{
@@ -4556,18 +4584,18 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                             </FormControl>
                         </Grid>
 
-                        {/*To Date Filter */}
+                        {/*To Date & Time Filter */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <Box sx={{ mb: 1 }}>
                                 <Typography variant="body2" fontWeight={500} color="#333" gutterBottom>
                                     <CalendarToday sx={{ fontSize: 16, verticalAlign: 'middle', mr: 1, color: '#0d47a1' }} />
-                                    To Date
+                                    To Date & Time
                                 </Typography>
                             </Box>
                             <FormControl fullWidth size="small">
                                 <TextField
                                     fullWidth
-                                    type="date"
+                                    type="datetime-local"
                                     value={filters.toDateFilter || ""}
                                     onChange={(e) => handleFilterChange('toDateFilter', e.target.value)}
                                     sx={{
@@ -4591,6 +4619,7 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                                 />
                             </FormControl>
                         </Grid>
+
 
                         {/* Vehicle type Filter */}
                         <Grid size={{ xs: 12, md: 6 }}>
@@ -4943,10 +4972,10 @@ export const QueryRecodFiltersModal: React.FC<QueryRecordFiltersModalProps> = ({
                                     <Chip
                                         icon={<CalendarToday sx={{ fontSize: 16 }} />}
                                         label={`Date: ${filters.fromDateFilter
-                                            ? new Date(filters.fromDateFilter).toDateString()
+                                            ? new Date(filters.fromDateFilter).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })
                                             : "Any"
                                             } → ${filters.toDateFilter
-                                                ? new Date(filters.toDateFilter).toDateString()
+                                                ? new Date(filters.toDateFilter).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })
                                                 : "Any"
                                             }`}
                                         size="small"
@@ -5853,8 +5882,21 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
         onClose();
     };
 
+    // Format datetime to ISO 8601 format with Z suffix
+    const formatDateTimeToISO = (dateTimeValue: string | null): string | null => {
+        if (!dateTimeValue) return null;
+        // datetime-local gives "2026-01-30T13:00", convert to "2026-01-30T13:00:00Z"
+        const date = new Date(dateTimeValue);
+        return date.toISOString();
+    };
+
     const handleApply = () => {
-        onApplyFilters(filters);
+        const formattedFilters = {
+            ...filters,
+            fromDateFilter: formatDateTimeToISO(filters.fromDateFilter),
+            toDateFilter: formatDateTimeToISO(filters.toDateFilter),
+        };
+        onApplyFilters(formattedFilters);
         onClose();
     };
 
@@ -6073,18 +6115,18 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                     </Box>
 
                     <Grid container spacing={1.5}>
-                        {/*From Date Filter */}
+                        {/*From Date & Time Filter */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <Box sx={{ mb: 1 }}>
                                 <Typography variant="body2" fontWeight={500} color="#333" gutterBottom>
                                     <CalendarToday sx={{ fontSize: 16, verticalAlign: 'middle', mr: 1, color: '#0d47a1' }} />
-                                    From Date
+                                    From Date & Time
                                 </Typography>
                             </Box>
                             <FormControl fullWidth size="small">
                                 <TextField
                                     fullWidth
-                                    type="date"
+                                    type="datetime-local"
                                     value={filters.fromDateFilter || ""}
                                     onChange={(e) => handleFilterChange('fromDateFilter', e.target.value)}
                                     sx={{
@@ -6109,18 +6151,18 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                             </FormControl>
                         </Grid>
 
-                        {/*To Date Filter */}
+                        {/*To Date & Time Filter */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <Box sx={{ mb: 1 }}>
                                 <Typography variant="body2" fontWeight={500} color="#333" gutterBottom>
                                     <CalendarToday sx={{ fontSize: 16, verticalAlign: 'middle', mr: 1, color: '#0d47a1' }} />
-                                    To Date
+                                    To Date & Time
                                 </Typography>
                             </Box>
                             <FormControl fullWidth size="small">
                                 <TextField
                                     fullWidth
-                                    type="date"
+                                    type="datetime-local"
                                     value={filters.toDateFilter || ""}
                                     onChange={(e) => handleFilterChange('toDateFilter', e.target.value)}
                                     sx={{
@@ -6508,15 +6550,15 @@ export const VehicleFiltersModal: React.FC<VehicleFiltersModalProps> = ({
                                     <Chip
                                         icon={<CalendarToday sx={{ fontSize: 16 }} />}
                                         label={`Date: ${filters.fromDateFilter
-                                            ? new Date(filters.fromDateFilter).toDateString()
+                                            ? new Date(filters.fromDateFilter).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })
                                             : "Any"
                                             } → ${filters.toDateFilter
-                                                ? new Date(filters.toDateFilter).toDateString()
+                                                ? new Date(filters.toDateFilter).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })
                                                 : "Any"
                                             }`}
                                         size="small"
                                         onDelete={() =>
-                                            setFilters(prev => ({ ...prev, fromDateFilter: null, toDateFilter: null }))
+                                            setFilters(prev => ({ ...prev, fromDateFilter: '', toDateFilter: '' }))
                                         }
                                         sx={{
                                             borderRadius: '4px',
@@ -10298,7 +10340,7 @@ export const VehicleImagePreviewModal: React.FC<VehicleImagePreviewModalProps> =
         if (!vehicleData) return;
 
         const link = document.createElement('a');
-        const imageUrl = `http://192.168.5.101:8001/${vehicleData.vehicle_image}`;
+        const imageUrl = `${ImgUrl}${vehicleData.vehicle_image}`;
 
         link.href = imageUrl;
         link.download = `vehicle_${vehicleData.id}_${new Date(vehicleData.captured_at).toISOString().split('T')[0]}.jpg`;
@@ -10447,7 +10489,7 @@ export const VehicleImagePreviewModal: React.FC<VehicleImagePreviewModalProps> =
                                         ) : (
                                             <Box
                                                 component="img"
-                                                src={`http://192.168.5.101:8001/${vehicleData.vehicle_image}`}
+                                                src={vehicleData?.vehicle_image ? `${ImgUrl}${vehicleData.vehicle_image}` : undefined}
                                                 alt="Vehicle Preview"
                                                 onLoad={handleImageLoad}
                                                 onError={handleImageError}
@@ -10606,7 +10648,7 @@ export const VehicleImagePreviewModal: React.FC<VehicleImagePreviewModalProps> =
                                                     fontSize: 16
                                                 }}
                                             >
-                                                {getVehicleIcon(vehicleData.vehicle_type)}
+                                                {getVehicleIcon(vehicleData?.vehicle_type)}
                                             </Typography>
                                             <Box
                                                 sx={{ flex: 1 }}
@@ -10623,7 +10665,7 @@ export const VehicleImagePreviewModal: React.FC<VehicleImagePreviewModalProps> =
                                                 </Typography>
                                                 {/* <Typography variant="body1" fontWeight={600} fontSize={15}>{currentDetection.vehicle_make} •  {currentDetection.vehicle_model}</Typography> */}
                                                 <Typography variant="body1" fontWeight={700} fontSize={13}>
-                                                    {vehicleData.vehicle_type}
+                                                    {vehicleData?.vehicle_type || '--'}
                                                 </Typography>
                                             </Box>
                                             {/* <Chip label={currentDetection.vehicle_type} size="small" color="primary" variant="outlined" /> */}
@@ -10661,7 +10703,7 @@ export const VehicleImagePreviewModal: React.FC<VehicleImagePreviewModalProps> =
                                                     variant="body1"
                                                     fontWeight={700}
                                                     fontSize={13} sx={{ textTransform: "capitalize", }}>
-                                                    {vehicleData.camera.camera_id}
+                                                    {vehicleData?.camera?.camera_id || '--'}
                                                 </Typography>
                                             </Box>
                                         </Box>
@@ -10695,7 +10737,7 @@ export const VehicleImagePreviewModal: React.FC<VehicleImagePreviewModalProps> =
                                                     }} color="text.secondary">
                                                     Camera Location
                                                 </Typography>
-                                                <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {vehicleData.camera.location.location_name}</Typography>
+                                                <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {vehicleData?.camera?.location?.location_name || '--'}</Typography>
                                             </Box>
                                         </Box>
                                         {/* Site */}
@@ -10719,7 +10761,7 @@ export const VehicleImagePreviewModal: React.FC<VehicleImagePreviewModalProps> =
                                                         mb: '2px'
                                                     }} color="text.secondary"
                                                 >Camera Site</Typography>
-                                                <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {vehicleData.camera.site.site_name}</Typography>
+                                                <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {vehicleData?.camera?.site?.site_name || '--'}</Typography>
                                             </Box>
                                         </Box>
 
@@ -10747,7 +10789,7 @@ export const VehicleImagePreviewModal: React.FC<VehicleImagePreviewModalProps> =
                                                             }} color="text.secondary">
                                                             Date
                                                         </Typography>
-                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatDate(vehicleData.captured_at)}</Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatDate(vehicleData?.captured_at )}</Typography>
                                                     </Box>
                                                 </Box>
                                             </Grid>
@@ -10769,7 +10811,7 @@ export const VehicleImagePreviewModal: React.FC<VehicleImagePreviewModalProps> =
                                                             fontWeight: '700',
                                                             mb: '2px'
                                                         }} color="text.secondary">Time</Typography>
-                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatTime(vehicleData.captured_at)}</Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatTime(vehicleData?.captured_at)}</Typography>
                                                     </Box>
                                                 </Box>
                                             </Grid>

@@ -6,6 +6,7 @@ import { LiveMonitoringCameraProps } from "../Types/livemontoringtype";
 import { formatDate, formatTime } from "../../../utils/utils";
 import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
 import { memo } from "react";
+import { ImgUrl } from "../../../components/BaseURl/BaseUrl";
 
 
 const getVehicleIcon = (type: string) => {
@@ -80,7 +81,7 @@ const LiveMonitoringCamera: React.FC< LiveMonitoringCameraProps> = ({
                         {/* Camera Image */}
                         <Box
                             component="img"
-                            src={`http://192.168.5.101:8001/${currentDetection?.vehicle_image}`}
+                            src={currentDetection?.vehicle_image ? `${ImgUrl}${currentDetection.vehicle_image}` : undefined}
                             alt="Camera Feed"
                             sx={{
                                 position: "absolute",
@@ -172,7 +173,7 @@ const LiveMonitoringCamera: React.FC< LiveMonitoringCameraProps> = ({
                                                     Registration No.
                                                 </Typography>
                                                 <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ letterSpacing: 0.3 }}>
-                                                    {currentDetection?.registration_number}
+                                                    {currentDetection?.registration_number || "--" }
                                                 </Typography>
                                             </Box>
                                         </Box>
@@ -196,7 +197,7 @@ const LiveMonitoringCamera: React.FC< LiveMonitoringCameraProps> = ({
                                                     fontSize: 16
                                                 }}
                                             >
-                                                {getVehicleIcon(currentDetection?.vehicle_type)}
+                                                {getVehicleIcon(currentDetection?.vehicle_type || "")}
                                             </Typography>
                                             <Box
                                                 sx={{ flex: 1 }}
@@ -214,7 +215,7 @@ const LiveMonitoringCamera: React.FC< LiveMonitoringCameraProps> = ({
                                                 <Typography variant="body1" fontWeight={700} fontSize={13}>
                                                     {currentDetection?.vehicle_type
                                                         ?.replace("-", " ")
-                                                        ?.replace(/\b\w/g, char => char.toUpperCase())}
+                                                        ?.replace(/\b\w/g, char => char.toUpperCase()) || "--"}
                                                 </Typography>
                                             </Box>
                                         </Box>
@@ -251,7 +252,7 @@ const LiveMonitoringCamera: React.FC< LiveMonitoringCameraProps> = ({
                                                     variant="body1"
                                                     fontWeight={700}
                                                     fontSize={13} sx={{ textTransform: "capitalize", }}>
-                                                    {currentDetection?.camera.camera_id}
+                                                    {currentDetection?.camera?.camera_id || "--"}
                                                 </Typography>
                                             </Box>
                                         </Box>
@@ -281,7 +282,7 @@ const LiveMonitoringCamera: React.FC< LiveMonitoringCameraProps> = ({
                                                             }} color="text.secondary">
                                                             Date
                                                         </Typography>
-                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatDate(currentDetection?.captured_at)}</Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatDate(currentDetection?.captured_at || "--")}</Typography>
                                                     </Box>
                                                 </Box>
                                             </Grid>
@@ -303,7 +304,7 @@ const LiveMonitoringCamera: React.FC< LiveMonitoringCameraProps> = ({
                                                             fontWeight: '700',
                                                             mb: '2px'
                                                         }} color="text.secondary">Time</Typography>
-                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatTime(currentDetection?.captured_at)}</Typography>
+                                                        <Typography variant="body1" fontWeight={700} fontSize={13}> {formatTime(currentDetection?.captured_at || "--")}</Typography>
                                                     </Box>
                                                 </Box>
                                             </Grid>
@@ -327,7 +328,7 @@ const LiveMonitoringCamera: React.FC< LiveMonitoringCameraProps> = ({
                                 >
                                     <Box
                                         component="img"
-                                        src={`http://192.168.5.101:8001/${currentDetection.license_plate_image}`}
+                                        src={currentDetection?.license_plate_image ? `${ImgUrl}${currentDetection.license_plate_image}` : undefined}
                                         alt="Camera Feed"
                                         sx={{
                                             width: "100%",
@@ -366,7 +367,7 @@ const LiveMonitoringCamera: React.FC< LiveMonitoringCameraProps> = ({
                                             }} color="text.secondary">
                                             Camera Location
                                         </Typography>
-                                        <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {currentDetection.camera.location.location_name}</Typography>
+                                        <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {currentDetection?.camera?.location?.location_name || "--"}</Typography>
                                     </Box>
                                 </Box>
                                 {/* Site */}
@@ -391,7 +392,7 @@ const LiveMonitoringCamera: React.FC< LiveMonitoringCameraProps> = ({
                                                 textTransform: "capitalize",
                                             }} color="text.secondary"
                                         >Camera Site</Typography>
-                                        <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {currentDetection.camera.site.site_name}</Typography>
+                                        <Typography variant="body1" fontWeight={700} fontSize={13} sx={{ textTransform: "capitalize", }}> {currentDetection?.camera?.site?.site_name || "--"}</Typography>
                                     </Box>
                                 </Box>
                             </Grid>

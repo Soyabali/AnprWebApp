@@ -52,6 +52,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     const logout = () => {
         localStorage.removeItem("access_token");
+        localStorage.removeItem("userId");
         setUser(null);
         setPermissions([]);
         window.location.href = "/";
@@ -91,6 +92,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                         if (isMounted.current) {
                             setUser(res);
                             setPermissions(res.role.permissions.map(p => p.name));
+                            // Store userId for AlertContext and other services
+                            localStorage.setItem("userId", String(res.id));
                             if (isInitialLoad) {
                                 setInitialLoadComplete(true);
                             }

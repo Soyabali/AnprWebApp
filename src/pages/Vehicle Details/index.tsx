@@ -119,10 +119,13 @@ const Vehicledetails = () => {
                 errorMsg: "Failed to fetch vehicle data!",
                 additionalFunctions: [
                     (res) => {
-                        setCurrentDetection(res.data.detection_records.records[0] ?? null);
-                        setMonitoringData(res.data.detection_records.records);
-                        setStats(mapCountSummaryToStats(res.data.detection_summary));
-                        setTotal(res.data?.detection_records?.meta.total ?? 0);
+                        const records = res.data?.detection_records?.records ?? [];
+                        setCurrentDetection(records[0] ?? null);
+                        setMonitoringData(records);
+                        if (res.data?.detection_summary) {
+                            setStats(mapCountSummaryToStats(res.data.detection_summary));
+                        }
+                        setTotal(res.data?.detection_records?.meta?.total ?? 0);
                     },
 
                 ],
@@ -318,12 +321,12 @@ const Vehicledetails = () => {
                                                 monitoringData
                                                     ?.map((record, index) => (
                                                         <VehicleDetailsRow
-                                                            key={record.id}
+                                                            key={record?.id}
                                                             record={record}
                                                             index={index}
                                                             page={page}
                                                             rowsPerPage={rowsPerPage}
-                                                            selected={currentDetection?.id === record.id}
+                                                            selected={currentDetection?.id === record?.id}
                                                             onSelect={() => setCurrentDetection(record)}
                                                         />
                                                     ))

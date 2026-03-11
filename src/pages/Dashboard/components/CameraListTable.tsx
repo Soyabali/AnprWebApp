@@ -57,7 +57,6 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
 
   return (
     <>
-
       <Card sx={cardSx}>
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
           <Typography
@@ -240,15 +239,17 @@ const CameraListTable: React.FC<CameraTableRowProps> = ({
           </TableContainer>
         }
 
-        <TablePagination
-          rowsPerPageOptions={[6]}
-          component="div"
-          count={total}
-          rowsPerPage={rowsPerPage}
-          page={page}
-          onPageChange={handleChangePage}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-        />
+        {total > 6 && (
+          <TablePagination
+            rowsPerPageOptions={[6]}
+            component="div"
+            count={total}
+            rowsPerPage={rowsPerPage}
+            page={page}
+            onPageChange={handleChangePage}
+            onRowsPerPageChange={handleChangeRowsPerPage}
+          />
+        )}
       </Card>
     </>
   );

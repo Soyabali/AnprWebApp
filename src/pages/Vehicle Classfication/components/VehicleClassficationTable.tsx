@@ -28,6 +28,7 @@ import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
 import { VehicleclassifiedFiltersModal, VehicleImagePreviewModal } from "../../../components/Modals";
 import { formatDate, formatTime } from "../../../utils/utils";
 import CustomPagination from "../../../components/Pagination/CustomPagination";
+import { ImgUrl } from "../../../components/BaseURl/BaseUrl";
 
 // Memoized table row component
 const TableRowItem = memo(({ detection, index, page, rowsPerPage }: any) => {
@@ -76,7 +77,7 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage }: any) => {
                 height: 30,
               }}
             >
-              {getVehicleIcon(detection.vehicle_type)}
+              {getVehicleIcon(detection?.vehicle_type)}
             </Avatar>
             <Typography variant="body2"
               sx={{
@@ -85,7 +86,7 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage }: any) => {
                 color: "#1a237e",
                 letterSpacing: 0.2
               }}>
-              {detection.vehicle_type}
+              {detection?.vehicle_type}
             </Typography>
           </Box>
         </TableCell>
@@ -102,7 +103,7 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage }: any) => {
           >
             <Box
               component="img"
-              src={`http://192.168.5.101:8001/${detection.vehicle_image}`}
+              src={detection?.vehicle_image ? `${ImgUrl}${detection.vehicle_image}` : undefined}
               alt="vehicle img"
               sx={{
                 width: "100%",
@@ -124,13 +125,13 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage }: any) => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <CalendarToday sx={{ fontSize: 12, color: "text.secondary" }} />
               <Typography variant="body2" fontWeight={500}>
-                {formatDate(detection.captured_at)}
+                {formatDate(detection?.captured_at || '--')}
               </Typography>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <AccessTime sx={{ fontSize: 11, color: "text.secondary" }} />
               <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
-                {formatTime(detection.captured_at)}
+                {formatTime(detection?.captured_at || '--')}
               </Typography>
             </Box>
           </Box>
@@ -144,14 +145,14 @@ const TableRowItem = memo(({ detection, index, page, rowsPerPage }: any) => {
               textOverflow: "ellipsis",
             }}
           >
-            {detection.camera.site.site_name}
+            {detection?.camera?.site?.site_name || '--'}
           </Typography>
         </TableCell>
         <TableCell>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <LocationOn sx={{ fontSize: 12, mr: 0.5, color: '#ff4444' }} />
             <Typography variant="body2" fontWeight={500}>
-              {detection.camera.location.location_name}
+              {detection?.camera?.location?.location_name || '--'}
             </Typography>
           </Box>
         </TableCell>

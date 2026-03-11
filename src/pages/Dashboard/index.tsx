@@ -138,7 +138,7 @@ const DashboardPage = () => {
   const [initialLoading, setInitialLoading] = useState(true);
 
 
-  const fetchDashboardSummary = async () => {
+  const fetchDashboardSummary = useCallback(async () => {
     await getApi<DashboardSummaryResponse>(
       endPoints.dashboardsummary, {
       setLoading: setDashboardLoading,
@@ -153,9 +153,9 @@ const DashboardPage = () => {
       ],
     }
     );
-  };
+  }, []);
 
-  const fetchVehicleDetecttionchart = async () => {
+  const fetchVehicleDetecttionchart = useCallback(async () => {
     await getApi<VehicleTimeSeriesApiResponse>(
       endPoints.getVehicleDetectionChartData(
         {
@@ -174,7 +174,7 @@ const DashboardPage = () => {
         ],
       }
     );
-  };
+  }, [appliedFilters.timeFilter, appliedFilters.vehicleTypeFilter]);
 
 
   const FetchCameras = useCallback(async () => {
@@ -214,14 +214,14 @@ const DashboardPage = () => {
         },
       ],
     });
-  }, [page, rowsPerPage]);
+  }, []);
 
 
 
 
   useEffect(() => {
     fetchDashboardSummary();
-  }, []);
+  }, [fetchDashboardSummary]);
 
   useEffect(() => {
     FetchCameras();
@@ -233,7 +233,7 @@ const DashboardPage = () => {
 
   useEffect(() => {
     fetchVehicleDetecttionchart();
-  }, [appliedFilters]);
+  }, [fetchVehicleDetecttionchart]);
 
   useEffect(() => {
     const loadInitialData = async () => {
@@ -246,7 +246,7 @@ const DashboardPage = () => {
     };
 
     loadInitialData();
-  }, []);
+  }, [fetchDashboardSummary, FetchCameras, fetchVehicleDetecttionchart]);
 
 
   const handleOpenStreming = useCallback(
