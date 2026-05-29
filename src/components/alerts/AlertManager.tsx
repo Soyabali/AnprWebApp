@@ -1,25 +1,73 @@
 // components/alerts/AlertManager.tsx
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import { Box } from '@mui/material';
 import { useAlert } from '../context/AlertContext';
-import AlertNotification from './AlertNotification';
 import AlertModal from '../Modals/alerts/AlertModal';
 import { HotlistAlert } from '../context/types/alerttypes';
 
 const AlertManager: React.FC = () => {
   const { state } = useAlert();
   const [currentAlert, setCurrentAlert] = React.useState<HotlistAlert | null>(null);
+  const shownAlertIds = useRef<Set<string>>(new Set());
 
-  // Show modal for the latest critical-severity alert
+  // Show modal ONLY for new WebSocket alerts (not REST-loaded ones)
   useEffect(() => {
-    const criticalAlerts = state.activeAlerts.filter(
-      alert => alert.severity === 'critical' && alert.vehicle.confidence > 0.8
+    if (currentAlert) return; // Don't interrupt current modal
+
+    const newWsAlert = state.activeAlerts.find(
+      alert =>
+        state.wsAlertIds.has(alert.alert_id) &&
+        !shownAlertIds.current.has(alert.alert_id)
     );
 
-    if (criticalAlerts.length > 0 && !currentAlert) {
-      setCurrentAlert(criticalAlerts[0]);
+    if (newWsAlert) {
+      shownAlertIds.current.add(newWsAlert.alert_id);
+      setCurrentAlert(newWsAlert);
+      playAlertSound();
     }
-  }, [state.activeAlerts, currentAlert]);
+  }, [state.activeAlerts, state.wsAlertIds, currentAlert]);
+
+  const playAlertSound = useCallback(() => {
+    if (!state.soundEnabled) return;
+    try {
+      const audio = new Audio('/sounds/alert.wav');
+      audio.volume = 0.7;
+      audio.onerror = () => {
+        try {
+          const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+          const oscillator = ctx.createOscillator();
+          const gainNode = ctx.createGain();
+          oscillator.connect(gainNode);
+          gainNode.connect(ctx.destination);
+          oscillator.frequency.value = 880;
+          oscillator.type = 'sine';
+          gainNode.gain.value = 0.3;
+          oscillator.start();
+          oscillator.stop(ctx.currentTime + 0.5);
+        } catch {
+          // Audio not available
+        }
+      };
+      audio.play().catch(() => {
+        try {
+          const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+          const oscillator = ctx.createOscillator();
+          const gainNode = ctx.createGain();
+          oscillator.connect(gainNode);
+          gainNode.connect(ctx.destination);
+          oscillator.frequency.value = 880;
+          oscillator.type = 'sine';
+          gainNode.gain.value = 0.3;
+          oscillator.start();
+          oscillator.stop(ctx.currentTime + 0.5);
+        } catch {
+          // Audio not available
+        }
+      });
+    } catch {
+      // Audio not available
+    }
+  }, [state.soundEnabled]);
 
   const handleCloseModal = () => {
     setCurrentAlert(null);
@@ -27,12 +75,6 @@ const AlertManager: React.FC = () => {
 
   return (
     <Box>
-      {/* Show toast notifications for all alerts */}
-      {state.activeAlerts.map(alert => (
-        <AlertNotification key={alert.alert_id} alert={alert} />
-      ))}
-
-      {/* Show modal for critical alerts */}
       {currentAlert && (
         <AlertModal
           alert={currentAlert}

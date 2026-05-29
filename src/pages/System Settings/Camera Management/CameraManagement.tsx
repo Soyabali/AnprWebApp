@@ -99,8 +99,6 @@ const CameraManagement = () => {
     }, [FetchCameras]);
 
 
-
-
     const handleOpenStreming = useCallback(
         async (payload: Partial<CameraStreamData>) => {
             if (!payload.camera_id) return;

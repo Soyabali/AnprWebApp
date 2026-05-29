@@ -32,39 +32,24 @@ const CustomPagination: React.FC<CustomPaginationProps> = ({
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const totalPages = Math.max(1, Math.ceil(total / rowsPerPage));
 
-    const generatePageNumbers = () => {
-        const pages: (number | string)[] = [];
-
-        // Always show first page
-        pages.push(0);
-
-        // Show second page if exists
-        if (totalPages > 1) {
-            pages.push(1);
+    const generatePageNumbers = (): (number | string)[] => {
+        // Always produce exactly 5 slots so layout never shifts
+        if (totalPages <= 5) {
+            return Array.from({ length: totalPages }, (_, i) => i);
         }
 
-        // LEFT dots
-        if (page > 3) {
-            pages.push("...");
+        if (page <= 2) {
+            // Near the start: first 3 + ... + last
+            return [0, 1, 2, "...", totalPages - 1];
         }
 
-        // Current page (middle)
-        if (page > 1 && page < totalPages - 1) {
-            pages.push(page);
+        if (page >= totalPages - 3) {
+            // Near the end: first + ... + last 3
+            return [0, "...", totalPages - 3, totalPages - 2, totalPages - 1];
         }
 
-        // RIGHT dots
-        if (page < totalPages - 4) {
-            pages.push("...");
-        }
-
-        // Always show last page (if different)
-        if (totalPages > 2) {
-            pages.push(totalPages - 1);
-        }
-
-        // Remove duplicates (VERY IMPORTANT)
-        return [...new Set(pages)];
+        // Middle: first + ... + current + ... + last
+        return [0, "...", page, "...", totalPages - 1];
     };
 
 
@@ -100,7 +85,7 @@ const CustomPagination: React.FC<CustomPaginationProps> = ({
                 >
                     Rows per page:
                 </Typography>
-                <FormControl size="small" sx={{ minWidth: 80 }}>
+                <FormControl size="small" sx={{ minWidth: 50 }}>
                     <Select
                         value={rowsPerPage}
                         onChange={(e) => onRowsPerPageChange(Number(e.target.value))}
@@ -198,7 +183,8 @@ const CustomPagination: React.FC<CustomPaginationProps> = ({
                             onClick={() => onPageChange(p as number)}
                             sx={{
                                 minWidth: 32,
-                                width: 32,
+                                // width: 32,
+                                px: 1,
                                 height: 32,
                                 borderRadius: 1,
                                 fontSize: "0.8125rem",

@@ -23,7 +23,8 @@ import {
     Warning,
     Map,
     Explore,
-    AssignmentTurnedIn
+    AssignmentTurnedIn,
+    SmartToy,
 } from "@mui/icons-material";
 import { getApi } from "../../Repository/Api";
 import endPoints from "../../Repository/apiConfig";
@@ -90,6 +91,20 @@ const mapCountSummaryToStats = (
             stats: [
                 { label: "Online", value: `${summary.data.camera_management.online}` },
                 { label: "Offline", value: `${summary.data.camera_management.offline}` }
+            ]
+        },
+        {
+            id: "ai-algorithm-management",
+            title: "AI Algorithm Management",
+            description: "Manage AI models for ANPR, violations & classification",
+            icon: <SmartToy sx={{ fontSize: 28 }} />,
+            path: "/system-settings/ai-algorithm-management",
+            color: "#9c27b0",
+            gradient: "linear-gradient(135deg, #9c27b0 0%, #ce93d8 100%)",
+            badge: "7 Models",
+            stats: [
+                { label: "Active", value: "5" },
+                { label: "Inactive", value: "2" }
             ]
         },
         {
@@ -208,7 +223,7 @@ const SystemSettingsPage = () => {
                 </Box>
                 <Grid container spacing={2}>
                     {loading
-                        ? Array.from({ length: 7 }).map((_, i) => (
+                        ? Array.from({ length: 8 }).map((_, i) => (
                             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={i}>
                                 <SettingsCardSkeleton />
                             </Grid>

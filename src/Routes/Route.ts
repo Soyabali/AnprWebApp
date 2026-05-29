@@ -20,6 +20,7 @@ const LocationManagement = lazy(() => import("../pages/System Settings/Location 
 const SiteManagement = lazy(() => import("../pages/System Settings/Location & Site Management/SiteManagement"));
 const MapManagement = lazy(() => import("../pages/System Settings/Map Management/MapManagement"));
 const ServerStatusPage = lazy(() => import("../pages/System Settings/Server Status/ServerStatusPage"));
+const AIAlgorithmManagement = lazy(() => import("../pages/System Settings/AI Algorithm Management/AIAlgorithmManagement"));
 
 
 export interface AppRoute {
@@ -87,6 +88,10 @@ const allRoutes: AppRoute[] = [
   {
     route: "/system-settings/server-status",
     component: ServerStatusPage,
+  },
+  {
+    route: "/system-settings/ai-algorithm-management",
+    component: AIAlgorithmManagement,
   },
   {
     route: "/vehicle-details/:id",

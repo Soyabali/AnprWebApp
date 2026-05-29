@@ -27,6 +27,7 @@ const AlertContext = createContext<AlertContextType | undefined>(undefined);
 
 type AlertAction =
   | { type: 'ADD_ALERT'; payload: HotlistAlert }
+  | { type: 'ADD_WS_ALERT'; payload: HotlistAlert }
   | { type: 'ACKNOWLEDGE_ALERT'; payload: string }
   | { type: 'ACKNOWLEDGE_ALL' }
   | { type: 'REMOVE_ALERT'; payload: string }
@@ -43,7 +44,13 @@ const alertReducer = (state: AlertState, action: AlertAction): AlertState => {
     case 'ADD_ALERT':
       return {
         ...state,
-        activeAlerts: [action.payload, ...state.activeAlerts].slice(0, 100), // Keep last 100
+        activeAlerts: [action.payload, ...state.activeAlerts].slice(0, 100),
+      };
+    case 'ADD_WS_ALERT':
+      return {
+        ...state,
+        activeAlerts: [action.payload, ...state.activeAlerts].slice(0, 100),
+        wsAlertIds: new Set([...state.wsAlertIds, action.payload.alert_id]),
       };
     case 'ACKNOWLEDGE_ALERT':
       return {
@@ -113,6 +120,7 @@ export const AlertProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [state, dispatch] = useReducer(alertReducer, {
     activeAlerts: [],
     acknowledgedAlerts: new Set<string>(),
+    wsAlertIds: new Set<string>(),
     soundEnabled: true,
     wsConnected: false,
     loadingAlerts: false,
@@ -237,14 +245,9 @@ export const AlertProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           dispatch({ type: 'SET_WS_CONNECTED', payload: connected });
         });
 
-        // Subscribe to alert events
+        // Subscribe to alert events - use ADD_WS_ALERT to mark as WebSocket alert
         unsubscribeAlert = alertWebSocketService.onAlert((alert) => {
-          addAlert(alert);
-          
-          // Play sound for HIGH and ERROR severity alerts
-          if ((alert.severity === 'critical' || alert.severity === 'error') && state.soundEnabled) {
-            playAlertSound();
-          }
+          dispatch({ type: 'ADD_WS_ALERT', payload: alert });
         });
 
         // Connect to WebSocket
@@ -305,28 +308,3 @@ export const useAlert = () => {
   }
   return context;
 };
-
-/**
- * Play alert sound
- */
-function playAlertSound(): void {
-  try {
-    const audio = new Audio('/sounds/alert.mp3');
-    
-    // Handle audio loading error (file missing or invalid)
-    audio.onerror = () => {
-      console.warn('Alert sound file not found or failed to load: /sounds/alert.mp3');
-    };
-    
-    audio.play().catch((err) => {
-      // Common reasons: user hasn't interacted with page, audio blocked by browser
-      if (err.name === 'NotAllowedError') {
-        console.log('Audio play blocked by browser - user interaction required');
-      } else {
-        console.warn('Audio play failed:', err.message);
-      }
-    });
-  } catch (error) {
-    console.error('Error initializing alert sound:', error);
-  }
-}

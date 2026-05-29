@@ -2,18 +2,57 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import { HotlistAlert, AlertStatus } from '../components/context/types/alerttypes';
 
+/**
+ * Transform flat REST API alert response to nested HotlistAlert format
+ */
+function transformApiAlert(raw: any): HotlistAlert {
+  // If already in nested format (from WebSocket or already transformed), return as-is
+  if (raw.vehicle && raw.camera && raw.audit) {
+    return raw as HotlistAlert;
+  }
+
+  return {
+    alert_id: raw.alert_id || raw.id,
+    alert_type: raw.type || raw.alert_type || 'hotlist',
+    severity: raw.severity || 'warning',
+    status: raw.status || 'pending',
+    title: raw.title || '',
+    description: raw.description || '',
+    vehicle: {
+      plate_number: raw.plate_number || '',
+      confidence: raw.confidence || 0,
+      type: raw.metadata?.vehicle_type || '',
+      make: raw.metadata?.vehicle_make || '',
+      model: raw.metadata?.vehicle_model || '',
+      color: raw.metadata?.vehicle_color || null,
+    },
+    camera: {
+      camera_id: raw.metadata?.camera_id || '',
+      location_id: raw.location_id || '',
+      location_name: raw.metadata?.location_name || '',
+      site_id: raw.site_id || '',
+      site_name: raw.metadata?.site_name || '',
+    },
+    hotlist: {
+      hotlist_id: raw.hotlist_id || '',
+    },
+    media: {
+      image_url: raw.image_url || raw.metadata?.image_url || null,
+    },
+    audit: {
+      created_at: raw.created_at || raw.metadata?.event_timestamp || '',
+      updated_at: raw.updated_at || '',
+      acknowledged_by: raw.acknowledged_by || null,
+      acknowledged_at: raw.acknowledged_at || null,
+    },
+  };
+}
+
 interface UpdateAlertPayload {
   status: AlertStatus;
   acknowledged_by: string;
   acknowledged_at: string;
   notes?: string;
-}
-
-interface AlertApiResponse<T> {
-  success: boolean;
-  data?: T;
-  message?: string;
-  error?: string;
 }
 
 class AlertRestApiService {
@@ -48,15 +87,13 @@ class AlertRestApiService {
   async getAllAlerts(): Promise<HotlistAlert[]> {
     try {
       console.log('📡 Fetching all alerts...');
-      const response = await this.apiClient.get<AlertApiResponse<HotlistAlert[]>>(
-        'api/alerts/all_alerts'
-      );
+      const response = await this.apiClient.get('api/alerts/all_alerts');
+      const data = response.data;
 
-      if (response.data.success && response.data.data) {
-        console.log(`✓ Fetched ${response.data.data.length} alerts`);
-        return response.data.data;
-      }
-      return [];
+      // Handle both formats: plain array or {success, data} wrapper
+      const alerts: any[] = Array.isArray(data) ? data : (data?.data || []);
+      console.log(`✓ Fetched ${alerts.length} alerts`);
+      return alerts.map(transformApiAlert);
     } catch (error) {
       console.error('Error fetching all alerts:', error);
       throw error;
@@ -68,15 +105,15 @@ class AlertRestApiService {
    */
   async getRecentAlerts(limit: number = 20): Promise<HotlistAlert[]> {
     try {
-      const response = await this.apiClient.get<AlertApiResponse<HotlistAlert[]>>(
+      const response = await this.apiClient.get(
         `api/alerts/recent?limit=${limit}`
       );
+      const data = response.data;
 
-      if (response.data.success && response.data.data) {
-        console.log(`✓ Fetched ${response.data.data.length} recent alerts`);
-        return response.data.data;
-      }
-      return [];
+      // Handle both formats: plain array or {success, data} wrapper
+      const alerts: any[] = Array.isArray(data) ? data : (data?.data || []);
+      console.log(`✓ Fetched ${alerts.length} recent alerts`);
+      return alerts.map(transformApiAlert);
     } catch (error) {
       console.error('Error fetching recent alerts:', error);
       throw error;
@@ -89,16 +126,14 @@ class AlertRestApiService {
   async updateAlert(alertId: string, payload: UpdateAlertPayload): Promise<HotlistAlert> {
     try {
       console.log(`📝 Updating alert: ${alertId}`);
-      const response = await this.apiClient.put<AlertApiResponse<HotlistAlert>>(
+      const response = await this.apiClient.patch(
         `api/alerts/update_alert/${alertId}`,
         payload
       );
-
-      if (response.data.success && response.data.data) {
-        console.log(`✓ Alert updated successfully: ${alertId}`);
-        return response.data.data;
-      }
-      throw new Error(response.data.message || 'Failed to update alert');
+      const data = response.data;
+      const alert = data?.data || data;
+      console.log(`✓ Alert updated successfully: ${alertId}`);
+      return transformApiAlert(alert);
     } catch (error) {
       console.error(`Error updating alert ${alertId}:`, error);
       throw error;
@@ -111,15 +146,11 @@ class AlertRestApiService {
   async deleteAlert(alertId: string): Promise<boolean> {
     try {
       console.log(`🗑️  Deleting alert: ${alertId}`);
-      const response = await this.apiClient.delete<AlertApiResponse<null>>(
+      await this.apiClient.delete(
         `api/alerts/delete_alert/${alertId}`
       );
-
-      if (response.data.success) {
-        console.log(`✓ Alert deleted successfully: ${alertId}`);
-        return true;
-      }
-      throw new Error(response.data.message || 'Failed to delete alert');
+      console.log(`✓ Alert deleted successfully: ${alertId}`);
+      return true;
     } catch (error) {
       console.error(`Error deleting alert ${alertId}:`, error);
       throw error;

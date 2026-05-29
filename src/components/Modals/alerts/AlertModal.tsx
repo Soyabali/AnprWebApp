@@ -41,7 +41,7 @@ const AlertModal: React.FC<AlertModalProps> = ({
   onClose,
   autoCloseDelay = 10000,
 }) => {
-  const { acknowledgeAlert } = useAlert();
+  const { acknowledgeAlert, updateAlertStatus } = useAlert();
   const [progress, setProgress] = useState(100);
   const [autoCloseTimer, setAutoCloseTimer] = useState<NodeJS.Timeout | null>(null);
 
@@ -370,10 +370,7 @@ const AlertModal: React.FC<AlertModalProps> = ({
               variant="contained"
               color={alert.severity === 'critical' ? 'error' : 'primary'}
               sx={{ flex: '1 1 auto', minWidth: '100px' }}
-              onClick={() => {
-                // Acknowledge via API will be handled by parent
-                console.log('Acknowledge:', alert.alert_id);
-              }}
+              onClick={handleAcknowledge}
               startIcon={<CheckCircle />}
             >
               Acknowledge
@@ -383,7 +380,8 @@ const AlertModal: React.FC<AlertModalProps> = ({
               color="success"
               sx={{ flex: '1 1 auto', minWidth: '100px' }}
               onClick={() => {
-                console.log('Resolve:', alert.alert_id);
+                updateAlertStatus(alert.alert_id, 'resolved');
+                onClose();
               }}
             >
               Resolve
@@ -393,7 +391,8 @@ const AlertModal: React.FC<AlertModalProps> = ({
               color="warning"
               sx={{ flex: '1 1 auto', minWidth: '100px' }}
               onClick={() => {
-                console.log('Ignore:', alert.alert_id);
+                updateAlertStatus(alert.alert_id, 'ignored');
+                onClose();
               }}
             >
               Ignore

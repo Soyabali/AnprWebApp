@@ -60,6 +60,7 @@ export interface WebSocketMessage<T = any> {
 export interface AlertState {
   activeAlerts: HotlistAlert[];
   acknowledgedAlerts: Set<string>;
+  wsAlertIds: Set<string>;  // alert_ids received via WebSocket (for modal + sound)
   soundEnabled: boolean;
   wsConnected: boolean;
   loadingAlerts?: boolean;

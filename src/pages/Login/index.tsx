@@ -27,6 +27,7 @@ import LockOpenIcon from "@mui/icons-material/LockOpen";
 
 import { useNavigate } from "react-router-dom";
 import Toast from "../../components/common/Toast";
+import { useAuth } from "../../components/context/AuthContext";
 
 // Import your assets
 import loginImage from "../../assets/Images/ll.png";
@@ -43,6 +44,7 @@ interface LoginFormData {
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const { refreshProfile } = useAuth();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -91,13 +93,13 @@ const LoginPage = () => {
       successMsg: "Logged in successfully!",
       errorMsg: "Failed to login!",
       additionalFunctions: [
-        (data) => {
+        async (data) => {
           saveAuthTokens({
             access: data.access,
             refresh: data.refresh,
-            token_type: data.token_type,
             features: [],
           });
+          await refreshProfile();
           navigate("/dashboard");
         },
       ],
