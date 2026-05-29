@@ -159,31 +159,32 @@ const AIAlgorithmManagement = () => {
     // State
     const [page, setPage] = useState<number>(0);
     const [rowsPerPage, setRowsPerPage] = useState<number>(10);
-    const [total, setTotal] = useState<number>(0);
+    // const [total, setTotal] = useState<number>(0);
     const [algorithms, setAlgorithms] = useState<AIAlgorithm[]>(MOCK_ALGORITHMS);
-    const [filters, setFilters] = useState<AlgorithmFilterState>(INITIAL_ALGORITHM_FILTERS);
-    const [configModalOpen, setConfigModalOpen] = useState(false);
-    const [selectedAlgorithm, setSelectedAlgorithm] = useState<AIAlgorithm | null>(null);
+    // const [filters, setFilters] = useState<AlgorithmFilterState>(INITIAL_ALGORITHM_FILTERS);
+    // const [configModalOpen, setConfigModalOpen] = useState(false);
+    // const [selectedAlgorithm, setSelectedAlgorithm] = useState<AIAlgorithm | null>(null);
     const [loading, setLoading] = useState(false);
     const [toggleLoading, setToggleLoading] = useState(false);
-    const [exportModalOpen, setExportModalOpen] = useState(false);
+    // const [exportModalOpen, setExportModalOpen] = useState(false);
     const [filtersModalOpen, setFiltersModalOpen] = useState<boolean>(false);
     const [appliedFilters, setAppliedFilters] = useState<AlgorithmFilterState>(INITIAL_ALGORITHM_FILTERS);
-
-
 
     // Filter algorithms
     const filteredAlgorithms = algorithms.filter((algo) => {
         const matchesSearch =
-            filters.searchTerm === "" ||
-            algo.name.toLowerCase().includes(filters.searchTerm.toLowerCase()) ||
-            algo.description.toLowerCase().includes(filters.searchTerm.toLowerCase());
+            appliedFilters.searchTerm === "" ||
+            algo.name.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase()) ||
+            algo.description.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase());
 
         const matchesCategory =
-            filters.categoryFilter === "all" || algo.category === filters.categoryFilter;
+            appliedFilters.categoryFilter === "all" ||
+            algo.category === appliedFilters.categoryFilter;
 
         const matchesStatus =
-            filters.statusFilter === "all" || algo.status === filters.statusFilter;
+            appliedFilters.statusFilter === "all" ||
+            algo.status === appliedFilters.statusFilter;
+
 
         return matchesSearch && matchesCategory && matchesStatus;
     });
@@ -209,10 +210,8 @@ const AIAlgorithmManagement = () => {
     }, []);
 
     const handleConfigure = useCallback((algorithm: AIAlgorithm) => {
-        setSelectedAlgorithm(algorithm);
-        setConfigModalOpen(true);
+        console.log("Configure", algorithm);
     }, []);
-
 
     const handleRefresh = useCallback(() => {
         setLoading(true);
@@ -289,7 +288,7 @@ const AIAlgorithmManagement = () => {
                 >
 
                     <TableHeader
-                        onExport={() => setExportModalOpen(true)}
+                        onExport={() => console.log("Export")}
                         onOpenFilters={handleOpenFilters}
                         appliedFilters={appliedFilters}
                         filteredCount={algorithms?.length}
@@ -400,7 +399,7 @@ const AIAlgorithmManagement = () => {
                     <CustomPagination
                         page={page}
                         rowsPerPage={rowsPerPage}
-                        total={total}
+                        total={filteredAlgorithms.length}
                         onPageChange={(newPage) => setPage(newPage)}
                         onRowsPerPageChange={(newRows) => {
                             setRowsPerPage(newRows);
